@@ -790,6 +790,12 @@ class DomainAdmin(AdminLTEModelView):
     def _domain_admin_link(view, context, model, name):
         if model.mode == DomainType.fake:
             return Markup(f"<span class='badge'>{model.domain}</span>")
+        # watashi v12.3.61dev: the domain a node was given carries a badge of
+        # its own; it has no admin link and no direct/CDN mode of its own.
+        if str(getattr(model, 'node_owner', '') or ''):
+            return Markup(
+                f"<span class='badge badge-info ltr'>{model.domain}</span> "
+                f"<span class='badge badge-secondary'>{_('Node %(n)s', n=model.node_owner)}</span>")
         d = model.domain
         if "*" in d:
             d = d.replace("*", hutils.random.get_random_string(5, 15))
@@ -842,6 +848,11 @@ class DomainAdmin(AdminLTEModelView):
 
     # TODO: refactor this function
     def on_model_change(self, form, model, is_created):
+        # watashi v12.3.61dev: a domain a node was given is managed on the
+        # Nodes page; it always stays a direct domain and keeps its owner.
+        if str(getattr(model, 'node_owner', '') or '') or str(request.form.get('node_owner') or ''):
+            model.mode = DomainType.direct
+            model.resolve_ip = True
         # Whether the mode really changed has to be read BEFORE anything
         # queries the database, because the first query writes the change
         # out and the old value is gone after that.

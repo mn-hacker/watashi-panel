@@ -55,7 +55,9 @@ def ws_validate(row: CustomOutbound) -> list[str]:
     if row.security not in ('none', 'tls', 'reality'):
         problems.append('outbound.security.bad')
     if row.network not in ('tcp', 'ws', 'grpc', 'httpupgrade', 'xhttp', 'http', 'quic'):
-        problems.append('outbound.network.bad')
+        # wireguard is a UDP protocol, its rows carry network='udp'
+        if not (row.network == 'udp' and row.protocol == 'wireguard'):
+            problems.append('outbound.network.bad')
     return problems
 
 
@@ -126,8 +128,20 @@ def to_xray(row: CustomOutbound) -> dict:
             entry['users'] = [{'user': o['username'], 'pass': o.get('password', '')}]
         settings = {'servers': [entry]}
     elif proto == 'wireguard':
-        peers = o.get('peers') or [{'publicKey': o.get('peer_pub', ''), 'allowedIPs': o.get('allowed_ips', ['0.0.0.0/0']), 'endpoint': f'{address}:{port}'}]
-        settings = {'secretKey': o.get('secret_key', ''), 'address': (o.get('local_ips') or ['172.16.0.2/32']), 'peers': peers, 'mtu': int(o.get('mtu', 1420) or 1420)}
+        peers = o.get('peers')
+        if not peers:
+            peer = {'publicKey': o.get('peer_pub', ''),
+                    'allowedIPs': o.get('allowed_ips') or ['0.0.0.0/0'],
+                    'endpoint': f'{address}:{port}'}
+            if o.get('pre_shared_key'):
+                peer['preSharedKey'] = o['pre_shared_key']
+            if o.get('keepalive'):
+                peer['keepAlive'] = int(o['keepalive'])
+            peers = [peer]
+        settings = {'secretKey': o.get('secret_key', ''), 'address': (o.get('local_ips') or ['172.16.0.2/32']), 'peers': peers, 'mtu': int(o.get('mtu', 1420) or 1420),
+                    # the kernel-tun path fails inside LXC/Docker and when a
+                    # second xray instance runs; the userspace stack always works
+                    'noKernelTun': True}
     elif proto == 'freedom':
         settings = {'domainStrategy': o.get('domainStrategy', 'AsIs')}
     elif proto == 'blackhole':
@@ -202,8 +216,7 @@ def to_singbox(row: CustomOutbound) -> dict:
     elif proto == 'shadowtls':
         out = base('shadowtls', password=o.get('password', ''), version=int(o.get('version', 3) or 3))
     elif proto == 'wireguard':
-        peers = o.get('peers') or [{'public_key': o.get('peer_pub', ''), 'allowed_ips': o.get('allowed_ips', ['0.0.0.0/0']), 'endpoint': f'{address}:{port}'}]
-        out = base('wireguard', private_key=o.get('secret_key', ''), local_address=(o.get('local_ips') or ['172.16.0.2/32']), peers=peers, mtu=int(o.get('mtu', 1420) or 1420))
+        out = to_singbox_endpoint(row)
     else:
         out = base('direct')
 
@@ -238,12 +251,59 @@ def ws_export_row(row: CustomOutbound) -> dict:
     return to_singbox(row) if row.core == 'singbox' else to_xray(row)
 
 
+def to_singbox_endpoint(row: CustomOutbound) -> dict:
+    """sing-box 1.13 dropped the wireguard outbound: it is a top level
+    endpoint now, and the route rules point at the same tag."""
+    o = row.opts
+    peer = {'address': row.address, 'port': int(row.port),
+            'public_key': o.get('peer_pub', ''),
+            'allowed_ips': o.get('allowed_ips') or ['0.0.0.0/0']}
+    if o.get('pre_shared_key'):
+        peer['pre_shared_key'] = o['pre_shared_key']
+    if o.get('keepalive'):
+        peer['persistent_keepalive_interval'] = int(o['keepalive'])
+    if o.get('reserved'):
+        peer['reserved'] = list(o['reserved'])
+    out = {'type': 'wireguard', 'tag': row.tag,
+           'address': o.get('local_ips') or ['172.16.0.2/32'],
+           'private_key': o.get('secret_key', ''),
+           'peers': [peer],
+           'mtu': int(o.get('mtu', 1420) or 1420)}
+    return out
+
+
+def ws_export_endpoints(rows: list[CustomOutbound] | None = None) -> list[dict]:
+    """The sing-box endpoints (wireguard nodes and hand built wireguard rows)."""
+    rows = CustomOutbound.all_rows() if rows is None else rows
+    out = []
+    for row in rows:
+        if row.enable and row.protocol == 'wireguard':
+            out.append(to_singbox_endpoint(row))
+    return out
+
+
+def ws_probe_pair(row: CustomOutbound) -> tuple[str, dict]:
+    """The core and the outbound dict a live probe should run. WireGuard is
+    probed on xray: xray keeps a wireguard outbound, sing-box 1.13+ has only
+    the endpoint form, which the one outbound test file cannot hold."""
+    if row.protocol == 'wireguard':
+        return 'xray', to_xray(row)
+    return row.core, ws_export_row(row)
+
+
 def ws_export_rows(rows: list[CustomOutbound] | None = None, core: str = 'xray', quiet: bool = False) -> list[dict]:
     rows = CustomOutbound.all_rows() if rows is None else rows
     maker = to_singbox if core == 'singbox' else to_xray
     out = []
     for row in rows:
-        if not row.enable or row.core != core:
+        if not row.enable:
+            continue
+        # wireguard rides both cores: an xray outbound here, a sing-box
+        # endpoint in ws_export_endpoints there.
+        if row.protocol == 'wireguard':
+            if core != 'xray':
+                continue
+        elif row.core != core:
             continue
         try:
             out.append(maker(row))

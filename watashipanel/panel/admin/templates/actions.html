@@ -147,7 +147,7 @@
     }
     .ac-empty { padding: 26px; text-align: center; font-size: 12.5px; color: var(--text-muted, #8b92a5); }
 
-    .ac-ov { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); z-index: 6400; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s ease; }
+    .ac-ov { position: fixed; inset: 0; background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75)); backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); z-index: 6400; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s ease; }
     .ac-ov.ac-show { opacity: 1; visibility: visible; }
     .ac-box { width: 100%; max-width: 470px; background: var(--bg-modal, #1a2035); border: 1px solid var(--border-color, #2d3748); border-radius: 18px; box-shadow: 0 25px 55px rgba(0, 0, 0, 0.5); transform: scale(.94) translateY(18px); opacity: 0; transition: transform .38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .3s ease; overflow: hidden; }
     .ac-ov.ac-show .ac-box { transform: scale(1) translateY(0); opacity: 1; }

@@ -277,6 +277,15 @@ class AccountAdmin(FlaskView):
             ws_csrf=ws_form_token(),
         )
 
+    @route('/csrf', methods=['GET'])
+    @login_required(roles={Role.super_admin, Role.admin, Role.agent, Role.custom})
+    def csrf(self):
+        """A form token for pages that are not rendered by this blueprint.
+
+        The account page ships inside the SPA too, which has no template to put
+        ws_csrf into, so it asks for one here before it writes."""
+        return jsonify({'ok': True, 'csrf_token': ws_form_token()})
+
     @route('/save_profile', methods=['POST'])
     @login_required(roles={Role.super_admin, Role.admin, Role.agent, Role.custom})
     def save_profile(self):

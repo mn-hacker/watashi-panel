@@ -18,13 +18,8 @@
 {% endfor %}{% endfor %}{% endfor %}
 
 {% block header_actions %}
-<div class="px-acts">
-    {# Three tools under one button: the header keeps its shape however long the words are. #}
-    <div class="px-pickr px-tools" data-pop="pxToolsPop">
-        <button type="button" class="px-trig" onclick="pxPick(this)" aria-haspopup="true" aria-expanded="false"><span class="px-trig-t"><i class="fa-solid fa-sliders"></i> <span class="btn-text">{{ _('Tools') }}</span></span> <i class="fa-solid fa-chevron-down px-caret"></i></button>
-    </div>
-    {# watashi v12.2.120: the save button moved to the bar at the foot of the page. #}
-</div>
+{# The tools moved into the search bar on this page, next to the filters, so the
+   header stays empty and the row keeps its shape at any width. #}
 {% endblock %}
 
 {% block body %}
@@ -32,15 +27,15 @@
     .px-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     {# watashi v12.2.120: the foot of the page keeps 112px of air, so the last
        row of the page can always be read in full above the save bar. #}
-    .px-wrap { display: flex; flex-direction: column; gap: 16px; padding-bottom: 112px; }
+    .px-wrap { display: flex; flex-direction: column; gap: 24px; padding-bottom: 112px; }
 
     {# watashi v12.2.121: .px-bar already belonged to the search row at the top
        of this page, so the round before glued that row to the floor. The save
        bar now carries the very styles of the settings page, under their own
        st- names, and the search row is left exactly as it was. #}
-    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .82); backdrop-filter: blur(14px); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
+    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .97); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .4s; }
     [data-theme="light"] .st-bar { background: rgba(255, 255, 255, .88); }
-    .st-bar.st-show { transform: translateY(0); }
+    .st-bar.st-show { transform: translateY(0); visibility: visible; transition: transform .4s cubic-bezier(.4, 0, .2, 1), visibility 0s; }
     .st-bar-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
     .st-bar-tx { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-main, #fff); }
     .st-bar-tx i { color: var(--primary-orange, #f59e0b); }
@@ -75,9 +70,9 @@
     .px-stat b { display: block; font-size: 17px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
     .px-stat span { font-size: 11px; color: var(--text-muted); }
 
-    .px-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 11px 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: var(--card-shadow); }
-    .px-find { position: relative; flex: 1; min-width: 190px; }
-    .px-find input { width: 100%; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 10px; padding: 9px 36px; color: var(--text-main); font-size: 13px; font-family: inherit; outline: none; }
+    .px-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: var(--card-shadow); }
+    .px-find { position: relative; flex: 1 1 240px; min-width: 190px; }
+    .px-find input { width: 100%; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 36px; color: var(--text-main); font-size: 13px; font-family: inherit; outline: none; }
     .px-find input:focus { border-color: rgb(var(--ws-a-600) / 0.45); }{# watashi v12.3.44dev: palette colour #}
     .px-find i { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 13px; color: var(--text-muted); font-size: 12px; pointer-events: none; }
     .px-chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -86,10 +81,12 @@
     .px-chip.px-pick { background: rgb(var(--ws-a-600) / 0.16); border-color: rgb(var(--ws-a-600) / 0.4); color: rgb(var(--ws-a-400)); }{# watashi v12.3.44dev: palette colour #}
 
     .px-sec { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: var(--card-shadow); }
+    form > .px-sec + .px-sec { margin-top: 24px; }
     .px-sec.px-gone { display: none; }
-    .px-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; transition: background 0.2s ease; }
+    .px-head { display: flex; align-items: center; gap: 12px; padding: 15px 18px; cursor: pointer; user-select: none; border-bottom: 1px solid transparent; transition: background 0.2s ease, border-color 0.2s ease; }
+    .px-sec.px-open .px-head { border-bottom-color: var(--border-color); }
     .px-head:hover { background: var(--bg-card-hover); }
-    .px-head-ic { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .px-head-ic { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
     .px-head-t { flex: 1; min-width: 0; }
     .px-head-t b { display: block; font-size: 14px; font-weight: 600; color: var(--text-main); }
     .px-head-t span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
@@ -99,10 +96,10 @@
     /* The very fold of the users page: a grid row that grows from 0fr to 1fr, so it slides instead of jumping. */
     .px-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.35s ease-in-out, opacity 0.35s ease-in-out; }
     .px-sec.px-open .px-body { grid-template-rows: 1fr; opacity: 1; }
-    .px-inner { overflow: hidden; min-height: 0; padding: 0 16px 16px; }
+    .px-inner { overflow: hidden; min-height: 0; padding: 14px 18px 18px; }
     .px-edit-btn { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border-color, #2d3748); background: transparent; color: var(--text-muted, #8b92a5); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: color .2s ease, border-color .2s ease, background .2s ease; }
     .px-edit-btn:hover { color: var(--primary-purple, rgb(var(--ws-a-600))); border-color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.12); }{# watashi v12.3.44dev: palette colour #}
-    .px-ov { position: fixed; inset: 0; z-index: 6000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, 0.72); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
+    .px-ov { position: fixed; inset: 0; z-index: 6000; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75)); backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
     .px-ov.px-show { opacity: 1; visibility: visible; }
     .px-mod { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px; border-radius: 18px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-modal, var(--bg-card, #151a2a)); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transform: translateY(14px) scale(0.98); transition: transform .25s ease; }
     .px-ov.px-show .px-mod { transform: none; }
@@ -126,6 +123,9 @@
     .px-caret { font-size: 10px; color: var(--text-muted, #8b92a5); transition: transform .35s cubic-bezier(0.34, 1.56, 0.64, 1), color .2s ease; }
     .px-pickr.px-open .px-caret { transform: rotate(180deg); color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
     .px-tools .px-trig { width: auto; padding: 8px 14px; font-size: 0.82rem; background: var(--bg-card, #151a2a); box-shadow: var(--card-shadow); }
+    /* In the search bar the tools button wears the chip's clothes, so it sits
+       in the same row as All / Only on / Only off without its own weight. */
+    .px-bar .px-tools .px-trig { padding: 6px 12px; gap: 6px; border-radius: 999px; font-size: 12px; background: var(--bg-detail, #0f131f); box-shadow: none; }
     /* The list itself hangs on the window, so neither the modal nor the header can cut it off. */
     .px-pop { position: fixed; top: 0; left: 0; right: auto; z-index: 6500; padding: 6px; max-width: calc(100vw - 16px); overflow-y: auto; border-radius: 12px; border: 1px solid rgb(var(--ws-a-600) / 0.45); background: var(--bg-card, #151a2a); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.97); transform-origin: top center; transition: opacity .2s ease, transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), visibility .2s ease; }{# watashi v12.3.44dev: palette colour #}
     .px-pop.px-up { transform: translateY(8px) scale(0.97); transform-origin: bottom center; }
@@ -141,8 +141,8 @@
     .px-sub i { font-size: 11px; }
     .px-sub .px-line { flex: 1; height: 1px; background: var(--border-color); }
 
-    .px-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .px-row { background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 12px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; min-width: 0; transition: border-color 0.2s ease, background 0.2s ease; }
+    .px-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .px-row { background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; min-width: 0; transition: border-color 0.2s ease, background 0.2s ease; }
     .px-row:hover { background: var(--bg-card-hover); }
     .px-row.px-on { border-color: rgba(16, 185, 129, 0.3); }
     .px-row.px-edit { border-color: rgba(245, 158, 11, 0.45); }
@@ -150,9 +150,9 @@
     .px-ic { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
     .px-info { flex: 1; min-width: 0; }
     .px-nm { font-size: 13px; font-weight: 600; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .px-ds { font-size: 11px; color: var(--text-muted); display: block; margin-top: 3px; line-height: 1.5; }
-    .px-tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
-    .px-tag { font-size: 10px; color: var(--text-muted); background: rgba(148, 163, 184, 0.12); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+    .px-ds { font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 4px; line-height: 1.55; }
+    .px-tags { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .px-tag { font-size: 10.5px; color: var(--text-muted); background: rgba(148, 163, 184, 0.12); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
     .px-tag.px-ltr { direction: ltr; unicode-bidi: isolate; }
 
     .px-sw { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
@@ -181,7 +181,14 @@
         .px-stats { width: 100%; }
         .px-stat { flex: 1; min-width: 78px; }
         .px-acts .btn-text { display: none; }
+        .px-bar .px-tools .btn-text { display: none; }
+        .px-bar .px-tools .px-trig { padding: 6px 10px; }
         .px-ds { display: none; }
+        .px-head { padding: 13px 14px; }
+        .px-inner { padding: 12px 14px 14px; }
+        .px-row { padding: 11px 12px; gap: 10px; }
+        .px-nm { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .px-bar { padding: 11px 12px; }
     }
 </style>
 
@@ -192,6 +199,10 @@
         <div class="px-find">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" id="pxFind" placeholder="{{ _('Search a protocol or a proxy') }}" oninput="pxPaint()" autocomplete="off">
+        </div>
+        {# Three tools under one button, sitting beside the All chip. #}
+        <div class="px-pickr px-tools" data-pop="pxToolsPop">
+            <button type="button" class="px-trig" onclick="pxPick(this)" aria-haspopup="true" aria-expanded="false"><span class="px-trig-t"><i class="fa-solid fa-sliders"></i> <span class="btn-text">{{ _('Tools') }}</span></span> <i class="fa-solid fa-chevron-down px-caret"></i></button>
         </div>
         <div class="px-chips">
             <button type="button" class="px-chip px-pick" data-mode="all" onclick="pxMode(this)">{{ _('All') }}</button>

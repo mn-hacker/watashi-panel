@@ -176,9 +176,9 @@ body {
 
 .np-veil {
 	position: fixed; inset: 0; z-index: 6000;
-	background: rgba(4, 7, 15, 0.82);
+	background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75));
 	display: none; align-items: center; justify-content: center; padding: 18px;
-	backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+	backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px));
 }
 .np-veil.show { display: flex; animation: slideUpFade 0.3s ease forwards; }
 .np-veil-box {

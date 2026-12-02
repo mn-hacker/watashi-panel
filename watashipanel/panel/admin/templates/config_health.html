@@ -153,6 +153,8 @@
 (function () {
     var STATE = {{ ch_state | tojson }};
     var CSRF = {{ ch_csrf | tojson }};
+    var STATE_URL = {{ ch_state_url | tojson }};
+    var START_URL = {{ ch_start_url | tojson }};
     var WORDS = {
         running: {{ _('testing {done} of {total}') | tojson }},
         answered: {{ _('{good} of {tested} configs answered') | tojson }},
@@ -357,7 +359,7 @@
     }
 
     function poll() {
-        fetch('state', { headers: { 'X-Requested-With': 'fetch' } })
+        fetch(STATE_URL, { headers: { 'X-Requested-With': 'fetch' } })
             .then(function (answer) { return answer.json(); })
             .then(function (body) {
                 if (body && body.state) { STATE = body.state; paint(); }
@@ -371,18 +373,30 @@
         timer = setInterval(poll, 1200);
     }
 
+    /* the token is baked in when the panel renders the page; inside the shell
+       it is minted per session, so the first press fetches one. */
+    function tokenNow() {
+        if (CSRF) { return Promise.resolve(CSRF); }
+        if (window.wsCsrf) {
+            return window.wsCsrf().then(function (one) { CSRF = one; return one; });
+        }
+        return Promise.resolve('');
+    }
+
     document.getElementById('ch-start').addEventListener('click', function () {
         var account = document.getElementById('ch-account');
         var body = {
             uuid: account ? account.value : '',
-            only: document.getElementById('ch-only').value,
-            csrf_token: CSRF
+            only: document.getElementById('ch-only').value
         };
         this.disabled = true;
-        fetch('start', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify(body)
+        tokenNow().then(function (token) {
+            body.csrf_token = token;
+            return fetch(START_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+                body: JSON.stringify(body)
+            });
         }).then(function (answer) { return answer.json(); })
             .then(function (out) {
                 if (!out || !out.ok) {

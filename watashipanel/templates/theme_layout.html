@@ -69,11 +69,14 @@
         window.WS_BELL_WORDS = { title: {{ _('Notifications') | tojson }}, mark_all: {{ _('Mark all read') | tojson }}, clear: {{ _('Clear') | tojson }}, empty: {{ _('No notifications yet') | tojson }}, just_now: {{ _('just now') | tojson }}, minutes_ago: {{ _('{n}m ago') | tojson }}, hours_ago: {{ _('{n}h ago') | tojson }}, days_ago: {{ _('{n}d ago') | tojson }} };
         var WS_PROF_ON = {{ _('on')|tojson }};
         var WS_PROF_OFF = {{ _('off')|tojson }};
+        var WS_DIR_RTL = {{ _('RTL layout')|tojson }};
+        var WS_DIR_LTR = {{ _('LTR layout')|tojson }};
         // until watashi-shell.js is in, a delete button does nothing at all rather
         // than delete without asking first
         window.wsConfirmDelete = function () { return false; };
     </script>
     <script src="{{ ws_asset('js/watashi-ui.js') }}" defer></script>
+    <script src="{{ ws_asset('js/ws-select.js') }}" defer></script>
     <script src="{{ ws_asset('js/watashi-shell.js') }}" defer></script>
 </head>
 <body>
@@ -96,7 +99,7 @@
                 <rect class="gl-bar b2" x="30" y="57" width="40" height="3"></rect>
             </svg>
         </div>
-        <span class="logo-text">Watashi <span class="highlight">Manager</span></span>
+        <span class="logo-text" dir="ltr">Watashi <span class="highlight">Manager</span></span>
     </div>
     
     {% set _overview = ['dashboard', 'monitoring', 'usage'] %}
@@ -166,9 +169,9 @@
                 {# watashi v12.3.41dev: the Inbounds door opens with the advanced mode, and stays while hand built inbounds exist, so the ones kept serving in the simple mode are never out of reach #}
                 {% if _wm and (_wm.advanced or _wm.custom) %}<a href="{{ hurl_for('admin.InboundAdmin:index') }}" class="nav-item {% if _ap == 'inbounds' %}active{% endif %}"><i class="fa-solid fa-plug-circle-bolt"></i> <span class="nav-text">{{ _('Inbounds') }}</span></a>{% endif %}
                 {# watashi v12.3.55dev: the Outbounds door, the Inbounds page's sibling #}
-                {% if _wm and (_wm.advanced or _wm.custom) %}<a href="{{ hurl_for('admin.OutboundAdmin:index') }}" class="nav-item {% if _ap == 'outbounds' %}active{% endif %}"><i class="fa-solid fa-paper-plane"></i> <span class="nav-text">{{ _('Outbounds') }}</span></a>{% endif %}
+                {% if _wm and (_wm.advanced or _wm.custom) and ws_can('outbounds') %}<a href="{{ hurl_for('admin.OutboundAdmin:index') }}" class="nav-item {% if _ap == 'outbounds' %}active{% endif %}"><i class="fa-solid fa-paper-plane"></i> <span class="nav-text">{{ _('Outbounds') }}</span></a>{% endif %}
                 {# watashi v12.3.56dev: the Routing door, the Outbounds page's sibling #}
-                {% if _wm and (_wm.advanced or _wm.custom) %}<a href="{{ hurl_for('admin.RoutingAdmin:index') }}" class="nav-item {% if _ap == 'routing' %}active{% endif %}"><i class="fa-solid fa-route"></i> <span class="nav-text">{{ _('Routing') }}</span></a>{% endif %}
+                {% if _wm and (_wm.advanced or _wm.custom) and ws_can('routing') %}<a href="{{ hurl_for('admin.RoutingAdmin:index') }}" class="nav-item {% if _ap == 'routing' %}active{% endif %}"><i class="fa-solid fa-route"></i> <span class="nav-text">{{ _('Routing') }}</span></a>{% endif %}
             </div>
         </div>
         {% endif %}
@@ -261,7 +264,7 @@
                         <span class="ws-prof-name">{{ g.account.name if g and g.account else "Admin" }}</span>
                         {% set _ws_photo = ws_avatar_url() %}
                         {% if _ws_photo %}<img src="{{ _ws_photo }}" alt="" class="avatar-img">
-                        {% else %}<span class="avatar-img ws-prof-letter av-{{ ws_avatar_index() }}">{{ ws_avatar_letter() }}</span>{% endif %}
+                        {% else %}<span class="avatar-img ws-prof-letter av-{{ ws_avatar_index() }}" id="wsProfLetter">{{ ws_avatar_letter() }}</span>{% endif %}
                     </button>
                     <div class="ws-prof-menu" id="wsProfMenu">
                         <div class="ws-prof-head">
@@ -271,6 +274,8 @@
                         <a class="ws-prof-item" href="{{ hurl_for('admin.AccountAdmin:index') }}"><i class="fa-regular fa-id-card"></i> {{ _('My account') }}</a>
                         <a class="ws-prof-item" href="{{ hurl_for('admin.PersonalizeAdmin:index') }}"><i class="fa-solid fa-palette"></i> {{ _('Personalization') }}</a>{# watashi v12.3.43dev #}
                         <button type="button" class="ws-prof-item" onclick="wsProfSidebar()"><i class="fa-solid fa-bars-staggered"></i> <span>{{ _('Manual sidebar') }}</span><span class="ws-prof-state" id="wsProfSidebarState"></span></button>
+                        <button type="button" class="ws-prof-item" onclick="wsProfDir()"><i class="fa-solid fa-left-right"></i> <span>{{ _('Page layout') }}</span><span class="ws-prof-state" id="wsProfDirState"></span></button>
+                        <button type="button" class="ws-prof-item" onclick="wsProfLang()"><i class="fa-solid fa-globe"></i> <span>{{ _('Language') }}</span><span class="ws-prof-state" id="wsProfLangState"></span></button>
                         <div class="ws-prof-line"></div>
                         <a class="ws-prof-item danger" href="{{ hurl_for('common_bp.LoginView:logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> {{ _('Sign out') }}</a>
                     </div>

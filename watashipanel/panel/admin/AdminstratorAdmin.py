@@ -85,6 +85,8 @@ def ws_perm_catalog():
         'domains': _('Domains'),
         'proxies': _('Proxies'),
         'tunnel': _('Tunnel'),
+        'outbounds': _('Outbounds'),
+        'routing': _('Routing'),
         'settings': _('Settings'),
         'actions': _('Actions'),
         'backup': _('Backup'),

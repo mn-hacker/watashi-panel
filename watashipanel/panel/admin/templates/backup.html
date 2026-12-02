@@ -93,7 +93,7 @@
     .bk-note-tx { font-size: 12.5px; color: var(--text-muted, #8b92a5); line-height: 1.8; }
     .bk-note-tx strong { color: var(--text-main, #fff); display: block; font-size: 13px; margin-bottom: 3px; }
 
-    .bk-ov { position: fixed; inset: 0; z-index: 6200; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(5px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
+    .bk-ov { position: fixed; inset: 0; z-index: 6200; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75)); backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
     .bk-ov.bk-show { opacity: 1; visibility: visible; }
     .bk-mod { width: 100%; max-width: 460px; background: var(--bg-modal, #151a2a); border: 1px solid var(--border-color, #2d3748); border-radius: 18px; padding: 26px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); transform: translateY(14px) scale(.98); transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1); max-height: calc(100vh - 40px); overflow-y: auto; }
     .bk-ov.bk-show .bk-mod { transform: translateY(0) scale(1); }

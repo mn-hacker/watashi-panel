@@ -176,6 +176,10 @@ def ws_state() -> dict:
     mode_on = wc.ws_mode_on()
     views = []
     for row in rows:
+        # watashi v12.3.61dev: a config made for a node belongs to the Nodes
+        # page; the Inbounds page never lists, edits or deletes it.
+        if str(row.node_name or ''):
+            continue
         data = row.to_dict()
         e = exported.get(row.id) or {}
         if not row.enable:
@@ -249,7 +253,7 @@ def ws_options() -> dict:
         'ss_methods': list(wc.SS_METHODS.keys()),
         'fingerprints': list(wc.FINGERPRINTS),
         'alpns': list(wc.ALPNS),
-        'outbounds': list(wc.OUTBOUNDS),
+        'outbounds': wc.ws_outbound_choices(),
         'tls_domains': wc.ws_tls_domains(),
         'address': wc.ws_default_address(),
         'warp_on': warp_on,
@@ -404,7 +408,9 @@ class InboundAdmin(FlaskView):
                 row = None
             if row is None:
                 return self._refuse(_('This inbound does not exist any more.'), 404)
-        elif len(CustomInbound.all_rows()) >= WS_MAX_ROWS:
+            if str(row.node_name or ''):
+                return self._refuse(_('This is a config of a node. Change it on the Nodes page.'), 403)
+        elif len([r for r in CustomInbound.all_rows() if not str(r.node_name or '')]) >= WS_MAX_ROWS:
             return self._refuse(_('There can be at most %(n)s hand built inbounds.', n=WS_MAX_ROWS))
         clean, errors = wc.ws_clean(body, row.id if row else None, check_live=True)
         if errors:
@@ -431,6 +437,8 @@ class InboundAdmin(FlaskView):
             row = None
         if row is None:
             return self._refuse(_('This inbound does not exist any more.'), 404)
+        if str(row.node_name or ''):
+            return self._refuse(_('This is a config of a node. Change it on the Nodes page.'), 403)
         enable = bool(body.get('enable'))
         if enable and not row.enable:
             data = row.to_dict()
@@ -456,6 +464,8 @@ class InboundAdmin(FlaskView):
             row = None
         if row is None:
             return self._refuse(_('This inbound does not exist any more.'), 404)
+        if str(row.node_name or ''):
+            return self._refuse(_('This is a config of a node. Remove it on the Nodes page.'), 403)
         db.session.delete(row)
         db.session.commit()
         return self._json({'ok': True, 'applying': ws_apply(), 'state': ws_state()})

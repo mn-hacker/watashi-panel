@@ -503,11 +503,21 @@ def all_configs_for_cli():
         configs['custom_outbounds'] = [
             dict(r.to_dict(), core=r.core) for r in CustomOutbound.all_rows()
         ]
+        # watashi v12.3.58dev: the finished outbound dicts ride beside the raw
+        # rows, one per core, so the outbounds templates never rebuild a row
+        # by hand — the same maker the probe uses, row by row.
+        configs['custom_outbounds_xray'] = custom_outbound.ws_export_rows(core='xray', quiet=True)
+        configs['custom_outbounds_singbox'] = custom_outbound.ws_export_rows(core='singbox', quiet=True)
+        # wireguard on sing-box 1.13+ is an endpoint, not an outbound
+        configs['custom_endpoints_singbox'] = custom_outbound.ws_export_endpoints()
         configs['custom_outbounds_rev'] = custom_outbound.ws_rev(configs['custom_outbounds'], 'xray')
         configs['custom_outbounds_rev_singbox'] = custom_outbound.ws_rev(configs['custom_outbounds'], 'singbox')
     except Exception as problem:
         print('watashi: the hand built outbounds could not be exported', problem)
         configs['custom_outbounds'] = []
+        configs['custom_outbounds_xray'] = []
+        configs['custom_outbounds_singbox'] = []
+        configs['custom_endpoints_singbox'] = []
         configs['custom_outbounds_rev'] = ''
         configs['custom_outbounds_rev_singbox'] = ''
 

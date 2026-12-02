@@ -40,6 +40,9 @@ class CustomInbound(db.Model):  # type: ignore
     network = Column(String(16), default='tcp', nullable=False)
     security = Column(String(16), default='none', nullable=False)
     settings = Column(Text, default='{}')
+    # watashi v12.3.66dev: the node this config was made for on the Nodes
+    # page. Empty means a normal inbound of the Inbounds page.
+    node_name = Column(String(32), default='', nullable=False)
     created_at = Column(DateTime, default=datetime.datetime.now)
     updated_at = Column(DateTime, default=datetime.datetime.now, onupdate=datetime.datetime.now)
 
@@ -78,6 +81,7 @@ class CustomInbound(db.Model):  # type: ignore
             'security': self.security,
             'settings': self.opts,
             'core': self.core,  # watashi v12.3.42dev: read only, from_dict ignores it
+            'node_name': str(self.node_name or ''),
         }
 
     @staticmethod

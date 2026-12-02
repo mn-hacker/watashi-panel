@@ -184,6 +184,9 @@ class User(BaseAccount):
         '''Resets the user usages'''
         self.last_reset_time = datetime.date.today()
         self.current_usage_GB = 0
+        if self.id is not None:
+            from watashipanel.models.hwid import reset_device_usage
+            reset_device_usage(self.id)
 
         # there's no usage of UserDetail yet, but we reset it too
         # if ud := UserDetail.query.filter(UserDetail.user_id == self.id).first():

@@ -206,27 +206,6 @@ msgstr "👥 امکان اضافه کردن ادمین فرعی"
 msgid "Cancel"
 msgstr "لغو"
 
-msgid "Notifications"
-msgstr "اعلان‌ها"
-
-msgid "Mark all read"
-msgstr "همه خوانده شد"
-
-msgid "No notifications yet"
-msgstr "هنوز اعلانی نیست"
-
-msgid "just now"
-msgstr "همین حالا"
-
-msgid "{n}m ago"
-msgstr "{n} دقیقه پیش"
-
-msgid "{n}h ago"
-msgstr "{n} ساعت پیش"
-
-msgid "{n}d ago"
-msgstr "{n} روز پیش"
-
 msgid "Change"
 msgstr "تغییر"
 
@@ -3840,9 +3819,6 @@ msgstr "گزارشی یافت نشد"
 
 msgid "No data yet"
 msgstr "هنوز داده‌ای نیست"
-
-msgid "Other"
-msgstr "سایر"
 
 msgid "Last 30 Days"
 msgstr "30 روز اخیر"
@@ -10915,7 +10891,7 @@ msgstr "مقصد"
 
 # watashi v12.3.41dev: the advanced mode and the Inbounds page
 msgid "Server names"
-msgstr "نام‌های دامنه (SNI)"
+msgstr "Server names"
 
 # watashi v12.3.41dev: the advanced mode and the Inbounds page
 msgid "A real site with TLS 1.3 and HTTP/2. Whoever knocks without a key gets that site. Server names are separated by commas, and clients use the first one."
@@ -10999,7 +10975,7 @@ msgstr "خاموش باشد، در هیچ اشتراکی نمی‌آید. ولی
 
 # watashi v12.3.41dev: the advanced mode and the Inbounds page
 msgid "Sniffing"
-msgstr "استشمام (Sniffing)"
+msgstr "Sniffing"
 
 # watashi v12.3.41dev: the advanced mode and the Inbounds page
 msgid "Lets the routing see which site a connection is for. The blocking and WARP rules need it."
@@ -12048,7 +12024,6 @@ msgstr "نشانی IP مقصد تانل را روی سرور رله به IP هم
 msgid "Quick Setup"
 msgstr "راه‌اندازی سریع"
 
-
 # --- API book: matrix and subscription additions ---
 
 msgid "Parent API"
@@ -12165,253 +12140,630 @@ msgstr "مصرف را همین حالا از هسته‌های این پنل م�
 msgid "Auto"
 msgstr "خودکار"
 
-msgid "Last online"
-msgstr "آخرین بار آنلاین"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Iran-side tunnel"
+msgstr "تانل جدید سمت ایران"
 
-msgid "Last seen"
-msgstr "آخرین اتصال"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Kharej-side tunnel"
+msgstr "تانل جدید سمت خارج"
 
-msgid "Outbounds"
-msgstr "اوتباندها"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A port is needed."
+msgstr "یک پورت لازم است."
 
-msgid "New Outbound"
-msgstr "اوتباند جدید"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "At least one config port is needed."
+msgstr "حداقل یک پورت کانفیگ لازم است."
 
-msgid "Edit Outbound"
-msgstr "ویرایش اوتباند"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Build"
+msgstr "ساخت"
 
-msgid "Delete this outbound?"
-msgstr "این اوتباند حذف شود؟"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Change what you need; the file is written again and the tunnel restarted."
+msgstr "هرچه لازم است تغییر دهید؛ فایل دوباره نوشته و تانل ری‌استارت می‌شود."
 
-msgid "The core accepts this outbound"
-msgstr "هسته این اوتباند را می‌پذیرد"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Delete the tunnel @ID@"
+msgstr "حذف تانل @ID@"
 
-msgid "Outbound not found"
-msgstr "اوتباند پیدا نشد"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Edit the tunnel @ID@"
+msgstr "ویرایش تانل @ID@"
 
-msgid "outbound.address.required"
-msgstr "آدرس سرور لازم است"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server starts."
+msgstr "همهٔ تانل‌های این سرور روشن می‌شوند."
 
-msgid "outbound.port.range"
-msgstr "پورت باید بین ۱ تا ۶۵۵۳۵ باشد"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops and the core is removed."
+msgstr "همهٔ تانل‌های این سرور خاموش و هسته حذف می‌شود."
 
-msgid "outbound.tag.required"
-msgstr "برچسب (tag) لازم است"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops."
+msgstr "همهٔ تانل‌های این سرور خاموش می‌شوند."
 
-msgid "outbound.tag.taken"
-msgstr "این برچسب قبلاً گرفته شده است"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Nothing to do: no tunnel has been built yet."
+msgstr "کاری نیست: هنوز تانلی ساخته نشده است."
 
-msgid "outbound.tag.reserved"
-msgstr "این برچسب رزرو است"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remove the Rathole core"
+msgstr "حذف هستهٔ Rathole"
 
-msgid "outbound.protocol.xray_only"
-msgstr "هستهٔ xray این پروتکل را سرو نمی‌کند (sing-box-only)"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Restart the tunnel @ID@"
+msgstr "ری‌استارت تانل @ID@"
 
-msgid "outbound.network.bad"
-msgstr "شبکه نامعتبر است"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Something went wrong."
+msgstr "چیزی اشتباه شد."
 
-msgid "outbound.security.bad"
-msgstr "لایهٔ امنیتی نامعتبر است"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of the Iran server is needed."
+msgstr "آدرس سرور ایران لازم است."
 
-msgid "xray does not accept this outbound:"
-msgstr "xray این اوتباند را نمی‌پذیرد:"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of this part could not be built."
+msgstr "آدرس این بخش ساخته نشد."
 
-msgid "sing-box does not accept this outbound:"
-msgstr "sing-box این اوتباند را نمی‌پذیرد:"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"The config is deleted and the tunnel stops for good. This cannot be "
+"undone."
+msgstr "کانفیگ حذف و تانل برای همیشه خاموش می‌شود. این کار برگشت‌پذیر نیست."
 
-msgid "Total usage"
-msgstr "مصرف کل"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The copy failed."
+msgstr "کپی انجام نشد."
 
-msgid "Connected devices"
-msgstr "دستگاه‌های متصل"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The port must be a number between 1 and 65535."
+msgstr "پورت باید عددی بین ۱ و ۶۵۵۳۵ باشد."
 
-msgid "Allow insecure TLS"
-msgstr "اجازهٔ TLS ناامن"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The tunnel stops for a moment and starts again. Open connections drop."
+msgstr "تانل لحظه‌ای خاموش و دوباره روشن می‌شود. اتصال‌های باز قطع می‌شوند."
 
-msgid "Deleted"
-msgstr "حذف شد"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Iran side: it waits for the Kharej server to connect."
+msgstr "این سرور سمت ایران است: منتظر اتصال سرور خارج می‌ماند."
 
-msgid "Encryption method"
-msgstr "روش رمزنگاری"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Kharej side: it connects to the Iran server."
+msgstr "این سرور سمت خارج است: به سرور ایران وصل می‌شود."
 
-msgid "Remark"
-msgstr "نام ( remark )"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn off"
+msgstr "خاموش کردن"
 
-msgid "Tag"
-msgstr "برچسب ( tag )"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn on"
+msgstr "روشن کردن"
 
-msgid "The hand built outbounds of the advanced mode. An outbound sends nothing by itself; the traffic reaches it through the routing rules."
-msgstr "خروجی‌های دستیِ حالت پیشرفته. خروجی خودش ترافیکی ارسال نمی‌کند؛ ترافیک از طریق قوانین روتینگ به آن می‌رسد."
+msgid "Add a WireGuard node"
+msgstr "افزودن نود وایرگارد"
 
-msgid "New Rule"
-msgstr "قانون جدید"
+msgid "Add node"
+msgstr "افزودن نود"
 
-msgid "Edit Rule"
-msgstr "ویرایش قانون"
+msgid "Cloudflare over MASQUE (HTTP/3), through the watashi-masque engine"
+msgstr "کلادفلر با MASQUE (HTTP/3)، از طریق موتور watashi-masque"
 
-msgid "Delete this rule?"
-msgstr "این قانون حذف شود؟"
+msgid "Edit the conf"
+msgstr "ویرایش کانف"
 
-msgid "Rule not found"
-msgstr "قانون پیدا نشد"
+msgid "Edit the node"
+msgstr "ویرایش نود"
 
-msgid "Match"
-msgstr "شرایط تطبیق"
+msgid "Endpoint"
+msgstr "اندپوینت"
 
-msgid "Target"
-msgstr "مقصد"
+msgid "Latin letters, digits, - or _. This name becomes the exit choice of the inbounds."
+msgstr "حروف لاتین، رقم، - یا _. این نام، گزینه‌ی خروج اینباندها می‌شود."
 
-msgid "Ports"
-msgstr "پورت‌ها"
+msgid "MASQUE (HTTP/3)"
+msgstr "MASQUE (HTTP/3)"
 
-msgid "Inbound tags"
-msgstr "برچسب اینباندها"
+msgid "Node"
+msgstr "نود"
 
-msgid "rule.target.required"
-msgstr "مقصد لازم است"
+msgid "Node name"
+msgstr "نام نود"
 
-msgid "rule.core.bad"
-msgstr "هستهٔ نامعتبر"
+msgid "None yet"
+msgstr "هنوز هیچ‌کدام"
 
-msgid "rule.network.bad"
-msgstr "شبکه نامعتبر"
+msgid "Paste the conf a provider or your own peer server gave you; the node becomes a real exit the inbounds can pick."
+msgstr "کانفی که ارائه‌دهنده یا سرور همتا خودت داده را بچسبان؛ نود یک خروج واقعی می‌شود که اینباندها می‌توانند انتخابش کنند."
 
-msgid "rule.protocol.bad"
-msgstr "پروتکل نامعتبر"
+msgid "Paste the whole conf; PrivateKey, Address and the Peer Endpoint are needed. Everything else (DNS, MTU, keepalive, PresharedKey) is read and kept too."
+msgstr "کل کانف را بچسبان؛ PrivateKey، Address و Peer Endpoint لازم‌اند. بقیه (DNS، MTU، keepalive، PresharedKey) هم خوانده و نگه داشته می‌شود."
 
-msgid "rule.protocol.xray_only"
-msgstr "این پروتکل فقط برای xray است"
+msgid "Probing the node..."
+msgstr "در حال آزمایش نود..."
 
-msgid "rule.ports.bad"
-msgstr "شکل پورت‌ها این نیست: 443 یا 8000-9000"
+msgid "Remove the node"
+msgstr "حذف نود"
 
-msgid "rule.domain.bad"
-msgstr "یکی از دامنه‌ها شکل درستی ندارد"
+msgid "Save node"
+msgstr "ذخیره‌ی نود"
 
-msgid "rule.ip.bad"
-msgstr "یکی از آی‌پی‌ها شکل درستی ندارد"
+msgid "Show the sites in this group"
+msgstr "نمایش سایت‌های این گروه"
 
-msgid "rule.match.required"
-msgstr "حداقل یکی از شرایط تطبیق لازم است"
+msgid "Test this node"
+msgstr "آزمایش این نود"
 
-msgid "The hand built routing rules of the advanced mode. The rules run top down: the first rule that matches a connection sends it to its target and the rest are skipped."
-msgstr "قوانین روتینگ دستیِ حالت پیشرفته. قوانین از بالا به پایین اجرا می‌شوند: اولین قانونی که با اتصال تطبیق کند ترافیک را به مقصدش می‌فرستد و بقیه نادیده گرفته می‌شوند."
+msgid "The conf file"
+msgstr "فایل کانف"
 
-msgid "Live connect test"
-msgstr "تست اتصال زنده"
+msgid "The node could not be saved."
+msgstr "نود ذخیره نشد."
 
-msgid "Fallbacks"
-msgstr "جایگزین‌ها"
+msgid "This rule-set covers:"
+msgstr "این مجموعه‌قاعده پوشش می‌دهد:"
 
-msgid "Fallbacks placeholder"
-msgstr "tag1, tag2 — اگر این خروجی جواب نداد به ترتیب این‌ها امتحان می‌شوند"
+msgid "Tick what rides behind Warp"
+msgstr "تیک بزن چه چیزی پشت وارپ برود"
 
-msgid "The outbound did not answer"
-msgstr "خروجی جواب نداد"
+msgid "Tunnel address"
+msgstr "نشانی تونل"
 
-msgid "Unknown outbound tags: "
-msgstr "برچسب‌های ناشناس: "
+msgid "WARP in WARP takes one more hop and is usually the steadier of the two. Psiphon lets you pick which country the traffic comes out of. MASQUE rides HTTP/3 on port 443, the hardest of the four to block."
+msgstr "وارپ در وارپ یک پرش بیشتر دارد و معمولاً پایدارتر از دو گزینه‌ی دیگر است. سایفون می‌گذارد کشور خروج ترافیک را خودت انتخاب کنی. MASQUE روی HTTP/3 و پورت ۴۴۳ کار می‌کند، سخت‌ترین گزینه برای بلاک شدن."
 
-msgid "The core refused this outbound"
-msgstr "هسته این خروجی را نپذیرفت"
+msgid "What does this rule-set cover"
+msgstr "این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"
 
-msgid "Config check"
-msgstr "بررسی کانفیگ"
+msgid "WireGuard nodes"
+msgstr "نودهای وایرگارد"
 
-msgid "Edit outbound"
-msgstr "ویرایش خروجی"
+msgid "rule-set"
+msgstr "مجموعه‌قاعده"
 
-msgid "For example: Iran direct, AI detour"
-msgstr "مثلاً: ایران مستقیم، دور زدن هوش مصنوعی"
+msgid "%(n)s node(s)"
+msgstr "%(n)s نود"
 
-msgid "For example: my exit behind node two"
-msgstr "مثلاً: خروجی من پشت نود دو"
+msgid "A real wireguard exit from a pasted conf; the inbounds can pick it."
+msgstr "یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند."
 
-msgid "Left empty, one is coined for you"
-msgstr "خالی بگذارید، یکی برایتان ساخته می‌شود"
+msgid "AI service sites. Untick the ones you do not want behind Warp."
+msgstr "سایت‌های سرویس‌های هوش مصنوعی. آن‌هایی که نمی‌خواهی پشت وارپ باشند را بردار."
 
-msgid "Move down"
-msgstr "انتقال به پایین"
+msgid "AI sites"
+msgstr "سایت‌های هوش مصنوعی"
 
-msgid "Move up"
-msgstr "انتقال به بالا"
+msgid "All Iranian sites go out of the tunnel."
+msgstr "همهٔ سایت‌های ایرانی از تونل بیرون می‌روند."
 
-msgid "New outbound"
-msgstr "خروجی جدید"
+msgid "Design sites, estimates and specialized tools."
+msgstr "سایت‌های طراحی، برآورد هزینه و ابزارهای تخصصی."
 
-msgid "No hand built outbound yet. The panel works fine without one; build the first when a routing rule needs its own exit."
-msgstr "هنوز هیچ خروجی دستی‌ای نیست. پنل بدون آن هم درست کار می‌کند؛ وقتی قانونی روتینگ خروجی مخصوص خودش خواست، اولین را بسازید."
+msgid "Dev & tools"
+msgstr "توسعه و ابزارها"
 
-msgid "No hand built rule yet. The cores route the traffic fine without one; write the first when a connection needs its own exit."
-msgstr "هنوز هیچ قانون دستی‌ای نیست. هسته‌ها بدون آن هم ترافیک را درست می‌برند؛ وقتی اتصالی خروج مخصوص خودش را خواست، اولین را بنویسید."
+msgid "Development, gaming, startup and learning sites."
+msgstr "سایت‌های توسعه، بازی، استارتاپ و آموزش."
 
-msgid "No. A rule is one more line in the same routing section the core already reads, and the tests in the header ask the real binary to check it before anything reaches the server."
-msgstr "نه. هر قانون فقط یک خط به همان بخش روتینگی اضافه می‌کند که هسته از قبل می‌خواند، و تست‌های بالای صفحه قبل از رسیدن هر چیزی به سرور از خود باینری واقعی می‌خواهند که بررسی‌اش کند."
+msgid "Eight WireGuard nodes are the most this page keeps. Remove one first."
+msgstr "این صفحه حداکثر هشت نود وایرگارد نگه می‌دارد. اول یکی را حذف کن."
 
-msgid "No. An outbound is one more entry in the same core the panel already runs, and the live test below asks the exit for its real IP and country through the tunnel itself."
-msgstr "نه. هر خروجی فقط یک مدخل به همان هسته‌ای اضافه می‌کند که پنل از قبل اجرا می‌کند، و تست زندهٔ پایین هم آی‌پی و کشور واقعی خروج را از دل همان تونل می‌پرسد."
+msgid "Exit"
+msgstr "خروج"
 
-msgid "Not tested yet"
-msgstr "هنوز تست نشده"
+msgid "Golden sites"
+msgstr "سایت‌های طلایی"
 
-msgid "One per line. Prefixes like geosite: and domain: are welcome."
-msgstr "هر خط یک مورد. پیشوندهایی مثل geosite: و domain: هم پذیرفته می‌شوند."
+msgid "Measuring ping and download through this node..."
+msgstr "در حال اندازه‌گیری پینگ و سرعت دانلود از این نود..."
+
+msgid "Ready."
+msgstr "آماده."
+
+msgid "Reddit, Snapchat, Clubhouse and other social sites."
+msgstr "ردیت، اسنپ‌چت، کلاب‌هاوس و دیگر شبکه‌های اجتماعی."
+
+msgid "Search, blog, photos and other Google services."
+msgstr "جست‌وجو، بلاگ، عکس و دیگر سرویس‌های گوگل."
+
+msgid "Social media"
+msgstr "شبکه‌های اجتماعی"
+
+msgid "Speed test"
+msgstr "تست سرعت"
+
+msgid "Streaming sites"
+msgstr "سایت‌های استریم"
+
+msgid "Streaming sites and music. Untick what you do not need behind Warp."
+msgstr "سایت‌های فیلم و موسیقی. آنچه را لازم نداری پشت وارپ باشد بردار."
+
+msgid "The conf was read but something in it is not usable: %(n)s"
+msgstr "کانفیگ خوانده شد ولی چیزی در آن قابل استفاده نیست: %(n)s"
+
+msgid "The node %(n)s was removed. Apply the configs to let the cores forget it."
+msgstr "نود %(n)s حذف شد. برای پاک شدنش از هسته‌ها، کانفیگ‌ها را اعمال کن."
+
+msgid "The node %(n)s was saved. Apply the configs to put it to work."
+msgstr "نود %(n)s ذخیره شد. برای به کار افتادنش کانفیگ‌ها را اعمال کن."
+
+msgid "The node %(n)s was switched %(w)s."
+msgstr "نود %(n)s %(w)s شد."
+
+msgid "The node answered."
+msgstr "نود پاسخ داد."
+
+msgid "The node could not be saved. The log has the reason."
+msgstr "نود ذخیره نشد. دلیلش در لاگ است."
+
+msgid "The node did not answer."
+msgstr "نود پاسخ نداد."
+
+msgid "The node name is 1-32 latin letters, digits, - or _ and starts with a letter or a digit."
+msgstr "نام نود ۱ تا ۳۲ نویسهٔ لاتین، رقم، - یا _ است و با حرف یا رقم شروع می‌شود."
+
+msgid "The routing of this node was saved: %(n)s rule(s) now hand their traffic to it."
+msgstr "مسیریابی این نود ذخیره شد: حالا %(n)s قاعده ترافیکشان را به آن می‌دهند."
+
+msgid "The speed test could not read its own numbers."
+msgstr "تست سرعت نتوانست عددهای خودش را بخواند."
+
+msgid "The speed test got no answer through this node. Is the node on?"
+msgstr "تست سرعت از این نود جوابی نگرفت. نود روشن است؟"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through this node."
+msgstr "پینگ %(ms)s میلی‌ثانیه، دانلود %(mb)s مگابیت بر ثانیه از این نود."
+
+msgid "This node does not exist."
+msgstr "این نود وجود ندارد."
+
+msgid "Tools & startup"
+msgstr "ابزارها و استارتاپ"
+
+msgid "What goes through this WireGuard node"
+msgstr "چه چیزی از این نود وایرگارد رد شود"
+
+msgid "Change IP for WireGuard is on its way."
+msgstr "تغییر آیپی برای وایرگارد در راه است."
+
+msgid "Tick what rides behind WireGuard"
+msgstr "تیک بزن چه چیزی پشت وایرگارد برود"
+
+msgid "Choose the node kind"
+msgstr "نوع نود را انتخاب کنید"
+
+msgid "Search a kind"
+msgstr "جست‌وجوی نوع"
+
+msgid "SOCKS4 / SOCKS5"
+msgstr "SOCKS4 / SOCKS5"
+
+msgid "HTTP / HTTPS"
+msgstr "HTTP / HTTPS"
+
+msgid "Psiphon"
+msgstr "سایفون"
+
+msgid "Tor"
+msgstr "تور"
+
+msgid "Public VPN accounts"
+msgstr "اکانت‌های وی‌پی‌ان عمومی"
+
+msgid "SSH tunnel"
+msgstr "تونل SSH"
+
+msgid "soon"
+msgstr "به‌زودی"
+
+msgid "Paste an existing WireGuard config. The editor this opens today is the one you already use."
+msgstr "کانفیگ وایرگارد آماده را اینجا بگذارید؛ ادیتوری که باز می‌شود همان ادیتور همیشگی است."
+
+msgid "A .ovpn profile or user and password; a local tun exit that joins the routing rules."
+msgstr "فایل .ovpn یا نام کاربری و رمز؛ خروجی tun محلی که به قواعد مسیریابی وصل می‌شود."
+
+msgid "A plain SOCKS proxy by host, port and user. The core sends traffic out through it directly."
+msgstr "پروکسی SOCKS با میزبان، پورت و کاربر؛ هسته ترافیک را مستقیم از آن بیرون می‌فرستد."
+
+msgid "A plain HTTP proxy by host, port and user. The core sends traffic out through it directly."
+msgstr "پروکسی HTTP با میزبان، پورت و کاربر؛ هسته ترافیک را مستقیم از آن بیرون می‌فرستد."
+
+msgid "A separate Psiphon process with a local socks exit; no key or file needed."
+msgstr "پروسهٔ مستقل سایفون با خروجی socks محلی؛ بدون کلید و فایل."
+
+msgid "A local tor process with its own socks port; bridges are optional."
+msgstr "پروسهٔ محلی تور با پورت socks اختصاصی؛ پل اختیاری است."
+
+msgid "Windscribe, Surfshark and their kind: sign in once, then grow a WireGuard node per location."
+msgstr "ویندسکرایب، سرف‌شارک و مانند آن‌ها: یک‌بار ورود، بعد برای هر لوکیشن یک نود وایرگارد."
+
+msgid "A socks exit over ssh, by host, port and key; useful where nothing else passes."
+msgstr "خروجی socks روی ssh با میزبان، پورت و کلید؛ برای جایی که هیچ راه دیگری باز نیست."
+
+msgid "This kind is on its way. Its editor ships with the next steps."
+msgstr "این نوع در راه است؛ ادیتورش در گام‌های بعدی می‌آید."
+
+#, python-format
+msgid "%s users would be deleted."
+msgstr "%s کاربر حذف خواهند شد."
+
+msgid "Advanced Tools"
+msgstr "ابزارهای پیشرفته"
+
+msgid "All users"
+msgstr "همهٔ کاربران"
+
+msgid "Apply to"
+msgstr "اعمال برای"
+
+msgid "Apply to users"
+msgstr "اعمال برای کاربران"
+
+msgid "Bulk Extend"
+msgstr "تمدید گروهی"
+
+msgid "Bulk create"
+msgstr "ساخت گروهی"
+
+msgid "Bulk create: default count"
+msgstr "ساخت گروهی: تعداد پیش‌فرض"
+
+msgid "Bulk create: default data limit (GB)"
+msgstr "ساخت گروهی: محدودیت حجم پیش‌فرض (گیگابایت)"
+
+msgid "Bulk create: default device limit"
+msgstr "ساخت گروهی: محدودیت دستگاه پیش‌فرض"
+
+msgid "Bulk create: default expiry days"
+msgstr "ساخت گروهی: روزهای اعتبار پیش‌فرض"
+
+msgid "Bulk create: default prefix"
+msgstr "ساخت گروهی: پیشوند پیش‌فرض"
+
+msgid "Cleanup"
+msgstr "پاک‌سازی"
+
+msgid "Create users"
+msgstr "ساخت کاربران"
+
+msgid "Days to add"
+msgstr "روزهای افزودنی"
+
+msgid "Default data limit (GB)"
+msgstr "محدودیت حجم پیش‌فرض (گیگابایت)"
+
+msgid "Default device limit"
+msgstr "محدودیت دستگاه پیش‌فرض"
+
+msgid "Default expiry days"
+msgstr "روزهای اعتبار پیش‌فرض"
+
+msgid "Delete expired users"
+msgstr "حذف کاربران منقضی"
+
+msgid "Delete these users permanently?"
+msgstr "این کاربران برای همیشه حذف شوند؟"
+
+msgid "Deletes users whose expiry passed more than the given days ago. Users who expired yesterday stay."
+msgstr "کاربرانی را حذف می‌کند که انقضایشان بیش از تعداد روز داده‌شده گذشته است. کاربرانی که دیروز منقضی شده‌اند می‌مانند."
+
+msgid "Digits only 4821"
+msgstr "فقط رقم ۴۸۲۱"
+
+msgid "Expired for longer than (days)"
+msgstr "منقضی بیش از (روز)"
+
+msgid "Expired users"
+msgstr "کاربران منقضی"
+
+msgid "Extension"
+msgstr "تمدید"
+
+msgid "Gigabytes to add"
+msgstr "گیگابایت افزودنی"
+
+msgid "In order 1, 2"
+msgstr "به‌ترتیب ۱، ۲"
+
+msgid "In order a1, a2"
+msgstr "به‌ترتیب a1، a2"
+
+msgid "Leave a field at zero to skip it; only what you fill in changes."
+msgstr "فیلد را صفر بگذارید تا نادیده گرفته شود؛ فقط مقدارهای پر شده تغییر می‌کنند."
+
+msgid "Name after the prefix"
+msgstr "نام پس از پیشوند"
+
+msgid "Random a3f9"
+msgstr "تصادفی a3f9"
 
 msgid "Rule"
-msgstr "قانون"
+msgstr "قاعده"
 
-msgid "SNI"
-msgstr "SNI"
+msgid "Save defaults"
+msgstr "ذخیرهٔ پیش‌فرض‌ها"
 
-msgid "Security and transport"
-msgstr "امنیت و ترنسپورت"
+msgid "Scope"
+msgstr "دامنهٔ اعمال"
 
-msgid "The core is asking the exit for its IP…"
-msgstr "هسته دارد از خروج، آی‌پی‌اش را می‌پرسد…"
+msgid "Single user"
+msgstr "کاربر تکی"
 
-msgid "The core is checking the config…"
-msgstr "هسته دارد کانفیگ را بررسی می‌کند…"
+msgid "These values are filled in whenever a create form opens."
+msgstr "این مقدارها هر بار که فرم ساخت باز می‌شود پر می‌شوند."
 
-msgid "The core is checking the routing…"
-msgstr "هسته دارد روتینگ را بررسی می‌کند…"
+msgid "Time and volume"
+msgstr "زمان و حجم"
 
-msgid "Tried in order when this outbound fails its live test."
-msgstr "وقتی این خروجی در تست زنده رد شد، به ترتیب این‌ها امتحان می‌شوند."
+msgid "User Defaults"
+msgstr "پیش‌فرض‌های کاربر"
 
-msgid "UUID / password"
-msgstr "UUID / گذرواژه"
+msgid "Node config"
+msgstr "پیکربندی نود"
 
-msgid "What it matches"
-msgstr "با چه چیزی تطبیق می‌کند"
+msgid "Multi-location configs"
+msgstr "کانفیگ‌های چندلوکیشنی"
 
-msgid "Build it field by field, the way x-ui and Marzban do it. Saving applies only this core once, for about a second."
-msgstr "فیلد به فیلد بسازش، همان‌طور که x-ui و مرزبان می‌سازند. ذخیره کردن فقط همین هسته را یک بار، حدود یک ثانیه، ری‌استارت می‌کند."
+msgid "Drop the .conf file here, or click to choose it"
+msgstr "فایل .conf را همین‌جا رها کنید یا برای انتخاب کلیک کنید"
 
-msgid "Test it with the real core before saving"
-msgstr "قبل از ذخیره، با هستهٔ واقعی امتحانش کن"
+msgid "or paste it here"
+msgstr "یا اینجا جای‌گذاری کنید"
 
-msgid "The exit a routing rule hands its traffic to. The outbound sends nothing by itself; a rule reaches it by tag."
-msgstr "خروجی‌ای که قانون مسیریابی ترافیکش را به آن می‌سپارد. اوتباند خودش چیزی نمی‌فرستد؛ قانون از راه برچسب به آن می‌رسد."
+msgid "Roles of this node"
+msgstr "نقش‌های این نود"
 
-msgid "The live test asks the exit for its real IP and country"
-msgstr "تست زنده از خروجی، IP و کشور واقعی‌اش را می‌پرسد"
+msgid "The sites picked on the card go out of this node's address."
+msgstr "سایت‌های انتخاب‌شده روی کارت از آدرس این نود خارج می‌شوند."
 
-msgid "A hand built rule decides which connection takes which exit. The cores match from the top down, so order matters."
-msgstr "قانون دستی تصمیم می‌گیرد کدام اتصال به کدام خروجی برود. هسته‌ها از بالا به پایین تطبیق می‌دهند، پس ترتیب مهم است."
+msgid "Multi-location"
+msgstr "چندلوکیشنی"
 
-msgid "First match wins — keep the narrow rules on top"
-msgstr "اولین تطبیق برنده است — قوانین محدودتر را بالا نگه دار"
-msgid "Configs this domain delivers"
-msgstr "کانفیگ‌هایی که این دامنه تحویل می‌دهد"
+msgid "Make configs of its own for this node; each one sends every site, or only the picked ones, through the node."
+msgstr "برای این نود کانفیگ اختصاصی بسازید؛ هر کانفیگ همهٔ سایت‌ها یا فقط سایت‌های انتخاب‌شده را از این نود عبور می‌دهد."
 
-msgid "Switch a config off to stop this domain from delivering it. The config keeps running on the server."
-msgstr "یک کانفیگ را خاموش کن تا این دامنه دیگر آن را تحویل ندهد. کانفیگ همچنان روی سرور اجرا می‌شود."
+msgid "DNS"
+msgstr "دی‌ان‌اس"
 
-msgid "Turn every config on or off"
-msgstr "روشن یا خاموش‌کردن همه‌ی کانفیگ‌ها"
+msgid "MTU"
+msgstr "ام‌تی‌یو"
 
-msgid "No configs are enabled in the panel."
-msgstr "هیچ کانفیگی در پنل فعال نیست."
+msgid "Keepalive (seconds)"
+msgstr "کیپ‌الایو (ثانیه)"
 
-msgid "ACTIVE"
-msgstr "فعال"
+msgid "The domain of this node"
+msgstr "دامنهٔ این نود"
+
+msgid "The domain stays out of every normal config: the Domains page lists it with a badge of its node."
+msgstr "این دامنه در هیچ کانفیگ عادی نمی‌آید؛ صفحهٔ دامنه‌ها آن را با برچسب نودش نشان می‌دهد."
+
+msgid "Save settings"
+msgstr "ذخیره تنظیمات"
+
+msgid "Each config is a separate address of this node. It is offered on the node's domain and port, and the Inbounds page never lists it."
+msgstr "هر کانفیگ یک آدرس جدا برای این نود است. روی دامنه و پورت همین نود ارائه می‌شود و صفحهٔ اینباندها آن را نشان نمی‌دهد."
+
+msgid "Sites (empty means all)"
+msgstr "سایت‌ها (خالی یعنی همه)"
+
+msgid "Save config"
+msgstr "ذخیره کانفیگ"
+
+msgid "Add config"
+msgstr "افزودن کانفیگ"
+
+msgid "That file is larger than a conf file ever is."
+msgstr "این فایل از هر فایل کانفی بزرگ‌تر است."
+
+msgid "Save the node first, then its settings."
+msgstr "اول نود را ذخیره کنید، بعد تنظیماتش را."
+
+msgid "Pick at least one role for the node."
+msgstr "حداقل یک نقش برای نود انتخاب کنید."
+
+msgid "No config yet. Add one, and its address is served on the node's domain."
+msgstr "هنوز کانفیگی نیست. یکی اضافه کنید تا آدرسش روی دامنهٔ نود ارائه شود."
+
+msgid "Remove this config of the node?"
+msgstr "این کانفیگ نود حذف شود؟"
+
+msgid "The domain is not a domain name."
+msgstr "دامنه یک نام دامنهٔ معتبر نیست."
+
+msgid "This domain already belongs to another row."
+msgstr "این دامنه قبلاً به ردیف دیگری تعلق دارد."
+
+msgid "That is not a role this page knows."
+msgstr "این نقش برای این صفحه شناخته‌شده نیست."
+
+msgid "The MTU is a number from 576 to 1500."
+msgstr "ام‌تی‌یو عددی بین ۵۷۶ تا ۱۵۰۰ است."
+
+msgid "The keepalive is a number of seconds, 0 turns it off."
+msgstr "کیپ‌الایو تعداد ثانیه است؛ ۰ آن را خاموش می‌کند."
+
+msgid "This node is not a multi-location node. Turn that role on in its settings first."
+msgstr "این نود چندلوکیشنی نیست. اول نقشش را در تنظیمات روشن کنید."
+
+msgid "This config does not belong to this node."
+msgstr "این کانفیگ متعلق به این نود نیست."
+
+msgid "Pick a protocol from the list."
+msgstr "یک پروتکل از فهرست انتخاب کنید."
+
+msgid "The config was not saved: %(n)s"
+msgstr "کانفیگ ذخیره نشد: %(n)s"
+
+msgid "The config could not be saved. The log has the reason."
+msgstr "کانفیگ ذخیره نشد. دلیلش در لاگ است."
+
+msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
+msgstr "کانفیگ نود %(n)s ذخیره شد. برای فعال شدن، کانفیگ‌ها را اعمال کنید."
+
+msgid "The config was removed. Apply the configs to let the cores forget it."
+msgstr "کانفیگ حذف شد. برای اینکه هسته‌ها فراموشش کنند، کانفیگ‌ها را اعمال کنید."
+
+msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
+msgstr "تنظیمات نود %(n)s ذخیره شد. برای اعمال، کانفیگ‌ها را اعمال کنید."
+
+msgid "This is a config of a node. Change it on the Nodes page."
+msgstr "این کانفیگ یک نود است. آن را در صفحهٔ نودها تغییر دهید."
+
+msgid "This is a config of a node. Remove it on the Nodes page."
+msgstr "این کانفیگ یک نود است. آن را در صفحهٔ نودها حذف کنید."
+
+msgid "The site %(s)s is not a domain name."
+msgstr "سایت %(s)s یک نام دامنه نیست."
+
+msgid "Node %(n)s"
+msgstr "نود %(n)s"
+
+msgid "The exit choice of the inbounds"
+msgstr "گزینهٔ خروج اینباندها"
+
+msgid "Paste or upload"
+msgstr "جای‌گذاری یا بارگذاری"
+
+msgid "Configs"
+msgstr "کانفیگ‌ها"
+
+msgid "The admin decides"
+msgstr "ادمین تصمیم می‌گیرد"
+
+msgid "DNS, MTU and keepalive"
+msgstr "دی‌ان‌اس، ام‌تی‌یو و کیپ‌الایو"
+
+msgid "Removing WARP is not available yet."
+msgstr "حذف وارپ هنوز فعال نیست."
+
+msgid "WARP live log"
+msgstr "لاگ زندهٔ وارپ"
+
+msgid "Refreshed every couple of seconds while this is open"
+msgstr "هر چند ثانیه یک‌بار، تا وقتی این پنجره باز است، به‌روز می‌شود"
+
+msgid "Live"
+msgstr "زنده"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
+msgstr "پینگ %(ms)s میلی‌ثانیه، دانلود %(mb)s مگابیت بر ثانیه از مسیر وارپ."
+
+msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
+msgstr "پینگ %(ms)s میلی‌ثانیه از مسیر وارپ؛ نرخ دانلود خوانده نشد."
+
+msgid "The speed test got no answer through WARP. Is it on?"
+msgstr "تست سرعت از مسیر وارپ پاسخی نگرفت. روشن است؟"
+
+msgid "Delete this node? Whoever was routed through it falls back to the server address."
+msgstr "این نود حذف شود؟ هر کس از آن عبور می‌کرد به آدرس خود سرور برمی‌گردد."
+
+msgid "Removing the node..."
+msgstr "در حال حذف نود..."
+
+msgid "No WireGuard node yet. Add one and each node gets its own card."
+msgstr "هنوز نود وایرگاردی نیست. یکی اضافه کنید تا هر نود کارت خودش را داشته باشد."
+
+msgid "Node live log"
+msgstr "لاگ زندهٔ نود"

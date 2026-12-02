@@ -23,8 +23,8 @@ html[data-theme="light"] {
 html, html * { scrollbar-width: thin; }
 html { scrollbar-color: var(--ws-sb-thumb) transparent; }
 html[data-sb="classic"], html[data-sb="classic"] * { scrollbar-width: auto; }
-/* auto: the thumb is invisible until something scrolls or the pointer comes
-   to the edge; watashi-ui.js fades it in and out. The bar itself is still
+/* auto: the thumb is invisible until the pointer comes onto the scrollbar
+   strip itself; watashi-ui.js fades it in and out. The bar itself is still
    there, so it can be grabbed even before it shows. */
 html[data-sb="auto"], html[data-sb="auto"] body * { scrollbar-color: transparent transparent; }
 @supports not (scrollbar-color: auto) {
@@ -129,3 +129,20 @@ html[data-motion="calm"] * { backdrop-filter: none !important; -webkit-backdrop-
     }
     html[data-motion="system"] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
+
+/* One popup backdrop for every page, the same as the users and admins pages:
+   full-viewport tint with a blur, and the page behind does not scroll. */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75));
+    backdrop-filter: var(--ws-modal-blur, blur(5px));
+    -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px));
+}
+html:has(.modal-overlay.show), body:has(.modal-overlay.show) { overflow: hidden; }
+html:has(.modal-overlay.show) .main-content, body:has(.modal-overlay.show) .main-content { overflow: hidden; }
+/* A long popup scrolls inside its body instead of pushing its footer
+   (the save button) under the viewport. */
+.modal-box { max-height: 90dvh; }
+.modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.modal-footer { flex: 0 0 auto; }

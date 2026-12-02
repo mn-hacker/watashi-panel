@@ -63,12 +63,33 @@
 
     function paintTheme(name) {
         var was = html.getAttribute('data-theme');
-        html.setAttribute('data-theme', name);
-        html.style.backgroundColor = (name === 'light') ? '#e6eaf0' : (DARK_BG[html.getAttribute('data-palette')] || DARK_BG.violet);// watashi v12.3.44dev: the dark of the palette
-        html.style.colorScheme = name;
-        try { localStorage.setItem('theme', name); } catch (e) { }
         var box = document.querySelector('.theme-switch input[type="checkbox"]');
+        var apply = function () {
+            html.setAttribute('data-theme', name);
+            html.style.backgroundColor = (name === 'light') ? '#e6eaf0' : (DARK_BG[html.getAttribute('data-palette')] || DARK_BG.violet);// watashi v12.3.44dev: the dark of the palette
+            html.style.colorScheme = name;
+        };
+        try { localStorage.setItem('theme', name); } catch (e) { }
         if (box) { box.checked = (name === 'light'); }
+        if (was !== name && document.readyState !== 'loading') {
+            if (document.startViewTransition && !calm()) {
+                var sw = document.querySelector('.theme-switch') || box;
+                var o = { x: window.innerWidth / 2, y: 0 };
+                if (sw) {
+                    var r = sw.getBoundingClientRect();
+                    if (r.width || r.height) { o = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+                }
+                var dx = Math.max(o.x, window.innerWidth - o.x), dy = Math.max(o.y, window.innerHeight - o.y);
+                html.style.setProperty('--ws-theme-x', o.x + 'px');
+                html.style.setProperty('--ws-theme-y', o.y + 'px');
+                html.style.setProperty('--ws-theme-r', Math.ceil(Math.sqrt(dx * dx + dy * dy)) + 'px');
+                document.startViewTransition(apply);
+            } else {
+                html.classList.add('ws-theme-anim');
+                apply();
+                setTimeout(function () { html.classList.remove('ws-theme-anim'); }, 600);
+            }
+        } else { apply(); }
         if (was !== name) {
             try { document.dispatchEvent(new CustomEvent('ws:theme', { detail: name })); } catch (e) { }
         }
@@ -245,46 +266,40 @@
             try { v = getComputedStyle(html).getPropertyValue(hot ? '--ws-sb-thumb-hot' : '--ws-sb-thumb').trim(); } catch (e) { }
             return (v || 'rgba(148, 163, 184, 0.42)') + ' transparent';
         }
+        // watashi v12.3.54dev: plain inline value, no Web Animation.
+        // A `fill: forwards` animation on `scrollbar-color` stays attached to
+        // the scroll box for as long as the pointer rests on the bar, and
+        // Chromium then paints that box's scroll bar on the main thread. Inside
+        // a modal body (a scroller under the overlay's opacity layer) the
+        // content came back blank until something forced a full repaint - the
+        // page scroll or a refresh. A 6px bar does not need a colour fade.
         function paint(el, to) {
-            var from = el.__wsSbNow || HIDE;
-            if (from === to) { return; }
-            if (el.__wsSbAnim) { try { el.__wsSbAnim.cancel(); } catch (e) { } }
+            if ((el.__wsSbNow || HIDE) === to) { return; }
             touched.add(el);
             el.__wsSbNow = to;
-            if (calm() || !el.animate) {
-                el.__wsSbAnim = null;
-                el.style.scrollbarColor = (to === HIDE) ? '' : to;
-                return;
-            }
-            var anim = el.animate([{ scrollbarColor: from }, { scrollbarColor: to }],
-                { duration: to === HIDE ? 420 : 140, easing: 'ease-out', fill: 'forwards' });
-            el.__wsSbAnim = anim;
-            if (to === HIDE) {
-                anim.onfinish = function () { if (el.__wsSbAnim === anim) { anim.cancel(); el.__wsSbAnim = null; } };
-            }
+            el.style.scrollbarColor = (to === HIDE) ? '' : to;
         }
         function show(el, hot) {
             paint(el, tone(hot));
             clearTimeout(el.__wsSbT);
-            el.__wsSbT = setTimeout(function () { if (near !== el) { paint(el, HIDE); } }, 900);
+            el.__wsSbT = setTimeout(function () { if (near !== el) { paint(el, HIDE); } }, 500);
         }
 
-        function onScroll(e) {
-            if (mode !== 'auto') { return; }
-            var el = e.target;
-            if (el === document) { el = document.scrollingElement || html; }
-            if (!el || el.nodeType !== 1) { return; }
-            show(el, near === el);
-        }
+        // watashi v12.3.53dev: the bar shows only when the pointer comes onto
+        // the scrollbar strip itself - scrolling a page no longer lights it up
+        // (that made the bar flash while the pointer sat far away).
 
-        // the scroll box an element lives in, read once per element
+        // the scroll box an element lives in, read once per element.
+        // The direction is re-read each time instead of cached: toggling the
+        // panel's RTL/LTR switch changes `direction` on the same element, and
+        // a cached box would keep looking at the wrong edge of the screen.
         function home(el) {
             var start = el, hops = 0;
             while (el && el.nodeType === 1 && hops < 12) {
                 if (homes.has(el)) { var h = homes.get(el); homes.set(start, h); return h; }
                 var cs = getComputedStyle(el);
                 if (/(auto|scroll)/.test(cs.overflowY) || el === document.scrollingElement) {
-                    var box = { el: el, rtl: cs.direction === 'rtl' };
+                    var box = { el: el };
                     homes.set(start, box);
                     return box;
                 }
@@ -301,7 +316,9 @@
             if (box && box.el.scrollHeight > box.el.clientHeight + 1) {
                 var r = box.el === document.scrollingElement ? { left: 0, right: window.innerWidth } : box.el.getBoundingClientRect();
                 var x = e.clientX;
-                var edge = box.rtl ? (x >= r.left - 2 && x <= r.left + 18) : (x <= r.right + 2 && x >= r.right - 18);
+                var edge = getComputedStyle(box.el).direction === 'rtl'
+                    ? (x >= r.left - 2 && x <= r.left + 12)
+                    : (x <= r.right + 2 && x >= r.right - 12);
                 if (edge) { hit = box.el; }
             }
             if (hit === near) { return; }
@@ -310,6 +327,21 @@
             if (was) { show(was, false); }
             if (hit) { clearTimeout(hit.__wsSbT); paint(hit, tone(true)); }
         }
+        function recheck() {
+            // the geometry under a parked pointer can change under it (a panel
+            // direction flip, a window resize) - re-evaluate where it points,
+            // then stop once the layout has settled and the pointer is off
+            if (mode !== 'auto' || !lastEv) { return; }
+            pend = true;
+            requestAnimationFrame(checkNear);
+            if (!near && !recheck.__t) {
+                recheck.__t = setTimeout(function () { recheck.__t = null; }, 400);
+                setTimeout(function () { checkNear(); }, 450);
+                setTimeout(function () { checkNear(); }, 1000);
+            }
+        }
+        window.addEventListener('resize', recheck);
+        document.addEventListener('ws:dir', recheck);
         function onPointer(e) {
             if (e.pointerType && e.pointerType !== 'mouse') { return; }
             lastEv = e;
@@ -320,16 +352,14 @@
             mode = next;
             if (mode !== 'auto') {
                 touched.forEach(function (el) {
-                    if (el.__wsSbAnim) { try { el.__wsSbAnim.cancel(); } catch (e) { } }
                     clearTimeout(el.__wsSbT);
-                    el.__wsSbAnim = null; el.__wsSbNow = HIDE; el.style.scrollbarColor = '';
+                    el.__wsSbNow = HIDE; el.style.scrollbarColor = '';
                 });
                 touched.clear();
                 near = null;
             }
             if (!bound) {
                 bound = true;
-                document.addEventListener('scroll', onScroll, { capture: true, passive: true });
                 document.addEventListener('pointermove', onPointer, { passive: true });
             }
         }
@@ -370,6 +400,8 @@
     var saveTimer = null, pending = {}, waiting = [];
     function save(p, done) {
         var cfg = window.WS_UI_CFG || {};
+        /* inside the SPA nothing renders this config; point it at the panel */
+        if (!cfg.save && window.wsApi) { cfg.save = wsApi('personalize/save'); }
         if (done) { waiting.push(done); }
         if (!cfg.save) {
             var cbs = waiting; waiting = [];
@@ -382,7 +414,7 @@
             var body = pending, cbs = waiting;
             pending = {}; waiting = [];
             var end = function (ok, answer) { cbs.forEach(function (f) { f(ok, answer); }); };
-            window.fetch(cfg.save, {
+            (window.wsPost || window.fetch)(cfg.save, {
                 method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': cfg.csrf || '', 'X-Requested-With': 'fetch' },
                 body: JSON.stringify({ prefs: body, csrf_token: cfg.csrf || '' })

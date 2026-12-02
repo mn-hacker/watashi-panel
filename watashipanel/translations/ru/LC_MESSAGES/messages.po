@@ -6940,7 +6940,6 @@ msgstr "Держать собранные вручную inbounds в прост�
 msgid "config.custom_inbounds_keep.description"
 msgstr "Включено: inbounds, созданные в расширенном режиме, продолжают работать в простом. Выключено — приостанавливает их."
 
-
 # --- API book: matrix and subscription additions ---
 
 msgid "Parent API"
@@ -7084,202 +7083,1017 @@ msgstr "Включить ограничение устройств"
 msgid "This page tracks every device on its own, even with the device limit off. The parts below only work while the limit is on: blocking extra devices, the \"device not supported\" lockout and the over-limit marks."
 msgstr "Эта страница отслеживает каждое устройство сама по себе и работает даже при выключенном ограничении устройств. Работают только при включённом ограничении: блокировка лишних устройств, блокировка «приложение не поддерживается» и отметки о превышении лимита."
 
-msgid "Last online"
-msgstr "Последний онлайн"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Iran-side tunnel"
+msgstr "Новый туннель со стороны Ирана"
 
-msgid "Last seen"
-msgstr "Последний раз замечен"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Kharej-side tunnel"
+msgstr "Новый туннель со стороны зарубежного сервера"
 
-msgid "Outbounds"
-msgstr "Исходящие"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A port is needed."
+msgstr "Нужен порт."
 
-msgid "New Outbound"
-msgstr "Новое исходящее"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"After Iran setup, create a Kharej tunnel below using the same port and "
+"token."
+msgstr ""
+"После настройки иранской стороны создайте ниже туннель зарубежной "
+"стороны с тем же портом и токеном."
 
-msgid "Edit Outbound"
-msgstr "Изменить исходящее"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "At least one config port is needed."
+msgstr "Нужен хотя бы один порт конфигурации."
 
-msgid "Delete this outbound?"
-msgstr "Удалить это исходящее?"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Build"
+msgstr "Создать"
 
-msgid "The core accepts this outbound"
-msgstr "Ядро принимает это исходящее"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Change what you need; the file is written again and the tunnel restarted."
+msgstr "Измените нужное; файл будет записан заново, а туннель перезапущен."
 
-msgid "Outbound not found"
-msgstr "Исходящее не найдено"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Delete the tunnel @ID@"
+msgstr "Удалить туннель @ID@"
 
-msgid "outbound.address.required"
-msgstr "Требуется адрес сервера"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Done."
+msgstr "Готово."
 
-msgid "outbound.port.range"
-msgstr "Порт должен быть от 1 до 65535"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Edit the tunnel @ID@"
+msgstr "Изменить туннель @ID@"
 
-msgid "outbound.tag.required"
-msgstr "Требуется тег (tag)"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server starts."
+msgstr "Все туннели на этом сервере запускаются."
 
-msgid "outbound.tag.taken"
-msgstr "Этот тег уже занят"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops and the core is removed."
+msgstr "Все туннели на этом сервере останавливаются, ядро удаляется."
 
-msgid "outbound.tag.reserved"
-msgstr "Этот тег зарезервирован"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops."
+msgstr "Все туннели на этом сервере останавливаются."
 
-msgid "outbound.protocol.xray_only"
-msgstr "Ядро xray не обслуживает этот протокол (только sing-box)"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Make sure both servers use the same tunnel port, config ports, and token."
+msgstr ""
+"Убедитесь, что на обоих серверах одинаковые порт туннеля, порты "
+"конфигурации и токен."
 
-msgid "outbound.network.bad"
-msgstr "Недопустимая сеть"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Nothing to do: no tunnel has been built yet."
+msgstr "Нечего делать: туннели ещё не созданы."
 
-msgid "outbound.security.bad"
-msgstr "Недопустимый уровень безопасности"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remove the Rathole core"
+msgstr "Удалить ядро Rathole"
 
-msgid "xray does not accept this outbound:"
-msgstr "xray не принимает это исходящее:"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Restart the tunnel @ID@"
+msgstr "Перезапустить туннель @ID@"
 
-msgid "sing-box does not accept this outbound:"
-msgstr "sing-box не принимает это исходящее:"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Something went wrong."
+msgstr "Что-то пошло не так."
 
-msgid "Total usage"
-msgstr "Общий расход"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of the Iran server is needed."
+msgstr "Нужен адрес иранского сервера."
 
-msgid "Connected devices"
-msgstr "Подключённые устройства"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of this part could not be built."
+msgstr "Не удалось построить адрес этого раздела."
 
-msgid "Allow insecure TLS"
-msgstr "Разрешить небезопасный TLS"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"The config is deleted and the tunnel stops for good. This cannot be "
+"undone."
+msgstr ""
+"Конфигурация удаляется, туннель останавливается навсегда. Отменить это "
+"нельзя."
 
-msgid "Deleted"
-msgstr "Удалено"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The copy failed."
+msgstr "Копирование не удалось."
 
-msgid "Encryption method"
-msgstr "Метод шифрования"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The port must be a number between 1 and 65535."
+msgstr "Порт должен быть числом от 1 до 65535."
 
-msgid "Remark"
-msgstr "Примечание"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The tunnel stops for a moment and starts again. Open connections drop."
+msgstr ""
+"Туннель на мгновение останавливается и снова запускается. Открытые "
+"соединения обрываются."
 
-msgid "Tag"
-msgstr "Тег"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Iran side: it waits for the Kharej server to connect."
+msgstr "Этот сервер — иранская сторона: он ждёт подключения зарубежного сервера."
 
-msgid "The hand built outbounds of the advanced mode. An outbound sends nothing by itself; the traffic reaches it through the routing rules."
-msgstr "Ручные исходящие продвинутого режима. Исходящий сам ничего не отправляет; трафик доходит до него через правила маршрутизации."
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Kharej side: it connects to the Iran server."
+msgstr "Этот сервер — зарубежная сторона: он подключается к иранскому серверу."
 
-msgid "Routing"
-msgstr "Маршрутизация"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn off"
+msgstr "Выключить"
 
-msgid "New Rule"
-msgstr "Новое правило"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn on"
+msgstr "Включить"
 
-msgid "Edit Rule"
-msgstr "Изменить правило"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Comma-separated ports to forward"
+msgstr "Порты для перенаправления через запятую"
 
-msgid "Delete this rule?"
-msgstr "Удалить это правило?"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Config Ports"
+msgstr "Порты конфигурации"
 
-msgid "Rule not found"
-msgstr "Правило не найдено"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Configured Tunnels"
+msgstr "Созданные туннели"
 
-msgid "Match"
-msgstr "Соответствие"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Enable after save"
+msgstr "Включить после сохранения"
 
-msgid "Target"
-msgstr "Цель"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "IP address of Iran server"
+msgstr "IP-адрес иранского сервера"
 
-msgid "Ports"
-msgstr "Порты"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Iran Server IP"
+msgstr "IP иранского сервера"
 
-msgid "Inbound tags"
-msgstr "Теги входящих"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Port for tunnel communication"
+msgstr "Порт для связи туннеля"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remote"
+msgstr "Удалённый адрес"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Tunnel Port"
+msgstr "Порт туннеля"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Yes"
+msgstr "Да"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "A node is an exit this server can send traffic through. Nothing goes through a node unless you say so here, and the local sites keep going through it so the real address of this server stays out of sight."
+msgstr "Узел — это выход, через который сервер может отправлять трафик. Ничто не идёт через узел, пока вы не скажете этого здесь, а местные сайты идут через него, чтобы настоящий адрес сервера не раскрывался."
+
+msgid "AI services"
+msgstr "ИИ-сервисы"
+
+msgid "Add a WireGuard node"
+msgstr "Добавить узел WireGuard"
+
+msgid "Add node"
+msgstr "Добавить узел"
+
+msgid "Apply the settings so this change reaches the running configs."
+msgstr "Примените настройки, чтобы изменение дошло до работающих конфигов."
+
+msgid "Asking for a new exit IP, this takes a minute."
+msgstr "Запрашивается новый IP выхода, это займёт минуту."
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Behind this node"
+msgstr "За этим узлом"
+
+msgid "Bringing the node up..."
+msgstr "Поднимаю узел..."
+
+msgid "Change IP"
+msgstr "Сменить IP"
+
+msgid "Cloudflare over MASQUE (HTTP/3), through the watashi-masque engine"
+msgstr "Cloudflare через MASQUE (HTTP/3), движок watashi-masque"
+
+msgid "Cloudflare twice over, through the warp-plus engine"
+msgstr "Cloudflare дважды, через движок warp-plus"
+
+msgid "Cloudflare, through the warp-plus engine"
+msgstr "Cloudflare через движок warp-plus"
+
+msgid "Coming soon"
+msgstr "Скоро"
+
+msgid "Country it comes out of"
+msgstr "Страна выхода"
+
+msgid "DNS of the engine"
+msgstr "DNS движка"
+
+msgid "Design, fonts, speed tests and the small tools."
+msgstr "Дизайн, шрифты, тесты скорости и мелкие инструменты."
+
+msgid "Developer sites, custom ROMs and game modding."
+msgstr "Сайты для разработчиков, кастомные прошивки и моды игр."
+
+msgid "Developers and ROMs"
+msgstr "Разработчики и прошивки"
+
+msgid "Edit the conf"
+msgstr "Изменить конф"
+
+msgid "Edit the node"
+msgstr "Изменить узел"
+
+msgid "Endpoint"
+msgstr "Эндпоинт"
+
+msgid "Engine"
+msgstr "Движок"
+
+msgid "Engine mode"
+msgstr "Режим движка"
+
+msgid "Engine settings"
+msgstr "Настройки движка"
+
+msgid "Engine settings of this node"
+msgstr "Настройки движка этого узла"
+
+msgid "Every connection of every user leaves through this node."
+msgstr "Все соединения всех пользователей идут через этот узел."
+
+msgid "Every connection of every user leaves through this node. It is the slowest of the choices and the easiest to notice."
+msgstr "Все соединения всех пользователей идут через этот узел. Это самый медленный и самый заметный вариант."
 
 msgid "Everything"
 msgstr "Всё"
 
-msgid "None"
-msgstr "Нет"
+msgid "Everything else leaves this server directly."
+msgstr "Всё остальное выходит напрямую с этого сервера."
 
-msgid "rule.target.required"
-msgstr "требуется цель"
+msgid "Everything that goes through it will leave this server directly, with the real address of this server."
+msgstr "Всё, что пойдёт через него, выйдет напрямую с настоящим адресом этого сервера."
 
-msgid "rule.core.bad"
-msgstr "недопустимое ядро"
+msgid "Exit IP"
+msgstr "IP выхода"
 
-msgid "rule.network.bad"
-msgstr "недопустимая сеть"
+msgid "Find the best endpoint"
+msgstr "Найти лучший эндпоинт"
 
-msgid "rule.protocol.bad"
-msgstr "недопустимый протокол"
+msgid "Google"
+msgstr "Google"
 
-msgid "rule.protocol.xray_only"
-msgstr "этот протокол только для xray"
+msgid "IP version"
+msgstr "Версия IP"
 
-msgid "rule.ports.bad"
-msgstr "порты не в виде 443 или 8000-9000"
+msgid "Iranian sites go through the node on purpose, so the real address of this server never touches them and never gets blocked. Switched off they are refused instead, never sent out directly."
+msgstr "Иранские сайты намеренно идут через узел, чтобы настоящий адрес сервера к ним не попадал и не блокировался. Если выключено, они отклоняются, а не идут напрямую."
 
-msgid "rule.domain.bad"
-msgstr "один из доменов неверен"
+msgid "It has to be a plain http address, an IP for preference. Measured on this panel: an https address here keeps the node from ever coming up."
+msgstr "Должен быть обычный http-адрес, лучше IP. На этой панели проверено: https-адрес не даёт узлу подняться."
 
-msgid "rule.ip.bad"
-msgstr "один из IP неверен"
+msgid "Latin letters, digits, - or _. This name becomes the exit choice of the inbounds."
+msgstr "Латинские буквы, цифры, - или _. Это имя станет выбором выхода для inbound'ов."
 
-msgid "rule.match.required"
-msgstr "требуется хотя бы одно условие"
+msgid "Local sites"
+msgstr "Местные сайты"
 
-msgid "The hand built routing rules of the advanced mode. The rules run top down: the first rule that matches a connection sends it to its target and the rest are skipped."
-msgstr "Ручные правила маршрутизации продвинутого режима. Правила выполняются сверху вниз: первое совпавшее правило отправляет соединение к своей цели, остальные пропускаются."
+msgid "MASQUE (HTTP/3)"
+msgstr "MASQUE (HTTP/3)"
 
-msgid "Connect"
-msgstr "Подключение"
+msgid "More nodes"
+msgstr "Другие узлы"
 
-msgid "Failed"
-msgstr "Неудача"
+msgid "Netflix, Spotify, TikTok and the anime sites."
+msgstr "Netflix, Spotify, TikTok и аниме-сайты."
 
-msgid "Live connect test"
-msgstr "Живая проверка соединения"
+msgid "Node"
+msgstr "Узел"
 
-msgid "Fallbacks"
-msgstr "Резервы"
+msgid "Node name"
+msgstr "Имя узла"
 
-msgid "Fallbacks placeholder"
-msgstr "tag1, tag2 — пробуются по порядку при сбое"
+msgid "None yet"
+msgstr "Пока нет"
 
-msgid "The outbound did not answer"
-msgstr "Исходящий не ответил"
+msgid "Nothing to show yet."
+msgstr "Пока нечего показать."
 
-msgid "Unknown outbound tags: "
-msgstr "Неизвестные теги: "
+msgid "One domain per line. Every subdomain of it follows."
+msgstr "По одному домену в строке. Все его поддомены тоже."
 
-msgid "The core refused this outbound"
-msgstr "Ядро отклонило этот исходящий"
+msgid "One thing at a time. This node is still working on the last one."
+msgstr "По одному делу за раз. Узел ещё занят предыдущим."
 
-msgid "Build it field by field, the way x-ui and Marzban do it. Saving applies only this core once, for about a second."
-msgstr "Собирайте по полям, как в x-ui и Marzban. Сохранение перезапускает только это ядро один раз, примерно на секунду."
+msgid "Only what I pick"
+msgstr "Только выбранное мной"
 
-msgid "Test it with the real core before saving"
-msgstr "Проверьте на реальном ядре до сохранения"
+msgid "OpenAI and the sites that sit next to it."
+msgstr "OpenAI и соседние сайты."
 
-msgid "The exit a routing rule hands its traffic to. The outbound sends nothing by itself; a rule reaches it by tag."
-msgstr "Выход, которому правило маршрутизации отдаёт трафик. Сам исходящий ничего не отправляет; правило находит его по метке."
+msgid "Optional. With a key the node runs as WARP+, which is usually faster. Leave it empty to go back to the free account."
+msgstr "Необязательно. С ключом узел работает как WARP+, обычно быстрее. Оставьте пустым, чтобы вернуться к бесплатному аккаунту."
 
-msgid "The live test asks the exit for its real IP and country"
-msgstr "Живой тест спрашивает у выхода его реальный IP и страну"
+msgid "Paste the conf a provider or your own peer server gave you; the node becomes a real exit the inbounds can pick."
+msgstr "Вставьте конф от провайдера или своего peer-сервера; узел станет настоящим выходом для inbound'ов."
 
-msgid "A hand built rule decides which connection takes which exit. The cores match from the top down, so order matters."
-msgstr "Созданное вручную правило решает, какое соединение пойдёт в какой выход. Ядра сопоставляют сверху вниз, поэтому порядок важен."
+msgid "Paste the whole conf; PrivateKey, Address and the Peer Endpoint are needed. Everything else (DNS, MTU, keepalive, PresharedKey) is read and kept too."
+msgstr "Вставьте весь конф; нужны PrivateKey, Address и Peer Endpoint. Остальное (DNS, MTU, keepalive, PresharedKey) тоже считывается и сохраняется."
 
-msgid "First match wins — keep the narrow rules on top"
-msgstr "Первое совпадение побеждает — держите узкие правила сверху"
-msgid "Configs this domain delivers"
-msgstr "Конфигурации, которые отдаёт этот домен"
+msgid "Pick IPv4 if this server has no working IPv6."
+msgstr "Выберите IPv4, если IPv6 на этом сервере не работает."
 
-msgid "Switch a config off to stop this domain from delivering it. The config keeps running on the server."
-msgstr "Выключите конфигурацию, чтобы домен её не отдавал. Конфигурация продолжает работать на сервере."
+msgid "Plain WARP"
+msgstr "Обычный WARP"
 
-msgid "Turn every config on or off"
-msgstr "Включить или выключить все конфигурации"
+msgid "Probing the node..."
+msgstr "Проверяю узел..."
 
-msgid "No configs are enabled in the panel."
-msgstr "В панели нет включённых конфигураций."
+msgid "Provider"
+msgstr "Провайдер"
 
-msgid "Save failed"
-msgstr "Не сохранено"
+msgid "Psiphon (cfon)"
+msgstr "Psiphon (cfon)"
 
-msgid "ACTIVE"
-msgstr "АКТИВНЫХ"
+msgid "Psiphon working"
+msgstr "Psiphon работает"
+
+msgid "Psiphon, through the warp-plus engine"
+msgstr "Psiphon через движок warp-plus"
+
+msgid "Readiness address"
+msgstr "Адрес проверки"
+
+msgid "Reddit, Snapchat and the small social sites."
+msgstr "Reddit, Snapchat и небольшие соцсети."
+
+msgid "Remove the node"
+msgstr "Удалить узел"
+
+msgid "Routing"
+msgstr "Маршрутизация"
+
+msgid "Save and restart the node"
+msgstr "Сохранить и перезапустить узел"
+
+msgid "Save node"
+msgstr "Сохранить узел"
+
+msgid "Show the sites in this group"
+msgstr "Показать сайты этой группы"
+
+msgid "Sites you add by hand"
+msgstr "Сайты, добавленные вручную"
+
+msgid "Social"
+msgstr "Соцсети"
+
+msgid "Still running. You can leave this page, the work carries on."
+msgstr "Всё ещё выполняется. Можно уйти со страницы, работа продолжится."
+
+msgid "Streaming and anime"
+msgstr "Стриминг и аниме"
+
+msgid "Switch this node off?"
+msgstr "Выключить этот узел?"
+
+msgid "Switching the node off..."
+msgstr "Выключаю узел..."
+
+msgid "Test this node"
+msgstr "Проверить этот узел"
+
+msgid "The conf file"
+msgstr "Файл конф"
+
+msgid "The next exits land on this page, beside WARP."
+msgstr "Следующие выходы появятся здесь, рядом с WARP."
+
+msgid "The node could not be saved."
+msgstr "Не удалось сохранить узел."
+
+msgid "The node has a new exit IP."
+msgstr "У узла новый IP выхода."
+
+msgid "The official WARP client as a spare"
+msgstr "Официальный клиент WARP как запасной"
+
+msgid "This rule-set covers:"
+msgstr "Этот набор правил покрывает:"
+
+msgid "This server, without the node"
+msgstr "Этот сервер, без узла"
+
+msgid "This usually takes 10 to 40 seconds."
+msgstr "Обычно занимает 10–40 секунд."
+
+msgid "Tick what rides behind Warp"
+msgstr "Отметьте, что идёт через Warp"
+
+msgid "Tools and design"
+msgstr "Инструменты и дизайн"
+
+msgid "Tunnel address"
+msgstr "Адрес туннеля"
+
+msgid "WARP in WARP (gool)"
+msgstr "WARP в WARP (gool)"
+
+msgid "WARP in WARP takes one more hop and is usually the steadier of the two. Psiphon lets you pick which country the traffic comes out of. MASQUE rides HTTP/3 on port 443, the hardest of the four to block."
+msgstr "WARP в WARP делает ещё один переход и обычно стабильнее. Psiphon позволяет выбрать страну выхода. MASQUE работает по HTTP/3 на порту 443 — его сложнее всего заблокировать."
+
+msgid "What does this rule-set cover"
+msgstr "Что покрывает этот набор правил"
+
+msgid "What goes through"
+msgstr "Что проходит"
+
+msgid "What goes through this node"
+msgstr "Что идёт через этот узел"
+
+msgid "What the node said"
+msgstr "Что ответил узел"
+
+msgid "Where it comes out"
+msgstr "Откуда выходит"
+
+msgid "WireGuard nodes"
+msgstr "Узлы WireGuard"
+
+msgid "With this on, the engine looks for a reachable address by itself every time it starts, which is also what makes a new exit IP possible."
+msgstr "Когда включено, движок при каждом запуске сам ищет доступный адрес — это и позволяет получить новый IP выхода."
+
+msgid "Working"
+msgstr "Работает"
+
+msgid "Working on it..."
+msgstr "Выполняется..."
+
+msgid "not installed"
+msgstr "не установлен"
+
+msgid "not known yet"
+msgstr "пока неизвестно"
+
+msgid "rule-set"
+msgstr "набор правил"
+
+msgid "Saved."
+msgstr "Сохранено."
+
+msgid "Search, Play, YouTube and the rest of the Google services."
+msgstr "Поиск, Play, YouTube и остальные сервисы Google."
+
+msgid "Send everything through this node?"
+msgstr "Пускать всё через этот узел?"
+
+msgid "Send traffic through this node"
+msgstr "Пустить трафик через этот узел"
+
+msgid "Show the log"
+msgstr "Показать журнал"
+
+msgid "That did not work."
+msgstr "Это не сработало."
+
+msgid "WARP+ key"
+msgstr "Ключ WARP+"
+
+msgid "WARP+ working"
+msgstr "WARP+ работает"
+
+msgid "%(n)s groups"
+msgstr "%(n)s групп"
+
+msgid "%(n)s node(s)"
+msgstr "%(n)s узел(ов)"
+
+msgid "A real wireguard exit from a pasted conf; the inbounds can pick it."
+msgstr "Настоящий выход WireGuard из вставленного конфига; входящие могут его выбрать."
+
+msgid "AI service sites. Untick the ones you do not want behind Warp."
+msgstr "Сайты AI-сервисов. Снимите те, что не должны идти через Warp."
+
+msgid "AI sites"
+msgstr "Сайты AI"
+
+msgid "All Iranian sites go out of the tunnel."
+msgstr "Все иранские сайты идут мимо туннеля."
+
+msgid "Design sites, estimates and specialized tools."
+msgstr "Сайты дизайна, расчётов и специальных инструментов."
+
+msgid "Dev & tools"
+msgstr "Разработка и инструменты"
+
+msgid "Development, gaming, startup and learning sites."
+msgstr "Сайты разработки, игр, стартапов и обучения."
+
+msgid "Eight WireGuard nodes are the most this page keeps. Remove one first."
+msgstr "Эта страница хранит не больше восьми узлов WireGuard. Сначала удалите один."
+
+msgid "Exit"
+msgstr "Выход"
+
+msgid "Golden sites"
+msgstr "Золотые сайты"
+
+msgid "Measuring ping and download through this node..."
+msgstr "Измеряем пинг и скорость через этот узел..."
+
+msgid "Nodes"
+msgstr "Узлы"
+
+msgid "Nothing was changed."
+msgstr "Ничего не изменено."
+
+msgid "Ready."
+msgstr "Готово."
+
+msgid "Reddit, Snapchat, Clubhouse and other social sites."
+msgstr "Reddit, Snapchat, Clubhouse и другие соцсети."
+
+msgid "Search, blog, photos and other Google services."
+msgstr "Поиск, блоги, фото и другие сервисы Google."
+
+msgid "Social media"
+msgstr "Соцсети"
+
+msgid "Speed test"
+msgstr "Тест скорости"
+
+msgid "Streaming sites"
+msgstr "Стриминговые сайты"
+
+msgid "Streaming sites and music. Untick what you do not need behind Warp."
+msgstr "Стриминг и музыка. Снимите то, что не нужно через Warp."
+
+msgid "That does not look like a WARP+ key."
+msgstr "Это не похоже на ключ WARP+."
+
+msgid "That is more domains than this box takes."
+msgstr "Доменов больше, чем принимает это поле."
+
+msgid "That is not a mode the engine has."
+msgstr "У движка нет такого режима."
+
+msgid "That is not a routing mode this page knows."
+msgstr "Эта страница не знает такого режима маршрутизации."
+
+msgid "That is not an IP version the engine has."
+msgstr "У движка нет такой версии IP."
+
+msgid "The DNS of a node has to be an IP address."
+msgstr "DNS узла должен быть IP-адресом."
+
+msgid "The conf was read but something in it is not usable: %(n)s"
+msgstr "Конфиг прочитан, но кое-что в нём непригодно: %(n)s"
+
+msgid "The endpoint scan is either on or off."
+msgstr "Сканирование эндпоинта либо включено, либо выключено."
+
+msgid "The engine cannot use that country."
+msgstr "Движок не может использовать эту страну."
+
+msgid "The node %(n)s was removed. Apply the configs to let the cores forget it."
+msgstr "Узел %(n)s удалён. Примените конфиги, чтобы ядра о нём забыли."
+
+msgid "The node %(n)s was saved. Apply the configs to put it to work."
+msgstr "Узел %(n)s сохранён. Примените конфиги, чтобы он заработал."
+
+msgid "The node %(n)s was switched %(w)s."
+msgstr "Узел %(n)s переключён: %(w)s."
+
+msgid "The node answered."
+msgstr "Узел ответил."
+
+msgid "The node could not be saved. The log has the reason."
+msgstr "Узел не сохранён. Причина в журнале."
+
+msgid "The node did not answer in a way this page can read."
+msgstr "Узел ответил так, что страница не смогла это прочитать."
+
+msgid "The node did not answer."
+msgstr "Узел не ответил."
+
+msgid "The node is coming up again with the new settings."
+msgstr "Узел поднимается заново с новыми настройками."
+
+msgid "The node name is 1-32 latin letters, digits, - or _ and starts with a letter or a digit."
+msgstr "Имя узла: 1–32 латинские буквы, цифры, - или _, начинается с буквы или цифры."
+
+msgid "The node refused this change."
+msgstr "Узел отклонил это изменение."
+
+msgid "The node state could not be read."
+msgstr "Не удалось прочитать состояние узла."
+
+msgid "The readiness address has to be a plain http address, for example http://1.1.1.1"
+msgstr "Адрес проверки готовности должен быть простым http-адресом, например http://1.1.1.1"
+
+msgid "The routing of this node was saved."
+msgstr "Маршрутизация этого узла сохранена."
+
+msgid "The routing of this node was saved: %(n)s rule(s) now hand their traffic to it."
+msgstr "Маршрутизация узла сохранена: %(n)s правило(а) передают ему свой трафик."
+
+msgid "The speed test could not read its own numbers."
+msgstr "Тест скорости не смог прочитать свои числа."
+
+msgid "The speed test got no answer through this node. Is the node on?"
+msgstr "Тест скорости не получил ответа через этот узел. Узел включён?"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through this node."
+msgstr "Пинг %(ms)s мс, загрузка %(mb)s Мбит/с через этот узел."
+
+msgid "This does not look like a domain: %(n)s"
+msgstr "Это не похоже на домен: %(n)s"
+
+msgid "This form was not sent by this page."
+msgstr "Эта форма отправлена не с этой страницы."
+
+msgid "This group does not exist: %(n)s"
+msgstr "Такой группы нет: %(n)s"
+
+msgid "This node does not exist."
+msgstr "Такого узла нет."
+
+msgid "Tools & startup"
+msgstr "Инструменты и стартапы"
+
+msgid "What goes through this WireGuard node"
+msgstr "Что идёт через этот узел WireGuard"
+
+msgid "off"
+msgstr "выкл."
+
+msgid "on"
+msgstr "вкл."
+
+msgid "Change IP for WireGuard is on its way."
+msgstr "Смена IP для WireGuard скоро появится."
+
+msgid "Tick what rides behind WireGuard"
+msgstr "Отметьте, что идёт через WireGuard"
+
+msgid "Choose the node kind"
+msgstr "Выберите тип узла"
+
+msgid "Search a kind"
+msgstr "Поиск типа"
+
+msgid "SOCKS4 / SOCKS5"
+msgstr "SOCKS4 / SOCKS5"
+
+msgid "HTTP / HTTPS"
+msgstr "HTTP / HTTPS"
+
+msgid "Psiphon"
+msgstr "Psiphon"
+
+msgid "Tor"
+msgstr "Tor"
+
+msgid "Public VPN accounts"
+msgstr "Публичные аккаунты VPN"
+
+msgid "SSH tunnel"
+msgstr "Туннель SSH"
+
+msgid "soon"
+msgstr "скоро"
+
+msgid "Paste an existing WireGuard config. The editor this opens today is the one you already use."
+msgstr "Вставьте готовый конфиг WireGuard. Откроется тот же редактор, что вы уже используете."
+
+msgid "A .ovpn profile or user and password; a local tun exit that joins the routing rules."
+msgstr "Профиль .ovpn или логин с паролем; локальный tun-выход, подключаемый к правилам маршрутизации."
+
+msgid "A plain SOCKS proxy by host, port and user. The core sends traffic out through it directly."
+msgstr "Прокси SOCKS по адресу, порту и пользователю; ядро выводит трафик прямо через него."
+
+msgid "A plain HTTP proxy by host, port and user. The core sends traffic out through it directly."
+msgstr "Прокси HTTP по адресу, порту и пользователю; ядро выводит трафик прямо через него."
+
+msgid "A separate Psiphon process with a local socks exit; no key or file needed."
+msgstr "Отдельный процесс Psiphon с локальным socks-выходом; ключ и файл не нужны."
+
+msgid "A local tor process with its own socks port; bridges are optional."
+msgstr "Локальный процесс tor со своим socks-портом; мосты по желанию."
+
+msgid "Windscribe, Surfshark and their kind: sign in once, then grow a WireGuard node per location."
+msgstr "Windscribe, Surfshark и подобные: вход один раз, затем по узлу WireGuard на локацию."
+
+msgid "A socks exit over ssh, by host, port and key; useful where nothing else passes."
+msgstr "socks-выход через ssh по адресу, порту и ключу; там, где больше ничего не проходит."
+
+msgid "This kind is on its way. Its editor ships with the next steps."
+msgstr "Этот тип уже в работе; его редактор появится на следующем шаге."
+
+#, python-format
+msgid "%s users would be deleted."
+msgstr "Будет удалено пользователей: %s."
+
+msgid "Active users"
+msgstr "Активные пользователи"
+
+msgid "Advanced Tools"
+msgstr "Расширенные инструменты"
+
+msgid "All users"
+msgstr "Все пользователи"
+
+msgid "Apply to"
+msgstr "Применить к"
+
+msgid "Apply to users"
+msgstr "Применить к пользователям"
+
+msgid "Bulk Extend"
+msgstr "Массовое продление"
+
+msgid "Bulk create"
+msgstr "Массовое создание"
+
+msgid "Bulk create: default count"
+msgstr "Массовое создание: количество по умолчанию"
+
+msgid "Bulk create: default data limit (GB)"
+msgstr "Массовое создание: лимит трафика по умолчанию (ГБ)"
+
+msgid "Bulk create: default device limit"
+msgstr "Массовое создание: лимит устройств по умолчанию"
+
+msgid "Bulk create: default expiry days"
+msgstr "Массовое создание: срок действия по умолчанию (дни)"
+
+msgid "Bulk create: default prefix"
+msgstr "Массовое создание: префикс по умолчанию"
+
+msgid "Cleanup"
+msgstr "Очистка"
+
+msgid "Count"
+msgstr "Количество"
+
+msgid "Create user"
+msgstr "Создать пользователя"
+
+msgid "Create users"
+msgstr "Создать пользователей"
+
+msgid "Days to add"
+msgstr "Дней добавить"
+
+msgid "Default data limit (GB)"
+msgstr "Лимит трафика по умолчанию (ГБ)"
+
+msgid "Default device limit"
+msgstr "Лимит устройств по умолчанию"
+
+msgid "Default expiry days"
+msgstr "Срок действия по умолчанию (дни)"
+
+msgid "Delete expired users"
+msgstr "Удалить истёкших пользователей"
+
+msgid "Delete these users permanently?"
+msgstr "Удалить этих пользователей навсегда?"
+
+msgid "Deletes users whose expiry passed more than the given days ago. Users who expired yesterday stay."
+msgstr "Удаляет пользователей, срок действия которых истёк более указанного числа дней назад. Пользователи, истёкшие вчера, остаются."
+
+msgid "Digits only 4821"
+msgstr "Только цифры 4821"
+
+msgid "Expired for longer than (days)"
+msgstr "Истёк более чем (дней)"
+
+msgid "Expired users"
+msgstr "Истёкшие пользователи"
+
+msgid "Extension"
+msgstr "Продление"
+
+msgid "Gigabytes to add"
+msgstr "Гигабайт добавить"
+
+msgid "In order 1, 2"
+msgstr "По порядку 1, 2"
+
+msgid "In order a1, a2"
+msgstr "По порядку a1, a2"
+
+msgid "Leave a field at zero to skip it; only what you fill in changes."
+msgstr "Оставьте поле нулевым, чтобы пропустить его; изменяется только заполненное."
+
+msgid "Name after the prefix"
+msgstr "Имя после префикса"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Random a3f9"
+msgstr "Случайно a3f9"
+
+msgid "Rule"
+msgstr "Правило"
+
+msgid "Save defaults"
+msgstr "Сохранить значения по умолчанию"
+
+msgid "Scope"
+msgstr "Область"
+
+msgid "Single user"
+msgstr "Один пользователь"
+
+msgid "These values are filled in whenever a create form opens."
+msgstr "Эти значения подставляются при открытии формы создания."
+
+msgid "Time and volume"
+msgstr "Время и трафик"
+
+msgid "User Defaults"
+msgstr "Значения по умолчанию"
+
+msgid "Node config"
+msgstr "Конфиг узла"
+
+msgid "Multi-location configs"
+msgstr "Конфиги мультилокации"
+
+msgid "Drop the .conf file here, or click to choose it"
+msgstr "Перетащите сюда файл .conf или нажмите, чтобы выбрать"
+
+msgid "or paste it here"
+msgstr "или вставьте его здесь"
+
+msgid "Roles of this node"
+msgstr "Роли этого узла"
+
+msgid "The sites picked on the card go out of this node's address."
+msgstr "Сайты, выбранные на карточке, выходят через адрес этого узла."
+
+msgid "Multi-location"
+msgstr "Мультилокация"
+
+msgid "Make configs of its own for this node; each one sends every site, or only the picked ones, through the node."
+msgstr "Создавайте отдельные конфиги для этого узла; каждый пропускает все сайты или только выбранные через узел."
+
+msgid "DNS"
+msgstr "DNS"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "Keepalive (seconds)"
+msgstr "Keepalive (секунды)"
+
+msgid "The domain of this node"
+msgstr "Домен этого узла"
+
+msgid "The domain stays out of every normal config: the Domains page lists it with a badge of its node."
+msgstr "Домен не попадает в обычные конфиги: страница доменов показывает его с меткой узла."
+
+msgid "Save settings"
+msgstr "Сохранить настройки"
+
+msgid "Each config is a separate address of this node. It is offered on the node's domain and port, and the Inbounds page never lists it."
+msgstr "Каждый конфиг — отдельный адрес этого узла. Он выдаётся на домене и порту узла, и страница Inbounds его не показывает."
+
+msgid "Port"
+msgstr "Порт"
+
+msgid "Sites (empty means all)"
+msgstr "Сайты (пусто — все)"
+
+msgid "Save config"
+msgstr "Сохранить конфиг"
+
+msgid "Add config"
+msgstr "Добавить конфиг"
+
+msgid "That file is larger than a conf file ever is."
+msgstr "Этот файл больше любого файла конфигурации."
+
+msgid "Save the node first, then its settings."
+msgstr "Сначала сохраните узел, затем его настройки."
+
+msgid "Pick at least one role for the node."
+msgstr "Выберите хотя бы одну роль для узла."
+
+msgid "No config yet. Add one, and its address is served on the node's domain."
+msgstr "Конфигов пока нет. Добавьте один, и его адрес будет выдан на домене узла."
+
+msgid "Remove this config of the node?"
+msgstr "Удалить этот конфиг узла?"
+
+msgid "The domain is not a domain name."
+msgstr "Это не доменное имя."
+
+msgid "This domain already belongs to another row."
+msgstr "Этот домен уже принадлежит другой записи."
+
+msgid "That is not a role this page knows."
+msgstr "Эта роль неизвестна этой странице."
+
+msgid "The MTU is a number from 576 to 1500."
+msgstr "MTU — число от 576 до 1500."
+
+msgid "The keepalive is a number of seconds, 0 turns it off."
+msgstr "Keepalive — число секунд, 0 отключает его."
+
+msgid "This node is not a multi-location node. Turn that role on in its settings first."
+msgstr "Этот узел не мультилокационный. Сначала включите эту роль в настройках."
+
+msgid "This config does not belong to this node."
+msgstr "Этот конфиг не принадлежит этому узлу."
+
+msgid "Pick a protocol from the list."
+msgstr "Выберите протокол из списка."
+
+msgid "The config was not saved: %(n)s"
+msgstr "Конфиг не сохранён: %(n)s"
+
+msgid "The config could not be saved. The log has the reason."
+msgstr "Не удалось сохранить конфиг. Причина в журнале."
+
+msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
+msgstr "Конфиг узла %(n)s сохранён. Примените конфиги, чтобы он заработал."
+
+msgid "The config was removed. Apply the configs to let the cores forget it."
+msgstr "Конфиг удалён. Примените конфиги, чтобы ядра его забыли."
+
+msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
+msgstr "Настройки узла %(n)s сохранены. Примените конфиги, чтобы они заработали."
+
+msgid "This is a config of a node. Change it on the Nodes page."
+msgstr "Это конфиг узла. Измените его на странице узлов."
+
+msgid "This is a config of a node. Remove it on the Nodes page."
+msgstr "Это конфиг узла. Удалите его на странице узлов."
+
+msgid "The site %(s)s is not a domain name."
+msgstr "Сайт %(s)s не является доменным именем."
+
+msgid "Node %(n)s"
+msgstr "Узел %(n)s"
+
+msgid "The exit choice of the inbounds"
+msgstr "Выбор выхода для инбаундов"
+
+msgid "Paste or upload"
+msgstr "Вставить или загрузить"
+
+msgid "Configs"
+msgstr "Конфиги"
+
+msgid "The admin decides"
+msgstr "Решает админ"
+
+msgid "DNS, MTU and keepalive"
+msgstr "DNS, MTU и keepalive"
+
+msgid "Removing WARP is not available yet."
+msgstr "Удаление WARP пока недоступно."
+
+msgid "WARP live log"
+msgstr "Живой журнал WARP"
+
+msgid "Refreshed every couple of seconds while this is open"
+msgstr "Обновляется каждые пару секунд, пока окно открыто"
+
+msgid "Live"
+msgstr "Живой"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
+msgstr "Пинг %(ms)s мс, загрузка %(mb)s Мбит/с через WARP."
+
+msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
+msgstr "Пинг %(ms)s мс через WARP; скорость загрузки прочитать не удалось."
+
+msgid "The speed test got no answer through WARP. Is it on?"
+msgstr "Тест скорости не получил ответа через WARP. Он включён?"
+
+msgid "Delete this node? Whoever was routed through it falls back to the server address."
+msgstr "Удалить этот узел? Всё, что шло через него, вернётся на адрес этого сервера."
+
+msgid "Removing the node..."
+msgstr "Удаление узла..."
+
+msgid "No WireGuard node yet. Add one and each node gets its own card."
+msgstr "Узлов WireGuard пока нет. Добавьте один — у каждого узла будет своя карточка."
+
+msgid "Node live log"
+msgstr "Живой журнал узла"

@@ -125,22 +125,7 @@
     .st-swtx { font-size: 12px; font-weight: 600; color: var(--text-muted, #8b92a5); min-width: 54px; text-align: end; }
     .st-swtx.st-yes { color: #10b981; }
 
-    .st-sel { position: relative; width: 100%; }
-    .st-sel > select { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
-    .st-selbtn { width: 100%; display: flex; align-items: center; gap: 10px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 10px; color: var(--text-main, #fff); font-size: 13px; font-weight: 500; padding: 10px 14px; cursor: pointer; transition: border-color .25s ease, box-shadow .25s ease; font-family: inherit; text-align: start; }
-    .st-selbtn:hover { border-color: rgb(var(--ws-a-600) / .5); }{# watashi v12.3.44dev: palette colour #}
-    .st-selbtn.st-open { border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / .13); }
-    .st-selbtn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .st-selbtn i { font-size: 11px; color: var(--text-muted, #8b92a5); transition: transform .25s ease; }
-    .st-selbtn.st-open i { transform: rotate(180deg); }
-
-    .st-pop { position: fixed; z-index: 7000; background: var(--bg-card, #151a2a); border: 1px solid var(--border-color, #2d3748); border-radius: 12px; box-shadow: 0 18px 45px rgba(0, 0, 0, .45); padding: 6px; max-height: 280px; overflow-y: auto; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
-    .st-pop.st-show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .st-opt { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: var(--text-main, #fff); cursor: pointer; transition: background .18s ease; }
-    .st-opt:hover { background: var(--bg-card-hover, #1a2035); }
-    .st-opt.st-picked { background: rgb(var(--ws-a-600) / .13); color: var(--primary-purple, rgb(var(--ws-a-600))); font-weight: 600; }{# watashi v12.3.44dev: palette colour #}
-    .st-opt i { font-size: 11px; opacity: 0; }
-    .st-opt.st-picked i { opacity: 1; }
+    /* dropdowns are drawn by the panel: see static/css/watashi-shell.css */
 
     .st-boxes { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
     .st-box { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); color: var(--text-muted, #8b92a5); transition: all .22s ease; direction: ltr; }
@@ -150,7 +135,7 @@
     .st-box i { font-size: 11px; }
     .st-empty { font-size: 12px; color: var(--text-muted, #8b92a5); padding: 4px 0; }
 
-    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .82); backdrop-filter: blur(14px); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
+    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .97); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
     [data-theme="light"] .st-bar { background: rgba(255, 255, 255, .88); }
     .st-bar.st-show { transform: translateY(0); }
     .st-bar-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
@@ -220,15 +205,9 @@
         </label>
 
         {% elif sub.type == 'SelectField' %}
-        <div class="st-sel">
-            <select name="{{ sub.name }}" id="{{ sub.id }}" data-was="{{ sub.data|string }}">
-                {% for val, lbl in sub.choices %}<option value="{{ val }}" {% if sub.data|string == val|string %} selected {% endif %}>{{ lbl }}</option>{% endfor %}
-            </select>
-            <button type="button" class="st-selbtn" onclick="stOpenSel(this)">
-                <span>{% for val, lbl in sub.choices %}{% if sub.data|string == val|string %}{{ lbl }}{% endif %}{% endfor %}</span>
-                <i class="fa-solid fa-chevron-down"></i>
-            </button>
-        </div>
+        <select name="{{ sub.name }}" id="{{ sub.id }}" data-was="{{ sub.data|string }}">
+            {% for val, lbl in sub.choices %}<option value="{{ val }}" {% if sub.data|string == val|string %} selected {% endif %}>{{ lbl }}</option>{% endfor %}
+        </select>
 
         {% elif sub.type == 'SelectMultipleField' %}
         {% if sub.choices %}
@@ -421,69 +400,6 @@
             head.parentElement.classList.toggle('st-open');
         };
 
-        /* ---------- our own drop down ---------- */
-        var openPop = null, openBtn = null;
-
-        function shutPop() {
-            if (!openPop) return;
-            var p = openPop, b = openBtn;
-            openPop = null; openBtn = null;
-            p.classList.remove('st-show');
-            if (b) b.classList.remove('st-open');
-            setTimeout(function () { if (p && p.parentNode) p.parentNode.removeChild(p); }, 190);
-        }
-
-        window.stOpenSel = function (btn) {
-            if (openBtn === btn) { shutPop(); return; }
-            shutPop();
-            var box = btn.parentElement;
-            var sel = box.querySelector('select');
-            var pop = document.createElement('div');
-            pop.className = 'st-pop';
-            Array.prototype.forEach.call(sel.options, function (op) {
-                var row = document.createElement('div');
-                row.className = 'st-opt' + (op.selected ? ' st-picked' : '');
-                row.innerHTML = '<i class="fa-solid fa-check"></i><span></span>';
-                row.querySelector('span').textContent = op.textContent;
-                row.onclick = function () {
-                    sel.value = op.value;
-                    btn.querySelector('span').textContent = op.textContent;
-                    sel.dispatchEvent(new Event('change', { bubbles: true }));
-                    shutPop();
-                };
-                pop.appendChild(row);
-            });
-            document.body.appendChild(pop);
-            var r = btn.getBoundingClientRect();
-            pop.style.width = r.width + 'px';
-            pop.style.left = r.left + 'px';
-            var room = window.innerHeight - r.bottom;
-            var h = Math.min(pop.scrollHeight + 14, 280);
-            if (room < h + 16 && r.top > room) { pop.style.top = (r.top - h - 6) + 'px'; }
-            else { pop.style.top = (r.bottom + 6) + 'px'; }
-            btn.classList.add('st-open');
-            openPop = pop; openBtn = btn;
-            requestAnimationFrame(function () { pop.classList.add('st-show'); });
-        };
-
-        document.addEventListener('click', function (e) {
-            if (!openPop) return;
-            if (openPop.contains(e.target) || (openBtn && openBtn.contains(e.target))) return;
-            shutPop();
-        });
-        window.addEventListener('resize', shutPop);
-        {# watashi v12.2.130cf: the pop-up is a child of <body> and has its own
-           max-height, so it scrolls itself. A blind capture listener saw that inner
-           scroll too and shut the menu under the user's finger. Only a scroll that
-           happened somewhere else closes it now. #}
-        document.addEventListener('scroll', function (ev) {
-            if (!openPop) { return; }
-            var t = ev.target;
-            if (t && t.nodeType === 1 && (t === openPop || openPop.contains(t))) { return; }
-            shutPop();
-        }, true);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shutPop(); });
-
         /* ---------- the many boxes field ---------- */
         window.stBox = function (lb) {
             setTimeout(function () {
@@ -639,10 +555,6 @@
                     if (lb) lb.classList.toggle('st-picked', el.checked);
                 } else if (el.tagName === 'SELECT') {
                     el.value = was;
-                    var btn = el.parentElement.querySelector('.st-selbtn span');
-                    if (btn) {
-                        Array.prototype.forEach.call(el.options, function (op) { if (op.value === was) btn.textContent = op.textContent; });
-                    }
                 } else {
                     el.value = was;
                 }

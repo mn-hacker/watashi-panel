@@ -39,6 +39,9 @@ import time
 WS_TEST_URL = 'https://cp.cloudflare.com/generate_204'
 WS_TIMEOUT = 8
 WS_START_WAIT = 6.0
+# The WARP engine's socks listener: 3000 is the kit in this tree, 40001 is
+# what older installs report in their job line.
+WS_WARP_PORTS = (3000, 40001)
 
 
 def ws_engine_bin(engine):
@@ -225,6 +228,64 @@ def ws_curl(port, url, timeout):
     except (OSError, subprocess.TimeoutExpired) as exc:
         return '', int((time.time() - started) * 1000), str(exc)
     return done.stdout.strip(), int((time.time() - started) * 1000), (done.stderr or '').strip()
+
+
+def ws_socks_speed(port, timeout=75, ip_url='https://api.ipify.org',
+                   down_url='https://speed.cloudflare.com/__down?bytes=10000000'):
+    """Ping and download rate through a socks listener that is already up.
+
+    The WARP engine keeps its own socks on 127.0.0.1:3000, so its speed test
+    needs no throwaway core: two curl runs through that port are the whole
+    tunnel. The first asks ipify for the exit address and its round time (the
+    ping), the second pulls a real body from the cloudflare speed endpoint and
+    reads curl's own bytes-per-second figure for the rate. Both URLs are
+    arguments so the check can run against a local server.
+    """
+    out = {'ok': False, 'latency_ms': None, 'mbps': None, 'exit_ip': '', 'log': ''}
+    curl = shutil.which('curl') or '/usr/bin/curl'
+    proxy = 'socks5h://127.0.0.1:%d' % port
+    started = time.time()
+    try:
+        done = subprocess.run(
+            [curl, '-s', '--max-time', '15', '-x', proxy, ip_url],
+            capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        out['log'] = str(exc)
+        return out
+    out['latency_ms'] = int((time.time() - started) * 1000)
+    out['exit_ip'] = (done.stdout or '').strip()[:64]
+    if not out['exit_ip']:
+        out['log'] = (done.stderr or '').strip()[:300]
+        return out
+    out['ok'] = True
+    try:
+        done = subprocess.run(
+            [curl, '-s', '-o', os.devnull, '-w', '%{speed_download}',
+             '--max-time', '25', '-x', proxy, down_url],
+            capture_output=True, text=True, timeout=30)
+        rate = float((done.stdout or '0').strip() or 0)
+        if rate > 0:
+            out['mbps'] = round(rate * 8 / 1000000.0, 1)
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        out['mbps'] = None
+    return out
+
+
+def ws_warp_port(candidates=None):
+    """The port the WARP engine's socks listener answers on.
+
+    The kit in this tree binds 3000 (other/warp/warpplus/run.sh) and older
+    installs report 40001 in their job line, so rather than trust one number
+    the first candidate that accepts a connection wins. None means nothing is
+    listening: the engine is off.
+    """
+    for port in (candidates or WS_WARP_PORTS):
+        try:
+            with socket.create_connection(('127.0.0.1', port), timeout=1):
+                return port
+        except OSError:
+            continue
+    return None
 
 
 def ws_run_job(job, url=WS_TEST_URL, timeout=WS_TIMEOUT):

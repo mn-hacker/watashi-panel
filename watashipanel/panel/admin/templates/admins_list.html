@@ -1,11 +1,7 @@
 {% extends 'theme_layout.html' %}
 {% import 'admin/lib.html' as lib with context %}
 {% set active_page = 'admins' %}
-{% block header_actions %}
-{% if admin_view.can_create %}
-<button type="button" class="btn btn-primary" onclick="wsAdminModal(null)"><i class="fa-solid fa-plus"></i> {{ _('Create Admin') }}</button>
-{% endif %}
-{% endblock %}
+{% block header_actions %}{% endblock %}
 
 {% block body %}
 {% set _st = ws_admin_stats() %}
@@ -56,6 +52,13 @@
             </div>
 
             <!-- search, filters and ordering -->
+            {% if admin_view.can_create %}
+            <div class="page-head animated-item delay-1">
+                <div class="page-actions">
+                    <button type="button" class="btn btn-green" onclick="wsAdminModal(null)"><i class="fa-solid fa-plus"></i> {{ _('Create Admin') }}</button>
+                </div>
+            </div>
+            {% endif %}
             <div class="table-toolbar animated-item delay-2">
                 <form class="search-box" method="GET" action="{{ get_url('.index_view') }}" id="wsSearchForm">
                     <i class="fa-solid fa-search"></i>
@@ -348,19 +351,12 @@
                         {% if g.account and g.account.mode and g.account.mode.name == 'super_admin' %}
                         <div class="form-group">
                             <label class="form-label"><i class="fa-solid fa-user-shield"></i> {{ _('Mode') }}</label>
-                            <div class="dropdown-container form-dropdown" id="adminModeDropdown">
-                                <input type="hidden" name="mode" id="adminMode" value="agent">
-                                <div class="dropdown-trigger">
-                                    <span>{{ ws_admin_modes.get('agent') }}</span>
-                                    <i class="fa-solid fa-chevron-down"></i>
-                                </div>
-                                <div class="dropdown-menu">
-                                    <div class="dropdown-option selected" data-value="agent">{{ ws_admin_modes.get('agent') }}</div>
-                                    <div class="dropdown-option" data-value="admin">{{ ws_admin_modes.get('admin') }}</div>
-                                    <div class="dropdown-option" data-value="super_admin">{{ ws_admin_modes.get('super_admin') }}</div>
-                                    <div class="dropdown-option" data-value="custom">{{ ws_admin_modes.get('custom') }}</div>
-                                </div>
-                            </div>
+                            <select name="mode" id="adminMode" class="form-input" data-ws-select>
+                                <option value="agent">{{ ws_admin_modes.get('agent') }}</option>
+                                <option value="admin">{{ ws_admin_modes.get('admin') }}</option>
+                                <option value="super_admin">{{ ws_admin_modes.get('super_admin') }}</option>
+                                <option value="custom">{{ ws_admin_modes.get('custom') }}</option>
+                            </select>
                         </div>
                         <div class="form-group" id="adminCanAddGroup">
                             <label class="form-label"><i class="fa-solid fa-user-plus"></i> {{ _('Can add sub admin') }}</label>
@@ -514,6 +510,16 @@
         .sub-link-open:hover { color: var(--primary-purple); border-color: var(--primary-purple); }
         @media (max-width: 640px) { .ws-pop { width: min(300px, calc(100vw - 40px)); } }
         .pw-toggle-second { inset-inline-end: 40px; }
+        /* two columns stay two columns on a phone, like the users modal */
+        .modal-body .form-grid { grid-template-columns: 1fr 1fr !important; }
+        .modal-body .form-grid > *, .modal-body .form-grid .form-input, .modal-body .form-grid .password-wrap { min-width: 0; }
+        /* watashi v12.3.84dev: the create window keeps the desktop field
+           chrome on a phone too — same label size, same icons, only the gap
+           tightens a little, exactly like the users window */
+        @media (max-width: 480px) {
+            .modal-body .form-grid { gap: 12px !important; }
+        }
+        .modal-body .form-grid .form-label { white-space: normal; line-height: 1.5; text-wrap: balance; }
         .ws-mode-custom { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
         .perm-group { grid-column: 1 / -1; border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 4px; }
         .perm-group .form-hint { display: block; line-height: 1.9; margin-top: 6px; max-width: 760px; }
@@ -529,16 +535,65 @@
         .perm-card .perm-row + .perm-row { border-top: 1px dashed rgba(148, 163, 184, 0.16); }
         .perm-card .perm-row .ws-switch-text { order: -1; flex: 1 1 auto; font-size: 13px; color: var(--text-main); }
         .perm-card .perm-row .ws-switch-track { flex-shrink: 0; }
-        @media (max-width: 700px) { .perm-grid { grid-template-columns: 1fr; } .perm-count { margin-inline-start: 0; } }
-        #adminUuid { padding-inline-end: 78px; }
+        @media (max-width: 700px) { .perm-count { margin-inline-start: 0; } }
+        /* the uuid box is dir=ltr but its two buttons follow the page
+           direction, so the room for them must be physical and mirrored */
+        [dir="rtl"] #adminUuid { padding-left: 78px; padding-right: 12px; }
+        [dir="ltr"] #adminUuid { padding-right: 78px; padding-left: 12px; }
         .dropup .dropdown-menu { top: auto; bottom: calc(100% + 5px); transform-origin: bottom center; }
         .dropup.open .dropdown-menu { transform: translateY(0); opacity: 1; visibility: visible; }
             /* the bar is pinned to the page width, exactly like the users page */
+        .table-container { overflow-x: auto; padding-bottom: 20px; }
         /* the strip is exactly as wide as the users page strip */
         .custom-table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0 8px; }
         /* the head labels may wrap, so the strip never asks for more width than the page has */
         .custom-table th { white-space: normal; line-height: 1.45; }
         .custom-table td, .custom-table th { padding-inline: 14px; }
+        /* the action buttons sit under the «عملیات» head, not at the far edge */
+        .custom-table .action-buttons { justify-content: flex-start; }
+        /* the «عملیات» head sits in the middle of its icon buttons */
+        .custom-table thead th:last-child { text-align: center; }
+        /* the long head breaks into two balanced lines like the users strip */
+        .custom-table th:nth-child(3) { width: 132px; text-wrap: balance; }
+        /* phones: the strip keeps its desktop width and scrolls inside the table
+           area, so the page itself never moves sideways — like the users page */
+        @media (max-width: 768px) {
+            .custom-table th:nth-child(3) { width: 160px; min-width: 160px; font-size: 10px; line-height: 1.45; text-wrap: balance; }
+            /* phones: exactly the create/edit window of the users page — the
+               card spans the screen edge to edge, the body scrolls, the footer
+               stays parked at the bottom, and every field takes one column */
+            .modal-box { max-height: 90vh; max-height: 88dvh; }
+            .modal-overlay .modal-box { width: calc(100% - 16px); }
+            /* the create/edit window opens at the same footprint as the one
+               on the users page: same width, same 88% of the phone screen */
+            #adminModal .modal-box { height: 88dvh; }
+            .modal-body { min-height: 0; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; }
+            /* the form spreads over the taller window instead of pooling at the top */
+            .modal-body > .form-grid { flex: 1 1 auto; align-content: space-between; }
+            .modal-footer { position: sticky; bottom: 0; background: var(--bg-modal); padding: 14px 18px; flex-shrink: 0; }
+            .modal-header { flex-shrink: 0; }
+            .modal-body .form-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+            .modal-body .form-grid > *, .modal-body .form-grid input, .modal-body .form-grid .number-input-group { min-width: 0; }
+            .modal-body .form-grid .full-width { grid-column: span 2 !important; }
+            .perm-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            /* phones: the opened row keeps the desktop four-column sheet and
+               runs edge to edge with the row card, like the users page */
+            .detail-inner { overflow-x: hidden; }
+            .detail-container { display: grid; grid-template-columns: repeat(4, 1fr) !important; gap: 10px; padding: 12px; width: auto; margin: 0; border-radius: 0 0 12px 12px; max-width: none; }
+            .detail-container > .detail-item { grid-column: auto !important; grid-row: auto !important; border-top: 0 !important; padding-top: 0 !important; }
+            .detail-item { border: 0 !important; padding-inline: 0 !important; }
+            .detail-item + .detail-item { border-inline-start: 1px solid var(--border-color) !important; padding-inline-start: 8px !important; }
+            .detail-label, .detail-value { overflow-wrap: anywhere; word-break: break-word; }
+            .detail-item textarea, .detail-item input, .detail-item .form-control { width: 100%; min-width: 0; }
+        }
+        /* an open window keeps the screen to itself: the page behind stays put
+           and only the window body scrolls, exactly like the users page */
+        body:has(.modal-overlay.show), html:has(.modal-overlay.show) { overflow: hidden; }
+        .page-head { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 10px; }
+        .page-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .dashboard-body:has(> .page-head) { padding-top: 24px; }
+        @media (max-width: 768px) { .dashboard-body:has(> .page-head) { padding-top: 16px !important; }  .page-head { margin-bottom: 32px; } }
+        @media (max-width: 480px) { .dashboard-body:has(> .page-head) { padding-top: 12px !important; } }
         .table-toolbar { flex-wrap: wrap; max-width: 100%; }
         .table-toolbar .search-box { width: 300px; max-width: 100%; flex: 0 0 auto; box-sizing: border-box; }
         .filter-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
@@ -784,7 +839,7 @@
             }
             if (pass) { pass.value = ''; pass.type = 'password'; }
             openModal('adminModal');
-            setTimeout(function () { name.focus(); }, 60);
+            setTimeout(function () { if (window.matchMedia('(min-width: 769px)').matches) { name.focus(); } }, 60);
         };
 
         window.wsTogglePassword = function () {
@@ -1094,24 +1149,14 @@
 
         window.wsSetMode = function (value) {
             var wanted = value || 'agent';
-            var hidden = document.getElementById('adminMode');
-            if (hidden) { hidden.value = wanted; }
-            var box = document.getElementById('adminModeDropdown');
-            if (box) {
-                var label = box.querySelector('.dropdown-trigger span');
-                Array.prototype.forEach.call(box.querySelectorAll('.dropdown-option'), function (option) {
-                    var on = option.getAttribute('data-value') === wanted;
-                    if (on) {
-                        option.classList.add('selected');
-                        if (label) { label.textContent = option.textContent; }
-                    } else {
-                        option.classList.remove('selected');
-                    }
-                });
-                box.classList.remove('open');
-            }
+            var sel = document.getElementById('adminMode');
+            if (sel) { sel.value = wanted; }
             wsModeChanged(wanted);
         };
+
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.id === 'adminMode') { wsModeChanged(e.target.value); }
+        });
 
         document.addEventListener('change', function (e) {
             var canAdd = document.getElementById('adminCanAdd');
@@ -1157,7 +1202,6 @@
                     var value = option.getAttribute('data-value');
                     var hidden = box.querySelector('input[type="hidden"]');
                     if (hidden && value !== null) { hidden.value = value; }
-                    if (box.id === 'adminModeDropdown') { wsModeChanged(value); }
                 });
             });
         });

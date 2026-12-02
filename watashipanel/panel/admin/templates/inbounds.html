@@ -473,12 +473,16 @@
                 </div>
                 <div class="ib-field">
                     <label>{{ _('Where the traffic goes') }}</label>
-                    <div class="ib-seg" data-k="outbound">
+                    <div class="ib-seg" data-k="outbound" id="ibSegOutbound">
                         <button type="button" data-v="default">{{ _('By the panel rules') }}</button>
                         <button type="button" data-v="direct">{{ _('Straight out') }}</button>
                         <button type="button" data-v="warp">WARP</button>
+                        {# watashi v12.3.58dev: one more pick per WireGuard node #}
+                        {% for o in ib_options.outbounds if o[:11] == 'custom-out-' %}
+                        <button type="button" data-v="{{ o }}">{{ o.replace('custom-out-wg-node-', '') }}</button>
+                        {% endfor %}
                     </div>
-                    <span class="ib-hint">{{ _('By the panel rules means the blocking and WARP rules of the panel apply, the same as on its own configs.') }}{% if not ib_options.warp_on %} {{ _('WARP is switched off on this server.') }}{% endif %}</span>
+                    <span class="ib-hint">{{ _('By the panel rules means the blocking and WARP rules of the panel apply, the same as on its own configs.') }}{% if not ib_options.warp_on %} {{ _('WARP is switched off on this server.') }}{% endif %}{% if ib_options.outbounds | reject('in', ('default', 'direct', 'warp')) | list %} {{ _('The node picks send the whole inbound out of that WireGuard tunnel.') }}{% endif %}</span>
                 </div>
                 <div class="ib-switches">
                     <div class="toggle-wrapper">
@@ -763,7 +767,9 @@
             chips.push('<span class="ib-chip port">:' + esc(row.port) + '</span>');
             if (o.flow) { chips.push('<span class="ib-chip dim">vision</span>'); }
             if (o.outbound === 'warp') { chips.push('<span class="ib-chip dim">&rarr; WARP</span>'); }
-            if (o.outbound === 'direct') { chips.push('<span class="ib-chip dim">&rarr; ' + esc(TXT.outDirect) + '</span>'); }
+            else if (o.outbound === 'direct') { chips.push('<span class="ib-chip dim">&rarr; ' + esc(TXT.outDirect) + '</span>'); }
+            // watashi v12.3.58dev: a WireGuard node names itself on the chip
+            else if (typeof o.outbound === 'string' && o.outbound.indexOf('custom-out-') === 0) { chips.push('<span class="ib-chip dim">&rarr; WG ' + esc(o.outbound.replace('custom-out-wg-node-', '')) + '</span>'); }
             if (o.sub === false) { chips.push('<span class="ib-chip dim">' + esc(TXT.notInSub) + '</span>'); }
 
             var note = '';

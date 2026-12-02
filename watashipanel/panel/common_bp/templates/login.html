@@ -264,7 +264,7 @@ html[dir="rtl"] .lg-go.busy .lg-go-i { transform: none; }
 /* the small brand line under the gate */
 .lg-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
 .lg-foot strong { color: var(--text-main); font-weight: 700; }
-.lg-foot .highlight { color: var(--primary-purple); }
+.lg-foot .highlight { color: rgb(var(--ws-a-400)); }
 .lg-foot .alive-icon { width: 20px; height: 20px; }
 .lg-foot .alive-icon .gl-hex.mid { display: none; }
 html[dir="rtl"] .lg-foot strong { order: 2; }
@@ -284,6 +284,38 @@ html[dir="rtl"] .lg-foot .alive-icon { order: 3; }
 
 /* watashi v12.3.43dev: the overlay scrollbars and the cursor that was drawn on every
    frame are gone; watashi-ui.css and watashi-ui.js give this page what the admin picked. */
+/* watashi v12.3.5xdev: the door, in one screen. A 1366x768 laptop used to cut
+   the brand line off and raise a scrollbar (on the left in RTL); the sign, the
+   gate and the gaps are a size down, and a thinner track is there only when a
+   shorter window really needs it. */
+body { padding: 34px 20px 26px; scrollbar-width: thin; scrollbar-color: rgb(var(--ws-a-600) / 0.45) transparent; }
+body::-webkit-scrollbar { width: 8px; height: 8px; }
+body::-webkit-scrollbar-track { background: transparent; }
+body::-webkit-scrollbar-thumb { background: rgb(var(--ws-a-600) / 0.45); border-radius: 8px; }
+.lg-stage { gap: 18px; }
+.lg-core { width: 76px; height: 76px; }
+.lg-core .alive-icon { width: 68px; height: 68px; }
+.lg-brand { font-size: 23px; }
+.lg-gate { padding: 20px 20px 18px; border-radius: 20px; }
+.lg-lead { margin-block-end: 14px; }
+.lg-row + .lg-row { margin-block-start: 12px; }
+.lg-go { margin-block-start: 16px; padding: 12px; }
+.lg-note { margin-block-start: 12px; padding-block-start: 12px; }
+.lg-foot { font-size: 11px; }
+@media (max-height: 740px) {
+	body { padding: 18px 20px 14px; }
+	.lg-stage { gap: 13px; }
+	.lg-core { width: 62px; height: 62px; }
+	.lg-core .alive-icon { width: 56px; height: 56px; }
+	.lg-brand { font-size: 20px; }
+	.lg-sign { letter-spacing: 2px; }
+	.lg-gate { padding: 16px 18px 14px; }
+	.lg-note { margin-block-start: 10px; padding-block-start: 10px; }
+}
+@media (max-width: 480px) {
+	.lg-core { width: 66px; height: 66px; }
+	.lg-core .alive-icon { width: 60px; height: 60px; }
+}
 </style>
 </head>
 <body>

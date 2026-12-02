@@ -264,6 +264,13 @@ def add_users_usage_new(usages: list[dict], child_id, sync=False, on_usage_commi
         except Exception:
             logger.exception("watashi: user usage snapshot failed")
 
+        # watashi v12.3.80dev: credit this round to the devices active in it.
+        try:
+            from watashipanel.models.hwid import distribute_device_usage
+            distribute_device_usage(user.id, usage_map[user.uuid]['usage'], now=cur_time)
+        except Exception:
+            logger.exception("watashi: per-device usage split failed")
+
     db.session.commit()
 
     if len(users) != len(usage_map):

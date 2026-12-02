@@ -8,6 +8,8 @@
    components, and the nd- prefix, which nothing else in the panel uses. #}
 {% block header_actions %}
 <button type="button" class="btn btn-primary" id="ndRefreshBtn" onclick="ndRefresh(true)"><i class="fa-solid fa-rotate"></i> {{ _('Refresh') }}</button>
+{% if ws_may_write %}
+<button type="button" class="btn btn-green" id="ndAddBtn" onclick="ndKindOpen()"><i class="fa-solid fa-plus"></i> {{ _('Add node') }}</button>{% endif %}
 {% endblock %}
 
 {% block body %}
@@ -65,6 +67,46 @@
 
     .nd-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 13px; align-items: start; }
     @media (max-width: 1150px) { .nd-grid { grid-template-columns: 1fr; } }
+    /* watashi v12.3.78dev: the two nodes share one row at the same shape, so
+       the card inside is a touch tighter everywhere (padding, type, tiles). */
+    .nd-grid.nd-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    @media (max-width: 1150px) { .nd-grid.nd-duo { grid-template-columns: 1fr; } }
+    .nd-duo > .nd-card { height: 100%; }
+    .nd-duo .nd-card-body { display: flex; flex-direction: column; gap: 9px; padding: 13px 14px; }
+    .nd-duo .nd-mark { width: 34px; height: 34px; border-radius: 11px; font-size: 14px; }
+    .nd-duo .nd-name { font-size: 14px; }
+    .nd-duo .nd-sub { font-size: 10.5px; line-height: 1.6; min-height: 34px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .nd-duo .nd-path { margin: 0; }
+    .nd-duo .nd-hop { padding: 7px 9px; }
+    .nd-duo .nd-hop-k { font-size: 9px; }
+    .nd-duo .nd-hop-v { font-size: 11px; }
+    .nd-duo .nd-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .nd-duo .nd-tile { padding: 7px 9px; }
+    .nd-duo .nd-tile-k { font-size: 9.5px; }
+    .nd-duo .nd-tile-v { font-size: 11.5px; }
+    .nd-duo .nd-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+    .nd-duo .nd-act { font-size: 10.5px; padding: 8px 4px; }
+    .nd-duo .nd-job { display: flex; padding: 7px 9px; }
+    .nd-duo .nd-job-say { font-size: 10.5px; }
+    .nd-duo .nd-wg-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nd-duo .nd-wg-pick { border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);
+        border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-family: inherit; cursor: pointer; }
+    .nd-duo .nd-wg-pick.on { color: var(--text-main); border-color: rgb(var(--ws-b-400) / 0.55); background: rgb(var(--ws-b-400) / 0.10); }
+    .nd-duo .nd-wg-pick.off { text-decoration: line-through; opacity: 0.55; }
+    .nd-speed { display: none; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px;
+        border: 1px dashed var(--border-color); font-size: 10.5px; color: var(--text-muted); }
+    .nd-speed.nd-show { display: flex; }
+    .nd-speed b { color: var(--text-main); font-weight: 600; }
+    /* on a phone the two cards stack, so the tiles keep two columns and the
+       three actions go one under the other: a third of 390 px clipped both. */
+    @media (max-width: 560px) {
+        .nd-duo .nd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .nd-duo .nd-tile-v { font-size: 12px; }
+        .nd-duo .nd-acts { grid-template-columns: 1fr; }
+        .nd-duo .nd-act { font-size: 11.5px; padding: 9px 8px; }
+        .nd-duo .nd-job-say { white-space: normal; }
+    }
 
     .nd-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border-color);
         background: radial-gradient(120% 130% at 100% 0%, rgb(var(--ws-a-600) / 0.10), transparent 55%),{# watashi v12.3.44dev: palette colour #}
@@ -104,6 +146,11 @@
     .nd-hop { flex: 1; min-width: 0; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
     .nd-hop-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-muted); opacity: 0.85; }
     .nd-hop-v { font-size: 12px; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* watashi: on a phone the endpoint is wider than its third of the row, so
+       it wraps instead of being cut off with an ellipsis nobody can read. */
+    @media (max-width: 560px) {
+        .nd-hop-v { white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+    }
     .nd-hop.nd-hop-node { flex: 0 0 auto; align-items: center; justify-content: center; gap: 2px;
         background: linear-gradient(180deg, rgb(var(--ws-b-400) / 0.10), rgb(var(--ws-a-600) / 0.10)); }{# watashi v12.3.44dev: palette colour #}
     .nd-hop.nd-hop-node .nd-hop-v { color: var(--nd-cyan); }
@@ -156,6 +203,10 @@
     .nd-act.route:hover:not(:disabled) { background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-a-700))); box-shadow: 0 10px 22px -12px rgb(var(--ws-a-600) / 0.9); }
     .nd-act.conf:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 10px 22px -12px rgba(59, 130, 246, 0.9); }
     .nd-act:disabled { opacity: 0.45; cursor: not-allowed; }
+    .nd-act.del:disabled { background: #39414f; color: #8b95a7; box-shadow: none; opacity: 1; }
+    .nd-act.speed:hover:not(:disabled) { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 10px 22px -12px rgba(16, 185, 129, 0.9); }
+    .nd-act.log:hover:not(:disabled) { background: linear-gradient(135deg, #64748b, #475569); box-shadow: 0 10px 22px -12px rgba(100, 116, 139, 0.9); }
+    .nd-act.del:hover:not(:disabled) { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 10px 22px -12px rgba(239, 68, 68, 0.9); }
     .nd-act i.nd-spin { animation: ndSpin 0.9s linear infinite; }
 
     {# watashi v12.2.129.3: a node action takes seconds, so the click has to
@@ -229,6 +280,9 @@
     .nd-log { direction: ltr; text-align: left; max-height: 260px; overflow: auto; font-size: 11.5px; line-height: 1.8;
         white-space: pre-wrap; word-break: break-word; background: var(--bg-body); border: 1px solid var(--border-color);
         border-radius: 10px; padding: 14px; color: var(--text-main); margin: 0; }
+    .nd-live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); animation: ndLivePulse 1.6s ease-in-out infinite; }
+    @keyframes ndLivePulse { 50% { opacity: 0.35; } }
 
     /* watashi v12.3.77dev: the per-group site picker — same tokens as the
        group cards above, just one step smaller. */
@@ -260,6 +314,55 @@
     .nd-cover input:disabled { cursor: not-allowed; }
     .nd-cover.on { border-color: rgb(var(--ws-b-400) / 0.55); background: rgb(var(--ws-b-400) / 0.12); }
     .nd-cover:not(.on) { opacity: 0.55; text-decoration: line-through; }
+
+    /* watashi v12.3.80dev: the add-node picker. Same shape and words as the
+       domain mode chooser (dm-mode-*), because the two do the same job. */
+    .nd-kind-find { position: relative; margin-bottom: 18px; }
+    .nd-kind-find input { width: 100%; padding-inline-start: 38px; }
+    .nd-kind-find > i { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); pointer-events: none; }
+    .nd-kind-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .nd-kind-card { position: relative; display: flex; flex-direction: column; gap: 8px; text-align: start; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); cursor: pointer; font-family: inherit; transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
+    .nd-kind-card:hover { border-color: rgb(var(--ws-b-400) / 0.55); transform: translateY(-2px); box-shadow: 0 8px 20px rgb(0 0 0 / 0.12); }
+    .nd-kind-name { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .nd-kind-name > i { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgb(var(--ws-b-400) / 0.12); color: rgb(var(--ws-b-400)); font-size: 13px; flex-shrink: 0; }
+    .nd-kind-label { flex: 1 1 auto; min-width: 0; }
+    .nd-kind-desc { font-size: 11px; color: var(--text-muted); line-height: 1.85; padding-inline-start: 42px; }
+    .nd-kind-card.nd-hide { display: none; }
+    .nd-kind-soon { align-self: flex-start; margin-inline-start: 42px; font-size: 9px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+    @media (max-width: 900px) { .nd-kind-grid { grid-template-columns: 1fr; } .nd-kind-desc { padding-inline-start: 0; } }
+
+    /* watashi v12.3.62dev: the WireGuard popup is built like the Advanced Tools
+       sheet of the Users page: one modal, .ws-tabs, .ws-pane + .ws-section cards
+       and a modal-footer per tab. */
+    .nd-wg-drop { display: flex; align-items: center; justify-content: center; gap: 10px; flex-direction: column;
+        padding: 20px 12px; border: 1px dashed var(--border-color); border-radius: 12px; cursor: pointer;
+        color: var(--text-muted); font-size: 12px; background: rgba(127, 127, 127, .045);
+        transition: border-color .2s ease, color .2s ease; }
+    .nd-wg-drop:hover, .nd-wg-drop.over { border-color: rgb(var(--ws-b-400) / 0.7); color: var(--text-main); }
+    .nd-wg-drop > i { font-size: 20px; }
+    .nd-wg-or { text-align: center; font-size: 11px; color: var(--text-muted); margin: 10px 0; }
+    .nd-wg-summary { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .nd-wg-summary span { border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 8px; }
+    .nd-wg-summary span b { color: var(--text-main); font-weight: 600; }
+    .nd-wg-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nd-wg-role { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border-color);
+        border-radius: 10px; cursor: pointer; background: var(--bg-card, transparent); transition: border-color .2s ease; }
+    .nd-wg-role:has(input:checked) { border-color: rgb(var(--ws-b-400) / 0.6); }
+    .nd-wg-role input { margin-top: 3px; accent-color: rgb(var(--ws-b-400)); }
+    .nd-wg-role b { display: block; font-size: 12px; }
+    .nd-wg-role small { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.8; margin-top: 2px; }
+    .nd-wg-cfgs { display: flex; flex-direction: column; gap: 8px; }
+    .nd-wg-cfg { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border-color);
+        border-radius: 10px; background: var(--bg-card, transparent); }
+    .nd-wg-cfg-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 600; }
+    .nd-wg-cfg-name small { display: block; font-weight: 400; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .nd-wg-cfg .nd-act { padding: 5px 9px; }
+    .nd-wg-cfgform { display: flex; flex-direction: column; gap: 12px; }
+    .nd-wg-onrow { display: flex; align-items: center; gap: 10px; }
+    .nd-wg-formfoot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }
+    .nd-wg-msg { margin: 4px 0 0; }
+    .nd-wg-modal .modal-body .ws-hint { margin-bottom: 14px; }
+    @media (max-width: 600px) { .nd-wg-roles { grid-template-columns: 1fr; } }
 </style>
 
 <div class="nd-wrap">
@@ -283,7 +386,7 @@
         </form>
     </div>
 
-    <div class="nd-grid">
+    <div class="nd-grid nd-duo">
         <div class="nd-card animated-item delay-2{% if nd.working %} nd-up{% elif nd.on %} nd-warn{% endif %}" id="ndCard">
             <div class="nd-beam"></div>
             <div class="nd-card-body">
@@ -367,7 +470,7 @@
                     </div>
                 </div>
 
-                <div class="nd-job{% if nd.busy %} nd-busy{% endif %}" id="ndJob">
+                <div class="nd-job{% if nd.busy %} nd-busy{% endif %}" id="ndJob"{% if not nd.busy and not nd.job_log %} style="display: none;"{% endif %}>
                     <i class="fa-solid fa-circle-notch nd-spin"></i>
                     <span class="nd-job-say nd-ltr" id="ndJobSay">{{ nd.job_log or _('Working on it...') }}</span>
                     {# watashi v12.2.129.3: the log is the one thing you want WHILE the node
@@ -383,33 +486,297 @@
                     <button type="button" class="nd-act route" onclick="ndOpenRoute()"><i class="fa-solid fa-route"></i> {{ _('What goes through') }}</button>
                     <button type="button" class="nd-act conf" onclick="ndOpenConf()"><i class="fa-solid fa-sliders"></i> {{ _('Engine settings') }}</button>
                 </div>
+                <div class="nd-acts">
+                    <button type="button" class="nd-act speed" id="ndSpeedBtn" onclick="ndSpeed()"><i class="fa-solid fa-gauge-high"></i> {{ _('Speed test') }}</button>
+                    <button type="button" class="nd-act log" id="ndLiveBtn" onclick="ndLiveOpen()"><i class="fa-solid fa-terminal"></i> {{ _('Live log') }}</button>
+                    {# watashi: removing WARP is not wired yet, so the button is
+                       there and visibly off, the way the admin asked. #}
+                    <button type="button" class="nd-act del" id="ndDelBtn" disabled title="{{ _('Removing WARP is not available yet.') }}"><i class="fa-solid fa-trash"></i> {{ _('Delete') }}</button>
+                </div>
             </div>
         </div>
 
-        <div class="nd-card nd-soon animated-item delay-3">
+        {# watashi: one card per WireGuard node, the same shape and the same six
+           actions as the WARP card. There is no picker row any more: the card
+           itself is the node, so the actions never have to guess a target. #}
+        {% for w in nd_wg_nodes %}
+        {% set wn = w.tag_name.removeprefix('wg-node-') %}
+        {# watashi v12.3.81dev: a node card reads exactly like the WARP card —
+           the same entrance animation, the same amber card when the last probe
+           got no answer, the same badge wording. #}
+        {% set wdead = w.enable and w.probe and w.probe.get('ok') is sameas false %}
+        <div class="nd-card nd-wg-card animated-item delay-{{ 2 + loop.index0 % 4 }}{% if w.enable and not wdead %} nd-up{% elif wdead %} nd-warn{% endif %}" data-node="{{ wn }}">
             <div class="nd-beam"></div>
             <div class="nd-card-body">
                 <div class="nd-card-head">
                     <div class="nd-id">
-                        <span class="nd-mark"><i class="fa-solid fa-plus"></i></span>
+                        <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
                         <div class="nd-name-group">
-                            <div class="nd-name">{{ _('More nodes') }}</div>
-                            <div class="nd-sub">{{ _('The next exits land on this page, beside WARP.') }}</div>
+                            <div class="nd-name nd-ltr">{{ wn }}</div>
+                            <div class="nd-sub">{{ _('A real wireguard exit from a pasted conf; the inbounds can pick it.') }}</div>
                         </div>
                     </div>
                     <div class="nd-head-side">
-                        <span class="nd-badge down"><span class="nd-dot"></span> {{ _('Coming soon') }}</span>
+                        <span class="nd-badge{% if wdead %} warn{% elif w.enable %} up{% else %} down{% endif %} nd-wg-badge"><span class="nd-dot"></span>
+                            <span class="nd-wg-badge-word">{{ _('Not answering') if wdead else (_('Working') if w.enable else _('Off')) }}</span></span>
+                        <label class="toggle-switch" title="{{ _('Send traffic through this node') }}">
+                            <input type="checkbox" data-wg-toggle="1" data-node="{{ wn }}" onchange="ndWgPower('{{ wn }}', this.checked)"{% if w.enable %} checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
                     </div>
                 </div>
-                <div class="nd-soon-list">
-                    <span class="nd-soon-item">Psiphon</span>
-                    <span class="nd-soon-item">Tor</span>
-                    <span class="nd-soon-item">{{ _('A WireGuard peer of your own') }}</span>
-                    <span class="nd-soon-item">{{ _('The official WARP client as a spare') }}</span>
+                <div class="nd-path">
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">{{ _('Endpoint') }}</span>
+                        <span class="nd-hop-v nd-ltr">{{ w.address }}:{{ w.port }}</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop nd-hop-node">
+                        <span class="nd-hop-k">{{ _('Tunnel address') }}</span>
+                        <span class="nd-hop-v nd-ltr">{{ (w.opts.get('local_ips') or ['-'])|join(', ') }}</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">{{ _('Exit') }}</span>
+                        <span class="nd-hop-v nd-ltr">{{ w.address }}</span>
+                    </div>
+                </div>
+                <div class="nd-tiles">
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> {{ _('Where it comes out') }}</span>
+                        <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="{{ wn }}">{{ w.loc or '-' }}</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-building"></i> {{ _('Provider') }}</span>
+                        <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="{{ wn }}">{{ w.org or '-' }}</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-route"></i> {{ _('Routing') }}</span>
+                        <span class="nd-tile-v nd-wg-route-say">{{ _('Off') }}</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> {{ _('Engine') }}</span>
+                        <span class="nd-tile-v nd-ltr">{{ w.core or '-' }}</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> {{ _('Service') }}</span>
+                        <span class="nd-tile-v nd-wg-service">{{ _('Not answering') if wdead else (_('Working') if w.enable else _('Off')) }}</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> {{ _('Behind this node') }}</span>
+                        <span class="nd-tile-v">0</span>
+                    </div>
+                </div>
+                <div class="nd-job" style="display: none;">
+                    <i class="fa-solid fa-circle-notch nd-spin"></i>
+                    <span class="nd-job-say nd-ltr"></span>
+                </div>
+                <div class="nd-acts">
+                    <button type="button" class="nd-act ip" onclick="ndWgAct('{{ wn }}', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> {{ _('Change IP') }}</button>
+                    <button type="button" class="nd-act route" onclick="ndWgAct('{{ wn }}', 'route')"><i class="fa-solid fa-route"></i> {{ _('What goes through') }}</button>
+                    <button type="button" class="nd-act conf" onclick="ndWgAct('{{ wn }}', 'conf')"><i class="fa-solid fa-sliders"></i> {{ _('Engine settings') }}</button>
+                    <button type="button" class="nd-act speed" onclick="ndWgAct('{{ wn }}', 'speed')"><i class="fa-solid fa-gauge-high"></i> {{ _('Speed test') }}</button>
+                    <button type="button" class="nd-act log" onclick="ndWgAct('{{ wn }}', 'live')"><i class="fa-solid fa-terminal"></i> {{ _('Live log') }}</button>
+                    <button type="button" class="nd-act del" onclick="ndWgAct('{{ wn }}', 'del')"><i class="fa-solid fa-trash"></i> {{ _('Delete') }}</button>
                 </div>
             </div>
         </div>
-</div>
+        {% endfor %}
+        {% if not nd_wg_nodes %}
+        <div class="nd-card animated-item delay-3" id="ndWgCard">
+            <div class="nd-beam"></div>
+            <div class="nd-card-body">
+                <div class="nd-card-head">
+                    <div class="nd-id">
+                        <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
+                        <div class="nd-name-group">
+                            <div class="nd-name">WireGuard</div>
+                            <div class="nd-sub">{{ _('No WireGuard node yet. Add one and each node gets its own card.') }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nd-acts">
+                    <button type="button" class="nd-act ip" onclick="ndWgOpen()"><i class="fa-solid fa-plus"></i> {{ _('Add node') }}</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="modal-overlay" id="ndWgModal">
+        <div class="modal-box nd-wg-modal" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fa-solid fa-shield-halved"></i> <span id="ndWgTitle">{{ _('Add a WireGuard node') }}</span></h3>
+                <button type="button" class="modal-close" onclick="ndHide('ndWgModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="ws-tabs" role="tablist">
+                <button type="button" class="ws-tab active" data-wg-tab="conf" role="tab" onclick="ndWgTab('conf')"><i class="fa-solid fa-file-shield"></i> {{ _('Node config') }}</button>
+                <button type="button" class="ws-tab" data-wg-tab="settings" role="tab" onclick="ndWgTab('settings')"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
+                <button type="button" class="ws-tab" data-wg-tab="configs" role="tab" onclick="ndWgTab('configs')"><i class="fa-solid fa-layer-group"></i> {{ _('Multi-location configs') }}</button>
+            </div>
+
+            <form id="ndWgForm" class="ws-pane active" data-wg-pane="conf" onsubmit="return ndWgSave(event)">
+                <input type="hidden" name="csrf_token" value="{{ nd_csrf }}">
+                <input type="hidden" id="ndWgOrig" value="">
+                <div class="modal-body">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-tag"></i> {{ _('Node name') }}</span>
+                            <span class="ws-section-note">{{ _('The exit choice of the inbounds') }}</span>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgName"><i class="fa-solid fa-signature"></i> {{ _('Node name') }}</label>
+                                <input class="form-input nd-ltr" id="ndWgName" name="name" required maxlength="32"
+                                       pattern="[a-z0-9][a-z0-9_-]{0,31}" placeholder="wg-provider-1">
+                                <span class="ws-hint" style="margin: 0;">{{ _('Latin letters, digits, - or _. This name becomes the exit choice of the inbounds.') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-file-import"></i> {{ _('The conf file') }}</span>
+                            <span class="ws-section-note">{{ _('Paste or upload') }}</span>
+                        </div>
+                        <div class="nd-wg-drop" id="ndWgDrop" onclick="document.getElementById('ndWgFile').click()">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span id="ndWgDropSay">{{ _('Drop the .conf file here, or click to choose it') }}</span>
+                            <input type="file" id="ndWgFile" accept=".conf,.txt,text/plain" onchange="ndWgFilePicked(this)" style="display: none;">
+                        </div>
+                        <div class="nd-wg-or">{{ _('or paste it here') }}</div>
+                        <textarea class="form-input nd-ltr" id="ndWgConf" rows="9"
+                                  oninput="ndWgSummary()"
+                                  placeholder="[Interface]&#10;PrivateKey = ...&#10;Address = 10.x.x.x/32&#10;DNS = 1.1.1.1&#10;&#10;[Peer]&#10;PublicKey = ...&#10;AllowedIPs = 0.0.0.0/0&#10;Endpoint = host:port"></textarea>
+                        <div class="nd-wg-summary" id="ndWgSummary"></div>
+                    </div>
+                    <div class="ws-hint nd-wg-msg" id="ndWgMsg" style="display: none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="ndHide('ndWgModal')">{{ _('Cancel') }}</button>
+                    <button type="submit" class="btn btn-green" id="ndWgSaveBtn"><i class="fa-solid fa-floppy-disk"></i> {{ _('Save node') }}</button>
+                </div>
+            </form>
+
+            <form id="ndWgSetForm" class="ws-pane" data-wg-pane="settings" onsubmit="return ndWgSettingsSave(event)">
+                <div class="modal-body">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-user-shield"></i> {{ _('Roles of this node') }}</span>
+                            <span class="ws-section-note">{{ _('The admin decides') }}</span>
+                        </div>
+                        <div class="nd-wg-roles">
+                            <label class="nd-wg-role"><input type="checkbox" id="ndWgRoleExit" checked>
+                                <span><b>{{ _('Exit') }}</b><small>{{ _('The sites picked on the card go out of this node\'s address.') }}</small></span></label>
+                            <label class="nd-wg-role"><input type="checkbox" id="ndWgRoleMulti">
+                                <span><b>{{ _('Multi-location') }}</b><small>{{ _('Make configs of its own for this node; each one sends every site, or only the picked ones, through the node.') }}</small></span></label>
+                        </div>
+                    </div>
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-sliders"></i> {{ _('Tunnel') }}</span>
+                            <span class="ws-section-note">{{ _('DNS, MTU and keepalive') }}</span>
+                        </div>
+                        <div class="form-grid ws-grid-3">
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgDns"><i class="fa-solid fa-server"></i> {{ _('DNS') }}</label>
+                                <input class="form-input nd-ltr" id="ndWgDns" placeholder="1.1.1.1, 8.8.8.8">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgMtu"><i class="fa-solid fa-ruler-horizontal"></i> {{ _('MTU') }}</label>
+                                <div class="number-input-group">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                    <input class="nd-ltr" id="ndWgMtu" type="number" min="576" max="1500" value="1420">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgKeep"><i class="fa-solid fa-heart-pulse"></i> {{ _('Keepalive (seconds)') }}</label>
+                                <div class="number-input-group">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                    <input class="nd-ltr" id="ndWgKeep" type="number" min="0" max="65535" value="0">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <label class="form-label" for="ndWgDomain"><i class="fa-solid fa-globe"></i> {{ _('The domain of this node') }}</label>
+                                <input class="form-input nd-ltr" id="ndWgDomain" placeholder="node1.example.com">
+                                <span class="ws-hint" style="margin: 0;">{{ _('The domain stays out of every normal config: the Domains page lists it with a badge of its node.') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ws-hint nd-wg-msg" id="ndWgSetMsg" style="display: none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="ndHide('ndWgModal')">{{ _('Cancel') }}</button>
+                    <button type="submit" class="btn btn-green" id="ndWgSetBtn"><i class="fa-solid fa-floppy-disk"></i> {{ _('Save settings') }}</button>
+                </div>
+            </form>
+
+            <div class="ws-pane" data-wg-pane="configs">
+                <div class="modal-body">
+                    <p class="ws-hint">{{ _('Each config is a separate address of this node. It is offered on the node\'s domain and port, and the Inbounds page never lists it.') }}</p>
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-layer-group"></i> {{ _('Configs') }}</span>
+                            <span class="ws-section-note" id="ndWgCfgCount"></span>
+                        </div>
+                        <div class="ws-hint" id="ndWgCfgEmpty">{{ _('No config yet. Add one, and its address is served on the node\'s domain.') }}</div>
+                        <div class="nd-wg-cfgs" id="ndWgCfgList"></div>
+                    </div>
+                    <div class="ws-section nd-wg-cfgform" id="ndWgCfgForm" style="display: none;">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-plus"></i> {{ _('Add config') }}</span>
+                        </div>
+                        <input type="hidden" id="ndWgCfgId" value="">
+                        <div class="form-grid ws-grid-3">
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgCfgRemark"><i class="fa-solid fa-signature"></i> {{ _('Name') }}</label>
+                                <input class="form-input" id="ndWgCfgRemark" maxlength="64">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgCfgProto"><i class="fa-solid fa-code"></i> {{ _('Protocol') }}</label>
+                                <select class="form-input" id="ndWgCfgProto">
+                                    <option value="vless">VLESS</option>
+                                    <option value="vmess">VMess</option>
+                                    <option value="trojan">Trojan</option>
+                                    <option value="shadowsocks">Shadowsocks</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgCfgPort"><i class="fa-solid fa-plug"></i> {{ _('Port') }}</label>
+                                <div class="number-input-group">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                    <input class="nd-ltr" id="ndWgCfgPort" type="number" min="1" max="65535">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <label class="form-label" for="ndWgCfgSites"><i class="fa-solid fa-list-check"></i> {{ _('Sites (empty means all)') }}</label>
+                                <input class="form-input nd-ltr" id="ndWgCfgSites" placeholder="example.com, chat.example.org">
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <div class="nd-wg-onrow">
+                                    <label class="toggle-switch" for="ndWgCfgEnable">
+                                        <input type="checkbox" id="ndWgCfgEnable" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="ws-hint" style="margin: 0;">{{ _('On') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ws-hint nd-wg-msg" id="ndWgCfgMsg" style="display: none;"></div>
+                        <div class="nd-wg-formfoot">
+                            <button type="button" class="btn btn-primary" onclick="ndWgCfgCancel()">{{ _('Cancel') }}</button>
+                            <button type="button" class="btn btn-green" id="ndWgCfgSaveBtn" onclick="ndWgCfgSave()"><i class="fa-solid fa-floppy-disk"></i> {{ _('Save config') }}</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" id="ndWgCfgFoot">
+                    <button type="button" class="btn btn-green" id="ndWgCfgAddBtn" onclick="ndWgCfgNew()"><i class="fa-solid fa-plus"></i> {{ _('Add config') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 <div class="modal-overlay" id="ndRouteModal">
     <div class="modal-box" style="max-width: 720px;">
@@ -487,6 +854,83 @@
         <div class="modal-footer">
             <button type="button" class="btn btn-primary" onclick="ndHide('ndRouteModal')">{{ _('Cancel') }}</button>
             <button type="button" class="btn btn-green" id="ndRouteSave" onclick="ndSaveRoute()"><i class="fa-solid fa-floppy-disk"></i> {{ _('Save') }}</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ndWgRouteModal">
+    <div class="modal-box" style="max-width: 720px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-route" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> {{ _('What goes through this WireGuard node') }}</div>
+            <button type="button" class="modal-close" onclick="ndWgRouteHide()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="nd-mode-grid">
+                <button type="button" class="nd-pick on" id="ndWgPickCustom" onclick="ndWgMode('custom')">
+                    <span class="nd-pick-name"><i class="fa-solid fa-hand-pointer"></i> {{ _('Only what I pick') }}</span>
+                    <span class="nd-pick-desc">{{ _('Everything else leaves this server directly.') }}</span>
+                </button>
+                <button type="button" class="nd-pick" id="ndWgPickAll" onclick="ndWgMode('all')">
+                    <span class="nd-pick-name"><i class="fa-solid fa-globe"></i> {{ _('Everything') }}</span>
+                    <span class="nd-pick-desc">{{ _('Every connection of every user leaves through this node.') }}</span>
+                </button>
+            </div>
+            <div class="nd-groups" id="ndWgGroups">
+                {% for key in nd_presets %}
+                <div class="nd-group" id="ndWgGroup{{ key }}" data-group="{{ key }}">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="{{ nd_icons[key] }}"></i> {{ nd_names[key] }}</span>
+                        <span class="nd-group-desc">{{ nd_notes[key] }}</span>
+                    </span>
+                    <span class="nd-group-side">
+                      {% if key != 'ir' %}
+                      <button type="button" class="nd-group-open" data-open="ndWgSites{{ key }}" title="{{ _('Show the sites in this group') }}" onclick="ndWgToggleSites('{{ key }}')"><i class="fa-solid fa-chevron-down"></i></button>
+                      {% endif %}
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="{{ key }}" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    {% if key != 'ir' %}
+                    <div class="nd-group-sites nd-hidden" id="ndWgSites{{ key }}">
+                      {% for site in nd_presets_sites.get(key, {}).get('geo', []) %}
+                      {% set covers = nd_presets_covers.get(site, []) %}
+                      {% if covers %}
+                      <div class="nd-site-wrap in" id="ndWgWrap{{ key }}{{ loop.index0 }}">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="{{ key }}" value="{{ site }}" checked onchange="ndWgSitePaint(this)"><span>{{ site }}</span><em>{{ _('rule-set') }}</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('{{ key }}', {{ loop.index0 }})" title="{{ _('What does this rule-set cover') }}"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCovers{{ key }}{{ loop.index0 }}">
+                        <span class="nd-covers-note">{{ _('This rule-set covers:') }}</span>
+                        {% for cover in covers %}
+                        {% set cid = nd_cover_ids.get(site, [])[loop.index0] if nd_cover_ids.get(site) else loop.index0 %}
+                        {% set full = site ~ ':' ~ cid %}
+                        <label class="nd-cover on" title="{{ _('Tick what rides behind WireGuard') }}"><input type="checkbox" class="ndWg-cover-box" data-cgroup="{{ site }}" value="{{ full }}" checked{% if not nd_cover_rules.get(site, {}).get(cid|string) %} disabled{% endif %} onchange="ndWgCoverPaint(this)"><span>{{ cover }}</span></label>
+                        {% endfor %}
+                      </div>
+                      {% else %}
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="{{ key }}" value="{{ site }}" checked onchange="ndWgSitePaint(this)"><span>{{ site }}</span><em>{{ _('rule-set') }}</em></label>
+                      {% endif %}
+                      {% endfor %}
+                      {% for site in nd_presets_sites.get(key, {}).get('dom', []) %}
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="{{ key }}" value="{{ site }}" checked onchange="ndWgSitePaint(this)"><span>{{ site }}</span></label>
+                      {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="nd-field">
+                <label for="ndWgSiteText"><i class="fa-solid fa-pen-to-square"></i> {{ _('Sites you add by hand') }}</label>
+                <textarea class="form-input" id="ndWgSiteText" rows="5" spellcheck="false" placeholder="example.com"></textarea>
+                <span class="nd-hint">{{ _('One domain per line. Every subdomain of it follows.') }}</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ndWgRouteHide()">{{ _('Cancel') }}</button>
+            <button type="button" class="btn btn-green" id="ndWgRouteSaveBtn" onclick="ndWgRouteSave()"><i class="fa-solid fa-floppy-disk"></i> {{ _('Save') }}</button>
         </div>
     </div>
 </div>
@@ -578,15 +1022,89 @@
     </div>
 </div>
 
+    <div class="modal-overlay" id="ndLiveModal">
+        <div class="modal-box" style="max-width: 760px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-terminal" style="color: var(--primary-blue, #3b82f6);"></i> <span id="ndLiveTitle">{{ _('WARP live log') }}</span></div>
+                <button type="button" class="modal-close" onclick="ndLiveClose()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="overflow-x: hidden;">
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><span class="nd-live-dot"></span> <span id="ndLiveAt">{{ _('Live') }}</span></span>
+                        <span class="ws-section-note">{{ _('Refreshed every couple of seconds while this is open') }}</span>
+                    </div>
+                    <pre class="nd-log" id="ndLiveText">{{ _('Reading the log...') }}</pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="ndLiveClose()">{{ _('Close') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="ndKindModal">
+        <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-layer-group" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> {{ _('Choose the node kind') }}</div>
+                <button type="button" class="modal-close" onclick="ndKindClose()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="overflow-x: hidden;">
+                <div class="nd-kind-find">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" class="form-input" id="ndKindSearch" autocomplete="off" placeholder="{{ _('Search a kind') }}">
+                </div>
+                <div class="nd-kind-grid" id="ndKindGrid">
+                    {# watashi v12.3.80dev: appearance only for now. Picking a kind opens the matching editor when that kind ships; the not-ready ones stay visibly calm and refuse for now. #}
+                    {% set kinds = [
+                        ('wg', 'fa-solid fa-shield-halved', _('WireGuard'), _('Paste an existing WireGuard config. The editor this opens today is the one you already use.'), 'ready'),
+                        ('openvpn', 'fa-solid fa-lock', _('OpenVPN'), _('A .ovpn profile or user and password; a local tun exit that joins the routing rules.'), 'soon'),
+                        ('socks', 'fa-solid fa-plug', _('SOCKS4 / SOCKS5'), _('A plain SOCKS proxy by host, port and user. The core sends traffic out through it directly.'), 'ready'),
+                        ('http', 'fa-solid fa-globe', _('HTTP / HTTPS'), _('A plain HTTP proxy by host, port and user. The core sends traffic out through it directly.'), 'ready'),
+                        ('psiphon', 'fa-solid fa-cloud', _('Psiphon'), _('A separate Psiphon process with a local socks exit; no key or file needed.'), 'soon'),
+                        ('tor', 'fa-solid fa-user-secret', _('Tor'), _('A local tor process with its own socks port; bridges are optional.'), 'ready'),
+                        ('provider', 'fa-solid fa-id-card', _('Public VPN accounts'), _('Windscribe, Surfshark and their kind: sign in once, then grow a WireGuard node per location.'), 'soon'),
+                        ('ssh', 'fa-solid fa-terminal', _('SSH tunnel'), _('A socks exit over ssh, by host, port and key; useful where nothing else passes.'), 'soon')
+                    ] %}
+                    {% for value, icon, label, hint, state in kinds %}
+                    <button type="button" class="nd-kind-card" data-kind="{{ value }}" data-state="{{ state }}" data-find="{{ (label ~ ' ' ~ value ~ ' ' ~ hint)|lower }}" onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="{{ icon }}"></i> <span class="nd-kind-label">{{ label }}</span></span>
+                        <span class="nd-kind-desc">{{ hint }}</span>
+                        {% if state == 'soon' %}<span class="nd-kind-soon">{{ _('soon') }}</span>{% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="ndKindClose()">{{ _('Cancel') }}</button>
+            </div>
+        </div>
+    </div>
+
 <script>
     (function () {
         'use strict';
 
-        var URLS = {
+        var URLS = window.URLS = {
             state: {{ hurl_for('admin.NodesAdmin:state') | tojson }},
-            change: {{ hurl_for('admin.NodesAdmin:change') | tojson }}
+            change: {{ hurl_for('admin.NodesAdmin:change') | tojson }},
+            wgList: {{ hurl_for('admin.NodesAdmin:wg_nodes') | tojson }},
+            wgSave: {{ hurl_for('admin.NodesAdmin:wg_node_save') | tojson }},
+            wgToggle: {{ hurl_for('admin.NodesAdmin:wg_node_toggle') | tojson }},
+            wgDelete: {{ hurl_for('admin.NodesAdmin:wg_node_delete') | tojson }},
+            wgTest: {{ hurl_for('admin.NodesAdmin:wg_node_test') | tojson }},
+            wgSpeed: {{ hurl_for('admin.NodesAdmin:wg_node_speed') | tojson }},
+            wgRoute: {{ hurl_for('admin.NodesAdmin:wg_node_routing') | tojson }},
+            wgSettings: {{ hurl_for('admin.NodesAdmin:wg_node_settings_save') | tojson }},
+            wgConfigs: {{ hurl_for('admin.NodesAdmin:wg_node_configs') | tojson }},
+            wgConfigSave: {{ hurl_for('admin.NodesAdmin:wg_node_config_save') | tojson }},
+            wgConfigDelete: {{ hurl_for('admin.NodesAdmin:wg_node_config_delete') | tojson }},
+            warpSpeed: {{ hurl_for('admin.NodesAdmin:warp_speed') | tojson }},
+            warpLog: {{ hurl_for('admin.NodesAdmin:warp_log') | tojson }},
+            wgLog: {{ hurl_for('admin.NodesAdmin:wg_node_log') | tojson }},
+            wgGeo: {{ hurl_for('admin.NodesAdmin:wg_node_geo') | tojson }}
         };
-        var CSRF = {{ nd_csrf | tojson }};
+        var CSRF = window.CSRF = {{ nd_csrf | tojson }};
         var TXT = {
             on: {{ _('On') | tojson }},
             off: {{ _('Off') | tojson }},
@@ -622,7 +1140,17 @@
             {# watashi v12.2.129.3: the words the waiting needs #}
             oneAtATime: {{ _('One thing at a time. This node is still working on the last one.') | tojson }},
             takes: {{ _('This usually takes 10 to 40 seconds.') | tojson }},
-            stillGoing: {{ _('Still running. You can leave this page, the work carries on.') | tojson }}
+            stillGoing: {{ _('Still running. You can leave this page, the work carries on.') | tojson }},
+            ready: {{ _('Ready.') | tojson }},
+            probing: {{ _('Probing the node...') | tojson }},
+            answered: {{ _('The node answered.') | tojson }},
+            speedBusy: {{ _('Measuring ping and download through this node...') | tojson }},
+            delAsk: {{ _('Delete this node? Whoever was routed through it falls back to the server address.') | tojson }},
+            delBusy: {{ _('Removing the node...') | tojson }},
+            liveAt: {{ _('Live') | tojson }},
+            liveWarp: {{ _('WARP live log') | tojson }},
+            liveNode: {{ _('Node live log') | tojson }},
+            soon: {{ _('Change IP for WireGuard is on its way.') | tojson }}
         };
 
         var state = {{ node | tojson }};
@@ -649,6 +1177,12 @@
         function show(id) { var box = byId(id); if (box) { box.classList.add('show'); } }
         function hide(id) { var box = byId(id); if (box) { box.classList.remove('show'); } }
         window.ndHide = hide;
+        window.ndShow = show;
+        // the WireGuard section below runs after this closure closes, so the
+        // words, the toast and the "apply the configs" step are shared here.
+        window.TXT = TXT;
+        window.say = say;
+        window.after = after;
 
         // ------------------------------------------------- the waiting bits
         // A pressed control keeps its colour, swaps its label for what it is
@@ -763,7 +1297,11 @@
             var job = byId('ndJob');
             job.classList.toggle('nd-busy', !!node.busy);
             if (node.job_log) { lastLog = node.job_log; }
-            byId('ndJobSay').textContent = node.job_log || TXT.busy;
+            {# watashi: the line is for the seconds a job runs and for the last
+               job's answer; a node nobody touched says nothing. #}
+            var jobLine = node.busy ? (node.job_log || TXT.busy) : (node.job_log || '');
+            byId('ndJobSay').textContent = jobLine;
+            job.style.display = jobLine ? '' : 'none';
             {# watashi v12.2.129.3: the card stays visibly at work for as long as
                the node says it is working, not only until the request returns. #}
             if (node.busy) {
@@ -885,6 +1423,55 @@
         window.ndLog = function () {
             byId('ndLogText').textContent = lastLog || TXT.nothing;
             show('ndLogModal');
+        };
+
+        // ------------------------------------------------- WARP speed and live log
+        window.ndSpeed = function () {
+            var btn = byId('ndSpeedBtn');
+            if (!claim('warp-speed', btn, TXT.speedBusy)) { return; }
+            say(TXT.speedBusy, 'info');
+            window.fetch(URLS.warpSpeed, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                release(btn, !!data.ok);
+                say(data.log || (data.ok ? TXT.answered : TXT.failed), data.ok ? 'info' : 'error');
+            }).catch(function () { release(btn, false); say(TXT.failed, 'error'); });
+        };
+
+        var liveTimer = null;
+        var liveTarget = 'warp';
+        function livePaint(text) {
+            var box = byId('ndLiveText');
+            var stay = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+            box.textContent = text || TXT.nothing;
+            if (stay) { box.scrollTop = box.scrollHeight; }
+            byId('ndLiveAt').textContent = TXT.liveAt;
+        }
+        function livePull() {
+            var url = liveTarget === 'warp' ? URLS.warpLog : URLS.wgLog + '?name=' + encodeURIComponent(liveTarget.slice(3));
+            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', { headers: { 'X-CSRFToken': CSRF } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) { livePaint(data.log || ''); })
+                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; });
+        }
+        window.ndLiveOpen = function (target) {
+            liveTarget = target || 'warp';
+            byId('ndLiveTitle').textContent = liveTarget === 'warp' ? TXT.liveWarp : TXT.liveNode;
+            show('ndLiveModal');
+            livePull();
+            if (liveTimer) { clearInterval(liveTimer); }
+            liveTimer = setInterval(function () {
+                if (!byId('ndLiveModal').classList.contains('show')) {
+                    clearInterval(liveTimer); liveTimer = null; return;
+                }
+                livePull();
+            }, 2500);
+        };
+        window.ndLiveClose = function () {
+            hide('ndLiveModal');
+            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
         };
 
         // --------------------------------------------------------- routing
@@ -1063,5 +1650,731 @@
         paint(state);
         if (state.busy) { watch(true); }
     })();
+
+    // ------------------------------ wireguard nodes (watashi v12.3.58dev)
+    var wgState = { nodes: [], editing: null };
+    var wgBy = function (id) { return document.getElementById(id); };
+
+    window.ndWgOpen = function () {
+        wgState.editing = null;
+        wgBy('ndWgTitle').textContent = {{ _('Add a WireGuard node') | tojson }};
+        wgBy('ndWgName').value = '';
+        wgBy('ndWgName').disabled = false;
+        wgBy('ndWgOrig').value = '';
+        wgBy('ndWgConf').value = '';
+        wgBy('ndWgMsg').style.display = 'none';
+        ndWgDropSay({{ _('Drop the .conf file here, or click to choose it') | tojson }});
+        ndWgSummary();
+        ndWgTab('conf');
+        window.ndShow('ndWgModal');
+    };
+
+    // watashi v12.3.62dev: the card's gear opens the same popup for the node
+    // the card is showing, so an existing node's settings and configs are
+    // reachable without adding it again.
+    window.ndWgEditCurrent = function () {
+        var name = wgState.active || (wgState.nodes[0] && wgState.nodes[0].name);
+        if (name) { ndWgEdit(name); } else { ndWgOpen(); }
+    };
+
+    window.ndWgEdit = function (name) {
+        var row = wgNodeOf(name) || { name: name, conf: '', node_settings: {} };
+        wgState.editing = name;
+        wgBy('ndWgTitle').textContent = {{ _('Edit the node') | tojson }} + ' ' + name;
+        wgBy('ndWgName').value = name;
+        wgBy('ndWgName').disabled = true;
+        wgBy('ndWgOrig').value = name;
+        wgBy('ndWgConf').value = row.conf || '';
+        wgBy('ndWgMsg').style.display = 'none';
+        ndWgDropSay({{ _('Drop the .conf file here, or click to choose it') | tojson }});
+        ndWgSummary();
+        ndWgTab('conf');
+        window.ndShow('ndWgModal');
+    };
+
+    // watashi v12.3.61dev: the popup has three tabs — the conf, the settings of
+    // the node (its roles, DNS, MTU, keepalive and own domain) and the configs
+    // of a multi-location node.
+    var wgTab = 'conf';
+    window.ndWgTab = function (which) {
+        wgTab = which;
+        Array.prototype.slice.call(document.querySelectorAll('#ndWgModal .ws-tab')).forEach(function (tab) {
+            tab.classList.toggle('active', tab.getAttribute('data-wg-tab') === which);
+        });
+        Array.prototype.slice.call(document.querySelectorAll('#ndWgModal .ws-pane')).forEach(function (pane) {
+            pane.classList.toggle('active', pane.getAttribute('data-wg-pane') === which);
+        });
+        if (which === 'settings') { ndWgSettingsFill(); }
+        if (which === 'configs') { ndWgCfgLoad(); }
+    };
+
+    function ndWgDropSay(text) {
+        var box = wgBy('ndWgDropSay');
+        if (box) { box.textContent = text; }
+    }
+
+    // the file is read in the page: it never leaves the browser except as the
+    // text the save sends, exactly as if it was pasted.
+    window.ndWgFilePicked = function (input) {
+        var file = input && input.files && input.files[0];
+        if (!file) { return; }
+        if (file.size > 200 * 1024) {
+            wgSay({{ _('That file is larger than a conf file ever is.') | tojson }});
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+            wgBy('ndWgConf').value = String(reader.result || '');
+            ndWgDropSay(file.name);
+            ndWgSummary();
+            wgBy('ndWgMsg').style.display = 'none';
+            if (!wgBy('ndWgName').value.trim()) {
+                var guess = file.name.replace(/\.(conf|txt)$/i, '').toLowerCase()
+                    .replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+                if (guess) { wgBy('ndWgName').value = guess; }
+            }
+        };
+        reader.readAsText(file);
+    };
+
+    (function () {
+        var drop = wgBy('ndWgDrop');
+        if (!drop) { return; }
+        ['dragenter', 'dragover'].forEach(function (ev) {
+            drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+            drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+        });
+        drop.addEventListener('drop', function (e) {
+            var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (!file) { return; }
+            var input = wgBy('ndWgFile');
+            var list = new DataTransfer();
+            list.items.add(file);
+            input.files = list.files;
+            window.ndWgFilePicked(input);
+        });
+    })();
+
+    // a small read of the pasted conf, so the admin sees what was understood
+    window.ndWgSummary = function () {
+        var text = wgBy('ndWgConf').value || '';
+        var box = wgBy('ndWgSummary');
+        if (!box) { return; }
+        box.textContent = '';
+        if (!text.trim()) { return; }
+        var get = function (key) {
+            var m = text.match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)$', 'mi'));
+            return m ? m[1].trim() : '';
+        };
+        var parts = [
+            ['Address', get('Address')],
+            ['Endpoint', get('Endpoint')],
+            ['DNS', get('DNS')],
+            ['MTU', get('MTU')],
+            ['Keepalive', get('PersistentKeepalive')]
+        ];
+        parts.forEach(function (pair) {
+            if (!pair[1]) { return; }
+            var chip = document.createElement('span');
+            var name = document.createElement('b');
+            name.textContent = pair[0] + ': ';
+            chip.appendChild(name);
+            chip.appendChild(document.createTextNode(pair[1].slice(0, 60)));
+            box.appendChild(chip);
+        });
+    };
+
+    function wgSetSay(text) {
+        var box = wgBy('ndWgSetMsg');
+        if (!box) { return; }
+        box.textContent = text || '';
+        box.style.color = 'var(--danger, #ef4444)';
+        box.style.display = text ? 'block' : 'none';
+    }
+
+    window.ndWgSettingsFill = function () {
+        var name = wgBy('ndWgOrig').value || '';
+        var row = name ? wgNodeOf(name) : null;
+        var set = (row && (row.node_settings || {})) || {};
+        var roles = set.roles || ['exit'];
+        wgBy('ndWgRoleExit').checked = roles.indexOf('exit') !== -1;
+        wgBy('ndWgRoleMulti').checked = roles.indexOf('multi') !== -1;
+        wgBy('ndWgDns').value = set.dns || '';
+        wgBy('ndWgMtu').value = set.mtu || 1420;
+        wgBy('ndWgKeep').value = set.keepalive || 0;
+        wgBy('ndWgDomain').value = set.node_domain || '';
+        var off = !name;
+        ['ndWgRoleExit', 'ndWgRoleMulti', 'ndWgDns', 'ndWgMtu', 'ndWgKeep', 'ndWgDomain', 'ndWgSetBtn'].forEach(function (id) {
+            var el = wgBy(id);
+            if (el) { el.disabled = off; }
+        });
+        wgSetSay(off ? {{ _('Save the node first, then its settings.') | tojson }} : '');
+    };
+
+    window.ndWgSettingsSave = function (event) {
+        event.preventDefault();
+        var name = wgBy('ndWgOrig').value || '';
+        if (!name) { return false; }
+        var roles = [];
+        if (wgBy('ndWgRoleExit').checked) { roles.push('exit'); }
+        if (wgBy('ndWgRoleMulti').checked) { roles.push('multi'); }
+        if (!roles.length) {
+            wgSetSay({{ _('Pick at least one role for the node.') | tojson }});
+            return false;
+        }
+        var btn = wgBy('ndWgSetBtn');
+        btn.disabled = true;
+        window.fetch(URLS.wgSettings, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({
+                csrf_token: CSRF, name: name, roles: roles,
+                dns: wgBy('ndWgDns').value, mtu: wgBy('ndWgMtu').value,
+                keepalive: wgBy('ndWgKeep').value, node_domain: wgBy('ndWgDomain').value
+            })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            btn.disabled = false;
+            if (!data.ok) { wgSetSay(data.log || TXT.failed); return; }
+            after(data, data.log);
+            wgLoad();
+        }).catch(function () { btn.disabled = false; wgSetSay(TXT.failed); });
+        return false;
+    };
+
+    var wgCfgs = [];
+    function wgCfgSay(text) {
+        var box = wgBy('ndWgCfgMsg');
+        if (!box) { return; }
+        box.textContent = text || '';
+        box.style.color = 'var(--danger, #ef4444)';
+        box.style.display = text ? 'block' : 'none';
+    }
+
+    window.ndWgCfgLoad = function () {
+        var name = wgBy('ndWgOrig').value || '';
+        var list = wgBy('ndWgCfgList');
+        if (!list) { return; }
+        if (!name) {
+            list.innerHTML = '';
+            wgBy('ndWgCfgEmpty').style.display = 'none';
+            ndWgCfgFormShow(false);
+            wgBy('ndWgCfgAddBtn').disabled = true;
+            return;
+        }
+        wgBy('ndWgCfgAddBtn').disabled = false;
+        window.fetch(URLS.wgConfigs + '?name=' + encodeURIComponent(name), { headers: { 'X-Requested-With': 'fetch' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                wgCfgs = data.rows || [];
+                list.textContent = '';
+                var count = wgBy('ndWgCfgCount');
+                if (count) { count.textContent = wgCfgs.length ? (wgCfgs.length + '') : ''; }
+                wgBy('ndWgCfgEmpty').style.display = wgCfgs.length ? 'none' : 'block';
+                if (!wgCfgs.length) { return; }
+                wgCfgs.forEach(function (row) {
+                    var item = document.createElement('div');
+                    item.className = 'nd-wg-cfg';
+                    var nameBox = document.createElement('div');
+                    nameBox.className = 'nd-wg-cfg-name';
+                    nameBox.textContent = row.remark || ('#' + row.id);
+                    var meta = document.createElement('small');
+                    meta.className = 'nd-ltr';
+                    var bits = [(row.protocol || '').toUpperCase(), ':' + (row.port || ''), row.enable ? TXT.working : TXT.off];
+                    if ((row.sites || []).length) { bits.push((row.sites || []).join(', ')); }
+                    meta.textContent = bits.join(' · ');
+                    nameBox.appendChild(meta);
+                    item.appendChild(nameBox);
+                    var edit = document.createElement('button');
+                    edit.type = 'button'; edit.className = 'nd-act'; edit.innerHTML = '<i class="fa-solid fa-pen"></i>';
+                    edit.onclick = function () { ndWgCfgEdit(row.id); };
+                    item.appendChild(edit);
+                    var del = document.createElement('button');
+                    del.type = 'button'; del.className = 'nd-act danger'; del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    del.onclick = function () { ndWgCfgDelete(row.id); };
+                    item.appendChild(del);
+                    list.appendChild(item);
+                });
+            });
+    };
+
+    function ndWgCfgFormShow(show) {
+        wgBy('ndWgCfgForm').style.display = show ? 'flex' : 'none';
+        var foot = wgBy('ndWgCfgFoot');
+        if (foot) { foot.style.display = show ? 'none' : ''; }
+    }
+
+    window.ndWgCfgNew = function () {
+        ndWgCfgClear();
+        ndWgCfgFormShow(true);
+        var port = wgBy('ndWgCfgPort');
+        if (!port.value) { port.value = 443; }
+        wgBy('ndWgCfgRemark').focus();
+    };
+
+    function ndWgCfgClear() {
+        wgBy('ndWgCfgId').value = '';
+        wgBy('ndWgCfgRemark').value = '';
+        wgBy('ndWgCfgProto').value = 'vless';
+        wgBy('ndWgCfgPort').value = '';
+        wgBy('ndWgCfgSites').value = '';
+        wgBy('ndWgCfgEnable').checked = true;
+        wgCfgSay('');
+    }
+
+    window.ndWgCfgCancel = function () {
+        ndWgCfgClear();
+        ndWgCfgFormShow(false);
+    };
+
+    window.ndWgCfgEdit = function (id) {
+        var row = wgCfgs.filter(function (r) { return r.id === id; })[0];
+        if (!row) { return; }
+        ndWgCfgClear();
+        wgBy('ndWgCfgId').value = row.id;
+        wgBy('ndWgCfgRemark').value = row.remark || '';
+        wgBy('ndWgCfgProto').value = row.protocol || 'vless';
+        wgBy('ndWgCfgPort').value = row.port || '';
+        wgBy('ndWgCfgSites').value = (row.sites || []).join(', ');
+        wgBy('ndWgCfgEnable').checked = !!row.enable;
+        ndWgCfgFormShow(true);
+    };
+
+    window.ndWgCfgSave = function () {
+        var name = wgBy('ndWgOrig').value || '';
+        if (!name) { return; }
+        var btn = wgBy('ndWgCfgSaveBtn');
+        btn.disabled = true;
+        window.fetch(URLS.wgConfigSave, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({
+                csrf_token: CSRF, name: name,
+                id: wgBy('ndWgCfgId').value || 0,
+                remark: wgBy('ndWgCfgRemark').value,
+                protocol: wgBy('ndWgCfgProto').value,
+                port: wgBy('ndWgCfgPort').value,
+                sites: wgBy('ndWgCfgSites').value,
+                enable: wgBy('ndWgCfgEnable').checked
+            })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            btn.disabled = false;
+            if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
+            after(data, data.log);
+            ndWgCfgFormShow(false);
+            ndWgCfgClear();
+            ndWgCfgLoad();
+            wgLoad();
+        }).catch(function () { btn.disabled = false; wgCfgSay(TXT.failed); });
+    };
+
+    window.ndWgCfgDelete = function (id) {
+        var name = wgBy('ndWgOrig').value || '';
+        if (!name) { return; }
+        if (!window.confirm({{ _('Remove this config of the node?') | tojson }})) { return; }
+        window.fetch(URLS.wgConfigDelete, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
+            after(data, data.log);
+            ndWgCfgLoad();
+            wgLoad();
+        });
+    };
+
+    var wgSay = function (text, good) {
+        var box = wgBy('ndWgMsg');
+        box.textContent = text;
+        box.style.color = good ? 'var(--ok, #22c55e)' : 'var(--danger, #ef4444)';
+        box.style.display = text ? 'block' : 'none';
+    };
+
+    window.ndWgSave = function (event) {
+        event.preventDefault();
+        var body = {
+            csrf_token: CSRF,
+            name: wgBy('ndWgName').value.trim(),
+            conf: wgBy('ndWgConf').value
+        };
+        if (wgState.editing) { body.orig = wgState.editing; }
+        var btn = wgBy('ndWgSaveBtn');
+        btn.disabled = true;
+        window.fetch(URLS.wgSave, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify(body)
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            btn.disabled = false;
+            if (data.ok) {
+                after(data);
+                // watashi v12.3.61dev: a new node stays open on its settings
+                // tab, so the roles, the domain and the configs come next
+                // without opening the card again.
+                if (!wgState.editing) {
+                    wgBy('ndWgOrig').value = body.name;
+                    wgBy('ndWgName').disabled = true;
+                    wgState.editing = body.name;
+                    wgLoad();
+                    ndWgTab('settings');
+                } else {
+                    window.ndHide('ndWgModal');
+                    wgLoad();
+                }
+            } else {
+                wgSay(data.log || {{ _('The node could not be saved.') | tojson }});
+            }
+        }).catch(function () { btn.disabled = false; wgSay({{ _('The node could not be saved.') | tojson }}); });
+        return false;
+    };
+
+    // watashi v12.3.79dev: the card is the whole tunnel, so one picked node at
+    // a time: its path, its route, its power and its probe live on the card,
+    // and the list of nodes is the row of chips above the path.
+    wgState.active = null;
+    wgState.settings = {};
+
+    window.ndWgBar = function (text, spinning, name) {
+        var card = wgCardOf(name || wgState.active);
+        if (!card) { return; }
+        var bar = card.querySelector('.nd-job');
+        var box = card.querySelector('.nd-job-say');
+        if (box) { box.textContent = text || ''; }
+        if (bar) {
+            bar.classList.toggle('nd-busy', !!spinning);
+            bar.style.display = text || spinning ? '' : 'none';
+        }
+    };
+
+    var wgNodeOf = function (name) {
+        return wgState.nodes.filter(function (n) { return n.name === name; })[0] || null;
+    };
+
+    function wgCardOf(name) {
+        return document.querySelector('.nd-wg-card[data-node="' + (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]');
+    }
+
+    window.ndWgPick = function (name) {
+        var row = wgNodeOf(name);
+        if (!row) { return; }
+        wgState.active = name;
+        Array.prototype.slice.call(document.querySelectorAll('.nd-wg-card')).forEach(function (card) {
+            card.classList.toggle('on', card.getAttribute('data-node') === name);
+        });
+        ndWgRoutePaint(row.settings || {});
+    };
+
+    window.ndWgPower = function (name, on) {
+        if (!name) { return; }
+        wgState.active = name;
+        ndWgBar(on ? TXT.upBusy : TXT.downBusy, true, name);
+        window.fetch(URLS.wgToggle, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({ csrf_token: CSRF, name: name })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            after(data);
+            ndWgBar(data.ok ? TXT.saved : (data.log || TXT.failed), false, name);
+            // watashi v12.3.81dev: the card turns with the switch — green when
+            // it is on, plain when it is off — so the colour never lies.
+            if (data.ok) { ndWgPaint(name, on ? true : null); }
+            wgLoad();
+        }).catch(function () { ndWgBar(TXT.failed, false, name); });
+    };
+
+    // watashi: the six buttons of a node card. Each one carries its node, so a
+    // page with several cards never has to guess which node was meant.
+    window.ndWgAct = function (name, what) {
+        wgState.active = name;
+        var row = wgNodeOf(name);
+        if (!row) { return; }
+        ndWgPick(name);
+        if (what === 'ip') { ndWgBar(TXT.ipSoon, false, name); return; }
+        if (what === 'route') { ndWgRouteOpen(); return; }
+        if (what === 'conf') { ndWgEdit(name); return; }
+        if (what === 'speed') { ndWgSpeed(); return; }
+        if (what === 'live') { ndLiveOpen('wg:' + name); return; }
+        if (what === 'del') { ndWgDelete(name); return; }
+    };
+
+    window.ndWgDelete = function (name) {
+        if (!window.confirm(TXT.delAsk)) { return; }
+        ndWgBar(TXT.delBusy, true, name);
+        window.fetch(URLS.wgDelete, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({ csrf_token: CSRF, name: name })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
+            window.location.reload();
+        }).catch(function () { ndWgBar(TXT.failed, false, name); });
+    };
+
+    // ---- what goes through this node (the same sheet the WARP card opens)
+    window.ndWgRouteHide = function () { window.ndHide('ndWgRouteModal'); };
+
+    window.ndWgRouteOpen = function () {
+        if (!wgState.active) { return; }
+        ndWgRouteFill(wgState.settings || {});
+        window.ndShow('ndWgRouteModal');
+    };
+
+    function ndWgRouteFill(settings) {
+        var route = settings.wg_route || {};
+        var presets = route.presets || [];
+        var excluded = route.excluded || [];
+        var covOut = route.cover_excluded || [];
+        ndWgPickPaint(route.mode === 'all' ? 'all' : 'custom');
+        Array.prototype.slice.call(document.querySelectorAll('.ndWg-group-box')).forEach(function (box) {
+            box.checked = presets.indexOf(box.value) !== -1;
+        });
+        Array.prototype.slice.call(document.querySelectorAll('.ndWg-site-box')).forEach(function (box) {
+            var on = excluded.indexOf(box.value) === -1;
+            box.checked = on;
+            ndWgSitePaint(box);
+        });
+        Array.prototype.slice.call(document.querySelectorAll('.ndWg-cover-box')).forEach(function (box) {
+            box.checked = covOut.indexOf(box.value) === -1;
+            ndWgCoverPaint(box);
+        });
+        var text = document.getElementById('ndWgSiteText');
+        if (text) { text.value = route.sites || ''; }
+        ndWgGroupPaint();
+    }
+
+    window.ndWgRoutePaint = function (settings) {
+        var route = (settings && settings.wg_route) || {};
+        var presets = route.presets || [];
+        var sites = (route.sites || '').split('\n').filter(function (s) { return s.trim(); });
+        var on = route.mode === 'all' || presets.length || sites.length;
+        var card = wgCardOf(wgState.active);
+        if (!card) { return; }
+        var say = card.querySelector('.nd-wg-route-say');
+        if (say) { say.textContent = on ? TXT.on : TXT.off; }
+    };
+
+    // the same sheet as the WARP card: pick a mode, fold a group open, fold
+    // the coverage of a rule-set open, and save — every control behaves the
+    // same way here so an admin who learned one card knows the other.
+    function ndWgPickPaint(mode) {
+        document.getElementById('ndWgPickCustom').classList.toggle('on', mode !== 'all');
+        document.getElementById('ndWgPickAll').classList.toggle('on', mode === 'all');
+        document.getElementById('ndWgGroups').classList.toggle('nd-dim', mode === 'all');
+    }
+
+    window.ndWgMode = function (wanted) {
+        if (wanted === 'all' && typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.askAllTitle, message: TXT.askAll, confirmText: TXT.yes, cancelText: TXT.no })
+                .then(function (yes) { if (yes) { ndWgPickPaint('all'); } });
+            return;
+        }
+        ndWgPickPaint(wanted);
+    };
+
+    window.ndWgGroupPaint = function () {
+        Array.prototype.slice.call(document.querySelectorAll('.ndWg-group-box')).forEach(function (box) {
+            var row = document.getElementById('ndWgGroup' + box.value);
+            if (row) { row.classList.toggle('on', box.checked); }
+        });
+    };
+
+    window.ndWgToggleSites = function (key) {
+        var box = document.getElementById('ndWgSites' + key);
+        if (!box) { return; }
+        box.classList.toggle('nd-hidden');
+        var btn = box.parentNode.querySelector('.nd-group-open i');
+        if (btn) { btn.classList.toggle('fa-chevron-down'); btn.classList.toggle('fa-chevron-up'); }
+    };
+
+    window.ndWgSitePaint = function (box) {
+        box.closest('.nd-site').classList.toggle('in', box.checked);
+    };
+
+    window.ndWgCoverPaint = function (box) {
+        box.closest('.nd-cover').classList.toggle('on', box.checked);
+    };
+
+    window.ndWgToggleCovers = function (key, idx) {
+        var row = document.getElementById('ndWgCovers' + key + idx);
+        if (!row) { return; }
+        row.classList.toggle('nd-hidden');
+        var wrap = document.getElementById('ndWgWrap' + key + idx);
+        var icon = wrap && wrap.querySelector('.nd-covers-open i');
+        if (icon) { icon.classList.toggle('fa-chevron-down'); icon.classList.toggle('fa-chevron-up'); }
+    };
+
+    window.ndWgRouteSave = function () {
+        var name = wgState.active;
+        if (!name) { return; }
+        var btn = document.getElementById('ndWgRouteSaveBtn');
+        var picked = Array.prototype.slice.call(document.querySelectorAll('.ndWg-group-box'))
+            .filter(function (box) { return box.checked; })
+            .map(function (box) { return box.value; });
+        // only the unticked sites of the ticked groups count; a site of a
+        // group that is off is out with its whole group anyway.
+        var out = [];
+        Array.prototype.slice.call(document.querySelectorAll('.ndWg-site-box')).forEach(function (box) {
+            if (!box.checked && picked.indexOf(box.getAttribute('data-group')) >= 0) { out.push(box.value); }
+        });
+        var covOut = [];
+        Array.prototype.slice.call(document.querySelectorAll('.ndWg-cover-box')).forEach(function (box) {
+            if (!box.disabled && !box.checked && picked.indexOf(box.getAttribute('data-cgroup')) >= 0) { covOut.push(box.value); }
+        });
+        var mode = document.getElementById('ndWgPickAll').classList.contains('on') ? 'all' : 'custom';
+        var sites = document.getElementById('ndWgSiteText').value;
+        btn.disabled = true;
+        window.fetch(URLS.wgRoute, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({
+                csrf_token: CSRF,
+                name: name,
+                mode: mode,
+                presets: picked,
+                excluded: out,
+                cover_excluded: covOut,
+                sites: sites
+            })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            btn.disabled = false;
+            if (!data.ok) { say(data.log || TXT.failed, 'error'); return; }
+            var row = wgNodeOf(name);
+            if (row) { row.settings = data.settings || { wg_route: { mode: mode, presets: picked, excluded: out, cover_excluded: covOut, sites: sites } }; }
+            ndWgRoutePaint(row && row.settings);
+            window.ndHide('ndWgRouteModal');
+            after(data, data.log || TXT.saved);
+        }).catch(function () { btn.disabled = false; say(TXT.failed, 'error'); });
+    };
+
+    // watashi v12.3.80dev: the speed test rides the node's own tunnel — the
+    // commander runs its core for a few seconds with a local socks, reports
+    // the connect time (the ping) and the download rate through it. Change IP
+    // has no system behind it yet, so the button only says it is coming.
+    // watashi v12.3.81dev: every node card borrows the WARP card's reading —
+    // green while it answers, amber and «Not answering» when the last probe got
+    // nothing back, plain when the node is off. The tiles follow the badge.
+    window.ndWgPaint = function (name, alive) {
+        var card = wgCardOf(name);
+        if (!card) { return; }
+        card.classList.toggle('nd-up', alive === true);
+        card.classList.toggle('nd-warn', alive === false);
+        var badge = card.querySelector('.nd-wg-badge');
+        var word = badge && badge.querySelector('.nd-wg-badge-word');
+        var say = card.querySelector('.nd-wg-service');
+        var on = card.querySelector('input[data-wg-toggle]');
+        var isOn = on ? !!on.checked : null;
+        var text = alive === false ? TXT.dead : (alive === true || isOn ? TXT.working : TXT.off);
+        if (badge) {
+            badge.classList.toggle('up', alive !== false && (alive === true || isOn));
+            badge.classList.toggle('warn', alive === false);
+            badge.classList.toggle('down', alive === null && !isOn);
+        }
+        if (word) { word.textContent = text; }
+        if (say) { say.textContent = text; }
+    };
+
+    // the two little tiles the WARP card has, filled from the node's cached
+    // geo answer once the cards are on screen.
+    function wgGeoLoad() {
+        if (!URLS.wgGeo) { return; }
+        window.fetch(URLS.wgGeo, { headers: { 'X-Requested-With': 'fetch' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                (data.rows || []).forEach(function (one) {
+                    var at = '[data-geo-node="' + one.name + '"]';
+                    qa('.nd-geo-loc' + at).forEach(function (el) { el.textContent = one.loc || '-'; });
+                    qa('.nd-geo-org' + at).forEach(function (el) { el.textContent = one.org || '-'; });
+                });
+            }).catch(function () {});
+    }
+
+    window.ndWgSpeed = function () {
+        var name = wgState.active;
+        if (!name) { return; }
+        ndWgBar(TXT.speedBusy, true, name);
+        window.fetch(URLS.wgSpeed, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({ csrf_token: CSRF, name: name })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+            ndWgBar(data.log || (data.ok ? TXT.answered : TXT.failed), false, name);
+            // the answer of the probe is the node's health: a node that says
+            // nothing back goes amber and says so, exactly like the WARP card.
+            ndWgPaint(name, data.ok ? true : false);
+        }).catch(function () {
+            ndWgBar(TXT.failed, false, name);
+        });
+    };
+
+    window.ndWgIpSoon = function () {
+        // no system behind it yet: the card's own line says what is coming,
+        // so the empty promise stays on the node it belongs to.
+        ndWgBar(TXT.soon, false, wgState.active);
+    };
+
+    function wgLoad() {
+        window.fetch(URLS.wgList, { headers: { 'X-Requested-With': 'fetch' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                wgState.nodes = (data.rows || []).map(function (r) {
+                    return {
+                        name: (r.tag_name || '').replace('wg-node-', ''),
+                        conf: r.conf || '',
+                        address: r.address || '',
+                        port: r.port || '',
+                        core: r.core || '',
+                        enable: !!r.enable,
+                        local_ips: (r.settings || {}).local_ips || (r.opts || {}).local_ips || [],
+                        node_settings: r.node_settings || {},
+                settings: r.settings || r.opts || {},
+                    };
+                });
+                var keep = wgNodeOf(wgState.active) ? wgState.active : (wgState.nodes[0] ? wgState.nodes[0].name : null);
+                if (keep) { ndWgPick(keep); }
+                var modal = document.getElementById('ndWgModal');
+                if (modal && modal.classList.contains('show') && wgTab === 'settings') { ndWgSettingsFill(); }
+            });
+    }
+    wgLoad();
+    wgGeoLoad();
+
+    // watashi v12.3.80dev: the add-node picker. Opens like the domain mode
+    // chooser, searches its own cards, and for now routes the kinds that have
+    // an editor to it; the calm ones answer "soon" instead of a dead click.
+    function ndKindBy(id) { return document.getElementById(id); }
+    function ndKindQa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+    window.ndKindSoonText = {{ _('This kind is on its way. Its editor ships with the next steps.') | tojson }};
+    window.ndKindOpen = function () {
+        var search = ndKindBy('ndKindSearch');
+        if (search) { search.value = ''; }
+        ndKindQa('.nd-kind-card').forEach(function (card) { card.classList.remove('nd-hide'); });
+        var box = ndKindBy('ndKindModal');
+        if (box) { box.classList.add('show'); }
+        if (search) { setTimeout(function () { search.focus(); }, 60); }
+    };
+    window.ndKindClose = function () {
+        var box = ndKindBy('ndKindModal');
+        if (box) { box.classList.remove('show'); }
+    };
+    window.ndKindPick = function (card) {
+        var kind = card.getAttribute('data-kind');
+        if (card.getAttribute('data-state') === 'soon') {
+            if (typeof window.wsToast === 'function') { window.wsToast(window.ndKindSoonText, 'info'); }
+            return;
+        }
+        window.ndKindClose();
+        if (kind === 'wg' && typeof window.ndWgOpen === 'function') { window.ndWgOpen(); }
+    };
+    var ndKindSearch = ndKindBy('ndKindSearch');
+    if (ndKindSearch) {
+        ndKindSearch.addEventListener('input', function () {
+            var needle = ndKindSearch.value.trim().toLowerCase();
+            ndKindQa('.nd-kind-card').forEach(function (card) {
+                card.classList.toggle('nd-hide', needle !== '' && card.getAttribute('data-find').indexOf(needle) === -1);
+            });
+        });
+    }
 </script>
 {% endblock %}

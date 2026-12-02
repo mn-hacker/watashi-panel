@@ -19,9 +19,11 @@ the only group that is on by default is the local one, which goes THROUGH the
 node on purpose so the real address of this server never touches an Iranian
 site and never gets it blocked.
 """
+import ipaddress
 import json
 import re
 import subprocess
+import time
 
 from flask import render_template, request
 from flask_classful import FlaskView, route
@@ -29,13 +31,20 @@ from flask_babel import gettext as _
 from flask import current_app as app
 
 from watashipanel.auth import login_required
+from watashipanel.database import db
 from watashipanel.models import ConfigEnum, Role, hconfig, set_hconfig
 from watashipanel.panel.run_commander import commander, Command
+from watashipanel.hutils.proxy.wg_node import (
+    WS_NODE_PREFIX, ws_conf_from_row, ws_conf_to_row, ws_node_by_name,
+    ws_node_rows, ws_validate as wg_validate_row)
 
 # The groups both routing templates know. The names are the contract between
 # this file, the templates and the warp_presets key, so they are checked here
 # and never taken from the browser as they came.
 WS_PRESETS = ('ir', 'google', 'ai', 'streaming', 'social', 'dev', 'tools')
+
+# watashi: the unit whose journal the WARP live log reads.
+WS_WARP_UNIT = 'watashi-warp.service'
 
 # watashi v12.3.77dev: the sites inside every group, exposed so the admin can
 # untick parts of a group. 'geo' entries are geosite rule-set names (they ride
@@ -331,12 +340,130 @@ def ws_clean_sites(text):
     return '\n'.join(seen), ''
 
 
+# watashi v12.3.61dev: the two roles a node keeps. 'exit' is the original one:
+# the sites picked on the card go out of the node's address. 'multi' lets the
+# admin make configs for the node, each one an address of its own that may send
+# every site or only the picked ones through the node.
+WS_NODE_ROLES = ('exit', 'multi')
+# The protocols a node config is offered in. The TLS ones of the advanced mode
+# need fields a node config does not ask for yet, so the four plain ones stay.
+WS_NODE_CONFIG_PROTOCOLS = ('vless', 'vmess', 'trojan', 'shadowsocks')
+
+
+def ws_node_settings(row) -> dict:
+    """The settings tab of a node, with a working value for every field a row
+    saved before this tab existed does not carry."""
+    opts = row.opts or {}
+    roles = [r for r in (opts.get('roles') or []) if r in WS_NODE_ROLES]
+    try:
+        mtu = int(opts.get('mtu') or 1420)
+    except (TypeError, ValueError):
+        mtu = 1420
+    try:
+        keepalive = int(opts.get('keepalive') or 0)
+    except (TypeError, ValueError):
+        keepalive = 0
+    domain = ''
+    try:
+        from watashipanel.models.domain import Domain
+        owned = Domain.query.filter(Domain.node_owner == row.tag_name.removeprefix(WS_NODE_PREFIX)).first()
+        domain = owned.domain if owned else ''
+    except Exception:
+        pass
+    return {'roles': roles or ['exit'], 'dns': str(opts.get('dns') or ''),
+            'mtu': mtu, 'keepalive': keepalive, 'node_domain': domain}
+
+
+def ws_node_config_rows(name: str) -> list:
+    """The configs that belong to one node and nothing else."""
+    from watashipanel.models.custom_inbound import CustomInbound
+    try:
+        return [row for row in CustomInbound.all_rows() if str(row.node_name or '') == name]
+    except Exception:
+        return []
+
+
+def ws_node_domain_set(name: str, domain: str):
+    """Make the domain of a node, or clear it when the field is emptied. The
+    domain is a panel row with node_owner set, so the Domains page shows it with
+    a badge and get_domains() keeps it out of every normal config."""
+    from watashipanel.models.domain import Domain, DomainType
+    from watashipanel.models import Child
+    domain = (domain or '').strip().lower()
+    owned = Domain.query.filter(Domain.node_owner == name).all()
+    if not domain:
+        for row in owned:
+            db.session.delete(row)
+        return ''
+    if len(domain) > 253 or not re.match(r'^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+                                         r'(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$', domain):
+        raise ValueError(_('The domain is not a domain name.'))
+    taken = Domain.query.filter(db.func.lower(Domain.domain) == domain).first()
+    if taken is not None and str(taken.node_owner or '') != name:
+        raise ValueError(_('This domain already belongs to another row.'))
+    if not owned:
+        child = Child.current()
+        row = Domain(domain=domain, mode=DomainType.direct, child_id=child.id if child else 0,
+                     node_owner=name, enable=True, sort_order=0, resolve_ip=True)
+        db.session.add(row)
+    else:
+        owned[0].domain = domain
+        for extra in owned[1:]:
+            db.session.delete(extra)
+    return domain
+
+
+# watashi v12.3.81dev: where a node comes out and who runs it. The panel's own
+# geo database answers when it is installed, the ipapi fallback otherwise, and
+# the answer is kept on the node for six hours so a page render never waits on
+# the network. The browser asks for it after the cards are drawn.
+WS_GEO_TTL = 6 * 3600
+
+
+def ws_node_geo(row) -> dict:
+    cached = (row.opts or {}).get('geo') or {}
+    try:
+        if cached.get('at') and time.time() - float(cached.get('at')) < WS_GEO_TTL:
+            return {'loc': str(cached.get('loc') or ''), 'org': str(cached.get('org') or '')}
+    except (TypeError, ValueError):
+        pass
+    address = str(row.address or '').strip()
+    loc = org = ''
+    try:
+        from watashipanel.hutils.network.net import is_ip
+        from watashipanel.hutils.network.auto_ip_selector import get_country
+        if is_ip(address):
+            country = str(get_country(address) or '')
+            loc = '' if country in ('', 'unknown') else country.upper()
+    except Exception:
+        loc = ''
+    try:
+        from watashipanel.hutils.network.net import get_ip_asn
+        org = str(get_ip_asn(address) or '').strip()[:60]
+        if org == 'unknown':
+            org = ''
+    except Exception:
+        org = ''
+    try:
+        row.opts = dict(row.opts or {}, geo={'loc': loc, 'org': org, 'at': time.time()})
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+    return {'loc': loc, 'org': org}
+
+
 class NodesAdmin(FlaskView):
     """Nodes: the exits this server can send traffic through."""
 
     # the same door the cores page keeps: a super admin, or a custom admin
     # who was given the system capability.
     decorators = [login_required({Role.super_admin, Role.custom})]
+
+    # watashi v12.3.80dev: the add-node button reads the same 'nodes'
+    # capability the page itself is gated by.
+    def ws_may_write(self):
+        from watashipanel.models.admin_perms import ws_can
+        return bool(ws_can('nodes'))
 
     def index(self):
         node, error = ws_state()
@@ -355,11 +482,29 @@ class NodesAdmin(FlaskView):
         nd_icons = {'ir': 'fa-solid fa-star', 'google': 'fab fa-google', 'ai': 'fa-solid fa-robot',
                     'streaming': 'fa-solid fa-film', 'social': 'fa-solid fa-crown',
                     'dev': 'fa-solid fa-code', 'tools': 'fa-solid fa-toolbox'}
+        # watashi v12.3.58dev: the WireGuard nodes ride the same page state.
+        # watashi v12.3.81dev: each card carries the same small tiles the WARP
+        # card has, so the figure comes from the node's cached geo lookup and
+        # from the last probe; the page itself never waits on the network.
+        try:
+            nd_wg = []
+            for row in ws_node_rows():
+                geo = (row.opts or {}).get('geo') or {}
+                probe = (row.opts or {}).get('wg_probe') or {}
+                nd_wg.append(dict(tag_name=row.tag_name, address=row.address, port=row.port,
+                                  enable=row.enable, opts=row.opts, settings=row.opts,
+                                  loc=str(geo.get('loc') or ''), org=str(geo.get('org') or ''),
+                                  probe=dict(probe) if isinstance(probe, dict) else {},
+                                  node_settings=ws_node_settings(row)))
+        except Exception:
+            nd_wg = []
         return render_template('nodes.html', node=node, node_error=error,
+                               ws_may_write=self.ws_may_write(),
                                nd_presets=WS_PRESETS, nd_countries=WS_COUNTRIES,
                                nd_presets_sites=WS_PRESET_SITES, nd_presets_covers=WS_PRESET_COVERS,
                                nd_cover_ids=WS_COVER_IDS, nd_cover_rules=WS_COVER_RULES,
                                nd_names=nd_names, nd_notes=nd_notes, nd_icons=nd_icons,
+                               nd_wg_nodes=nd_wg,
                                nd_csrf=ws_form_token())
 
     def _json(self, payload, code=200):
@@ -375,6 +520,495 @@ class NodesAdmin(FlaskView):
         """The same card, for the page to refresh itself without a reload."""
         node, error = ws_state()
         return self._json({'ok': not error, 'node': node, 'error': error})
+
+    # watashi v12.3.58dev: the WireGuard nodes. A node is a wireguard outbound
+    # row tagged wg-node-<name>; the routes, the probes and the backup all see
+    # it through the same custom-outbound machinery, so nothing new rides the
+    # apply. The conf paste is the whole form: everything else is derived.
+    @route('wg-nodes', methods=['GET'])
+    def wg_nodes(self):
+        """Every node as the page's card list carries it, conf included."""
+        rows = []
+        for row in ws_node_rows():
+            item = row.to_dict()
+            item['conf'] = ws_conf_from_row(row)
+            item['opts'] = item.get('settings') or {}
+            item['node_settings'] = ws_node_settings(row)
+            item['configs'] = len(ws_node_config_rows(row.tag_name.removeprefix(WS_NODE_PREFIX)))
+            rows.append(item)
+        return self._json({'ok': True, 'rows': rows})
+
+    @route('wg-node/geo', methods=['GET'])
+    def wg_node_geo(self):
+        """Where each node comes out and who runs it, for the two little tiles
+        the cards share with the WARP card. The page asks once after drawing
+        the cards, so a slow geo answer never holds up the page."""
+        rows = []
+        for row in ws_node_rows():
+            found = ws_node_geo(row)
+            rows.append({'name': row.tag_name.removeprefix(WS_NODE_PREFIX),
+                         'loc': found['loc'], 'org': found['org']})
+        return self._json({'ok': True, 'rows': rows})
+
+    @route('wg-node/save', methods=['POST'])
+    def wg_node_save(self):
+        """Create a node from a pasted conf, or update the fields of one."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        name = str(data.get('name') or '').strip().lower()
+        if not re.match(r'^[a-z0-9][a-z0-9_-]{0,31}$', name):
+            return self._json({'ok': False, 'log': _('The node name is 1-32 latin letters, digits, - or _ and starts with a letter or a digit.')}, 400)
+        tag_name = f'{WS_NODE_PREFIX}{name}'
+        existing = None
+        for row in ws_node_rows():
+            if row.tag_name == tag_name:
+                existing = row
+                break
+        conf_text = str(data.get('conf') or '')
+        if existing is None:
+            if len(ws_node_rows()) >= 8:
+                return self._json({'ok': False, 'log': _('Eight WireGuard nodes are the most this page keeps. Remove one first.')}, 400)
+            row, problem = ws_conf_to_row(conf_text, tag_name, str(data.get('remark') or '')[:128])
+            if row is None:
+                return self._json({'ok': False, 'log': _(problem)}, 400)
+            problems = wg_validate_row(row)
+            if problems:
+                return self._json({'ok': False, 'log': _('The conf was read but something in it is not usable: %(n)s', n=problems[0])}, 400)
+            db.session.add(row)
+        else:
+            row, problem = ws_conf_to_row(conf_text, tag_name, existing.remark)
+            if row is None:
+                return self._json({'ok': False, 'log': _(problem)}, 400)
+            problems = wg_validate_row(row)
+            if problems:
+                return self._json({'ok': False, 'log': _('The conf was read but something in it is not usable: %(n)s', n=problems[0])}, 400)
+            existing.address = row.address
+            existing.port = row.port
+            existing.network = 'udp'
+            # watashi v12.3.61dev: the settings tab lives in the same opts the
+            # conf fills; saving a new conf must not wipe the roles, the DNS,
+            # the MTU, the keepalive or the domain of the node.
+            keep_keys = ('roles', 'dns', 'mtu', 'keepalive', 'node_domain', 'wg_route')
+            kept = {k: v for k, v in (existing.opts or {}).items() if k in keep_keys}
+            existing.opts = dict(row.opts, **kept)
+        try:
+            db.session.commit()
+        except Exception as problem:
+            db.session.rollback()
+            app.logger.error(f'the wireguard node {name} could not be saved: {problem}')
+            return self._json({'ok': False, 'log': _('The node could not be saved. The log has the reason.')}, 500)
+        return self._with_state(True, _('The node %(n)s was saved. Apply the configs to put it to work.', n=name), applied=True)
+
+    @route('wg-node/settings', methods=['POST'])
+    def wg_node_settings_save(self):
+        """The settings tab: the roles of the node, its tunnel settings and the
+        domain its multi-location configs are offered on."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        name = row.tag_name.removeprefix(WS_NODE_PREFIX)
+        raw_roles = data.get('roles')
+        if isinstance(raw_roles, str):
+            raw_roles = [r for r in raw_roles.split(',') if r.strip()]
+        roles = [str(r).strip() for r in (raw_roles or [])]
+        unknown = [r for r in roles if r not in WS_NODE_ROLES]
+        if unknown:
+            return self._json({'ok': False, 'log': _('That is not a role this page knows.')}, 400)
+        roles = [r for r in WS_NODE_ROLES if r in roles] or ['exit']
+        dns_list = []
+        raw_dns = data.get('dns')
+        if isinstance(raw_dns, str):
+            raw_dns = re.split(r'[\s,]+', raw_dns)
+        for one in (raw_dns or []):
+            one = str(one or '').strip()
+            if not one:
+                continue
+            try:
+                ipaddress.ip_address(one)
+            except ValueError:
+                return self._json({'ok': False, 'log': _('The DNS of a node has to be an IP address.')}, 400)
+            if one not in dns_list:
+                dns_list.append(one)
+        try:
+            mtu = int(data.get('mtu') or 1420)
+        except (TypeError, ValueError):
+            mtu = 0
+        if not 576 <= mtu <= 1500:
+            return self._json({'ok': False, 'log': _('The MTU is a number from 576 to 1500.')}, 400)
+        try:
+            keepalive = int(data.get('keepalive') or 0)
+        except (TypeError, ValueError):
+            keepalive = -1
+        if not 0 <= keepalive <= 65535:
+            return self._json({'ok': False, 'log': _('The keepalive is a number of seconds, 0 turns it off.')}, 400)
+        try:
+            domain = ws_node_domain_set(name, str(data.get('node_domain') or ''))
+        except ValueError as problem:
+            return self._json({'ok': False, 'log': str(problem)}, 400)
+        row.opts = dict(row.opts or {}, roles=roles, dns=','.join(dns_list), mtu=mtu,
+                        keepalive=keepalive, node_domain=domain)
+        try:
+            db.session.commit()
+        except Exception as problem:
+            db.session.rollback()
+            app.logger.error(f'the settings of the node {name} could not be saved: {problem}')
+            return self._json({'ok': False, 'log': _('The node could not be saved. The log has the reason.')}, 500)
+        return self._json({'ok': True, 'settings': ws_node_settings(row), 'needs_apply': True,
+                           'log': _('The settings of the node %(n)s were saved. Apply the configs to put them to work.', n=name)})
+
+    @route('wg-node/configs', methods=['GET'])
+    def wg_node_configs(self):
+        """The configs made for one node, for the multi-location tab."""
+        row = ws_node_by_name(str(request.args.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        name = row.tag_name.removeprefix(WS_NODE_PREFIX)
+        rows = []
+        for one in ws_node_config_rows(name):
+            item = one.to_dict()
+            item['sites'] = [str(s) for s in (one.opts.get('sites') or [])]
+            rows.append(item)
+        return self._json({'ok': True, 'rows': rows, 'settings': ws_node_settings(row)})
+
+    @route('wg-node/config/save', methods=['POST'])
+    def wg_node_config_save(self):
+        """Make or change one multi-location config of a node. The row is a
+        normal hand built inbound, tagged with the node name, so the cores, the
+        links and the backup already know it; the Inbounds page leaves it be."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        from watashipanel.hutils.proxy import custom as wc
+        from watashipanel.models.custom_inbound import CustomInbound
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        name = row.tag_name.removeprefix(WS_NODE_PREFIX)
+        settings = ws_node_settings(row)
+        if 'multi' not in settings['roles']:
+            return self._json({'ok': False, 'log': _('This node is not a multi-location node. Turn that role on in its settings first.')}, 400)
+        try:
+            config_id = int(data.get('id') or 0)
+        except (TypeError, ValueError):
+            config_id = 0
+        existing = None
+        for one in ws_node_config_rows(name):
+            if one.id == config_id:
+                existing = one
+                break
+        if config_id and existing is None:
+            return self._json({'ok': False, 'log': _('This config does not belong to this node.')}, 404)
+        protocol = str(data.get('protocol') or 'vless').strip().lower()
+        if protocol not in WS_NODE_CONFIG_PROTOCOLS:
+            return self._json({'ok': False, 'log': _('Pick a protocol from the list.')}, 400)
+        try:
+            port = int(data.get('port') or 0)
+        except (TypeError, ValueError):
+            port = 0
+        remark = str(data.get('remark') or '').strip() or f'{name}'
+        raw_sites = data.get('sites')
+        if isinstance(raw_sites, str):
+            raw_sites = [s for s in re.split(r'[\s,]+', raw_sites) if s.strip()]
+        sites = [str(s).strip().lower() for s in (raw_sites or []) if str(s).strip()]
+        body = {
+            'id': existing.id if existing else None,
+            'enable': bool(data.get('enable', True)),
+            'remark': remark, 'protocol': protocol, 'port': port,
+            'network': 'tcp', 'security': 'none',
+            'settings': {'outbound': row.tag, 'sites': sites, 'sub': True,
+                         'sniffing': True, 'address': settings['node_domain'] or ''},
+        }
+        clean, errors = wc.ws_clean(body, existing.id if existing else None, check_live=True)
+        if errors:
+            return self._json({'ok': False, 'log': _('The config was not saved: %(n)s', n=errors[0])}, 400)
+        if existing is None:
+            one = CustomInbound.from_dict(clean, keep_id=False)
+        else:
+            one = existing
+            one.enable = bool(clean['enable'])
+            one.remark = clean['remark']
+            one.protocol = clean['protocol']
+            one.port = clean['port']
+            one.listen = clean['listen']
+            one.network = clean['network']
+            one.security = clean['security']
+            one.opts = clean['settings']
+        one.node_name = name
+        db.session.add(one)
+        try:
+            db.session.commit()
+        except Exception as problem:
+            db.session.rollback()
+            app.logger.error(f'the config of the node {name} could not be saved: {problem}')
+            return self._json({'ok': False, 'log': _('The config could not be saved. The log has the reason.')}, 500)
+        return self._json({'ok': True, 'id': one.id, 'needs_apply': True,
+                           'log': _('The config of the node %(n)s was saved. Apply the configs to put it to work.', n=name)})
+
+    @route('wg-node/config/delete', methods=['POST'])
+    def wg_node_config_delete(self):
+        """Remove one config of a node. The node itself and its other configs
+        stay as they are."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        name = row.tag_name.removeprefix(WS_NODE_PREFIX)
+        try:
+            config_id = int(data.get('id') or 0)
+        except (TypeError, ValueError):
+            config_id = 0
+        victim = None
+        for one in ws_node_config_rows(name):
+            if one.id == config_id:
+                victim = one
+                break
+        if victim is None:
+            return self._json({'ok': False, 'log': _('This config does not belong to this node.')}, 404)
+        db.session.delete(victim)
+        db.session.commit()
+        return self._json({'ok': True, 'needs_apply': True,
+                           'log': _('The config was removed. Apply the configs to let the cores forget it.')})
+
+    @route('wg-node/toggle', methods=['POST'])
+    def wg_node_toggle(self):
+        """Switch one node on or off. Off keeps the conf so the node comes
+        back with everything it had."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        row.enable = not row.enable
+        db.session.commit()
+        word = _('on') if row.enable else _('off')
+        return self._with_state(True, _('The node %(n)s was switched %(w)s.', n=row.tag_name.removeprefix(WS_NODE_PREFIX), w=word), applied=True)
+
+    @route('wg-node/delete', methods=['POST'])
+    def wg_node_delete(self):
+        """Remove the node. The inbounds that used it fall back to their
+        validation error, which the Inbounds page shows at once."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        name = row.tag_name.removeprefix(WS_NODE_PREFIX)
+        # watashi v12.3.61dev: the configs and the domain of the node are its
+        # own; leaving them behind would list orphans on the other pages.
+        from watashipanel.models.custom_inbound import CustomInbound
+        from watashipanel.models.domain import Domain
+        for one in ws_node_config_rows(name):
+            db.session.delete(one)
+        for owned in Domain.query.filter(Domain.node_owner == name).all():
+            db.session.delete(owned)
+        db.session.delete(row)
+        db.session.commit()
+        return self._with_state(True, _('The node %(n)s was removed. Apply the configs to let the cores forget it.', n=name), applied=True)
+
+    @route('wg-node/test', methods=['POST'])
+    def wg_node_test(self):
+        """The same live probe the Outbounds page runs: a real handshake plus
+        an http fetch through the tunnel, with the real core of the row."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        from watashipanel.panel.run_commander import ws_test_connect
+        from watashipanel.hutils.proxy.custom_outbound import ws_probe_pair
+        core, built = ws_probe_pair(row)
+        result = ws_test_connect(core, built)
+        ok = bool(result.get('ok'))
+        log = str(result.get('log') or '')
+        if ok and result.get('exit_ip'):
+            return self._json({'ok': True, 'log': _(
+                'The node answered: exit %(ip)s, %(ms)s ms.',
+                ip=result.get('exit_ip'), ms=result.get('latency_ms'))})
+        return self._json({'ok': ok, 'log': log or (_('The node answered.') if ok else _('The node did not answer.'))})
+
+    @route('wg-node/speed', methods=['POST'])
+    def wg_node_speed(self):
+        """Ping and download through the tunnel of one WireGuard node: the
+        commander runs the node's own core for a few seconds with a local
+        socks listener, asks ipify through it for the connect time and pulls
+        a real body from the cloudflare speed endpoint for the rate."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        from watashipanel.panel.run_commander import ws_test_connect
+        from watashipanel.hutils.proxy.custom_outbound import ws_probe_pair
+        core, built = ws_probe_pair(row)
+        result = ws_test_connect(core, built, timeout=75, speed=True)
+        # watashi v12.3.81dev: the card borrows the WARP card's look, so a node
+        # that stops answering has to keep saying so after a reload; the last
+        # probe rides on the node.
+        try:
+            row.opts = dict(row.opts or {}, wg_probe={'ok': bool(result.get('ok')), 'at': time.time()})
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+        if not result.get('ok'):
+            return self._json({'ok': False, 'log': str(result.get('log') or '') or _(
+                'The speed test got no answer through this node. Is the node on?')})
+        return self._json({'ok': True, 'ping_ms': result.get('latency_ms'), 'mbps': result.get('mbps'),
+                           'exit_ip': result.get('exit_ip'), 'log': _(
+                               'Ping %(ms)s ms, download %(mb)s Mbit/s through this node.',
+                               ms=result.get('latency_ms'), mb=result.get('mbps'))})
+
+    @route('warp-speed', methods=['POST'])
+    def warp_speed(self):
+        """Ping and download through the running WARP engine: its own socks
+        listener on 127.0.0.1 is the whole tunnel, so two curl runs through
+        it give the same two numbers the WireGuard speed test reports."""
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        from watashipanel.hutils.ws_health import ws_socks_speed, ws_warp_port
+        port = ws_warp_port()
+        if port is None:
+            return self._json({'ok': False, 'log': _(
+                'The speed test got no answer through WARP. Is it on?')})
+        result = ws_socks_speed(port)
+        if not result.get('ok'):
+            return self._json({'ok': False, 'log': str(result.get('log') or '') or _(
+                'The speed test got no answer through WARP. Is it on?')})
+        if result.get('mbps') is None:
+            return self._json({'ok': True, 'ping_ms': result.get('latency_ms'), 'mbps': None,
+                               'exit_ip': result.get('exit_ip'), 'log': _(
+                                   'Ping %(ms)s ms through WARP; the download rate could not be read.',
+                                   ms=result.get('latency_ms'))})
+        return self._json({'ok': True, 'ping_ms': result.get('latency_ms'), 'mbps': result.get('mbps'),
+                           'exit_ip': result.get('exit_ip'), 'log': _(
+                               'Ping %(ms)s ms, download %(mb)s Mbit/s through WARP.',
+                               ms=result.get('latency_ms'), mb=result.get('mbps'))})
+
+    @route('warp-log', methods=['GET'])
+    def warp_log(self):
+        """The last lines of the WARP engine's journal. The live log modal
+        polls this every couple of seconds while it is open."""
+        raw = str(request.args.get('lines') or '')
+        lines = int(raw) if raw.isdigit() else 120
+        lines = max(20, min(lines, 400))
+        text = ''
+        for how in (['sudo', '-n', 'journalctl'], ['journalctl']):
+            try:
+                done = subprocess.run(
+                    how + ['-u', WS_WARP_UNIT, '-n', str(lines), '--no-pager'],
+                    capture_output=True, text=True, timeout=10)
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+            if (done.stdout or '').strip():
+                text = done.stdout.strip()
+                break
+        return self._json({'ok': True, 'log': text})
+
+    @route('wg-node/log', methods=['GET'])
+    def wg_node_log(self):
+        """The last node job's log, for the live log modal of a node card.
+
+        The commander writes one job file per action; its last line carries the
+        text the job printed, which is what a WireGuard node has instead of a
+        service journal.
+        """
+        log = ''
+        ok, text = ws_ask('job')
+        if ok:
+            lines = [x for x in (text or '').splitlines() if x.strip().startswith('{')]
+            try:
+                data = json.loads(lines[-1]) if lines else {}
+            except ValueError:
+                data = {}
+            log = str(data.get('log') or '').strip() or (text or '').strip()
+        return self._json({'ok': True, 'log': log[-12000:]})
+
+    @route('wg-node/routing', methods=['POST'])
+    def wg_node_routing(self):
+        """What goes through one WireGuard node. The pick is kept on the node
+        (settings.wg_route) and written into the routing table as real rules
+        whose target is the node's own outbound tag, so the Routing page and
+        the cores see the same thing the card promises."""
+        from watashipanel.models.routing_rule import RoutingRule
+        if not ws_signed():
+            return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
+        data = request.get_json(silent=True) or request.form or {}
+        row = ws_node_by_name(str(data.get('name') or ''))
+        if row is None:
+            return self._json({'ok': False, 'log': _('This node does not exist.')}, 404)
+        mode = str(data.get('mode', '')).strip()
+        if mode not in ('custom', 'all'):
+            return self._json({'ok': False, 'log': _('That is not a routing mode this page knows.')}, 400)
+        raw = data.get('presets')
+        if isinstance(raw, str):
+            raw = [p for p in raw.split(',') if p.strip()]
+        picked = [str(p).strip() for p in (raw or [])]
+        unknown = [p for p in picked if p not in WS_PRESETS]
+        if unknown:
+            return self._json({'ok': False, 'log': _('This group does not exist: %(n)s', n=unknown[0])}, 400)
+        raw_out = data.get('excluded')
+        if isinstance(raw_out, str):
+            raw_out = [s for s in raw_out.split(',') if s.strip()]
+        excluded = set(str(s).strip().lower() for s in (raw_out or []))
+        sites, problem = ws_clean_sites(data.get('sites', ''))
+        if problem:
+            return self._json({'ok': False, 'log': problem}, 400)
+        keep = [p for p in WS_PRESETS if p in picked]
+        # the coverage an admin unticked inside a rule-set rides along with the
+        # sheet, exactly as it does on the WARP card; unknown ids are dropped.
+        raw_cov = data.get('cover_excluded')
+        if isinstance(raw_cov, str):
+            raw_cov = [s for s in raw_cov.split(',') if s.strip()]
+        cov = [str(s).strip().lower() for s in (raw_cov or [])]
+        cov_clean = []
+        for item in cov:
+            grp, sep, cid = item.partition(':')
+            if sep and grp in keep and grp in WS_COVER_IDS and cid in WS_COVER_IDS[grp] and item not in cov_clean:
+                cov_clean.append(item)
+        name = row.tag_name.removeprefix(WS_NODE_PREFIX)
+        target = row.tag
+        db.session.query(RoutingRule).filter(RoutingRule.remark.like(f'wg:{name}:%')).delete(synchronize_session=False)
+        last = db.session.query(RoutingRule).order_by(RoutingRule.order.desc()).first()
+        order = (last.order if last else 0) + 10
+        made = 0
+        if mode == 'all':
+            db.session.add(RoutingRule(child_id=row.child_id, enable=True, remark=f'wg:{name}:all',
+                                       order=order, core='both', target=target))
+            made = 1
+        else:
+            for key in keep:
+                spec = WS_PRESET_SITES.get(key, {})
+                lines = ['geosite:' + geo for geo in spec.get('geo', []) if geo not in excluded]
+                lines += [dom for dom in spec.get('dom', []) if dom not in excluded]
+                if not lines:
+                    continue
+                db.session.add(RoutingRule(child_id=row.child_id, enable=True, remark=f'wg:{name}:{key}',
+                                           order=order, core='both', target=target,
+                                           domains='\n'.join(lines)))
+                order += 10
+                made += 1
+            if sites:
+                db.session.add(RoutingRule(child_id=row.child_id, enable=True, remark=f'wg:{name}:manual',
+                                           order=order, core='both', target=target, domains=sites))
+                made += 1
+        row.opts = dict(row.opts or {}, wg_route={'mode': mode, 'presets': keep,
+                                                  'excluded': sorted(excluded), 'sites': sites,
+                                                  'cover_excluded': cov_clean})
+        db.session.commit()
+        node, error = ws_state()
+        return self._json({'ok': True, 'node': node, 'error': error, 'needs_apply': True,
+                           'settings': row.opts, 'log': _(
+                               'The routing of this node was saved: %(n)s rule(s) now hand their traffic to it.', n=made)})
+
 
     @route('change', methods=['POST'])
     def change(self):

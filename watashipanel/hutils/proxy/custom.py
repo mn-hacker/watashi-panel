@@ -56,6 +56,23 @@ SS_METHODS = {
 FINGERPRINTS = ('', 'chrome', 'firefox', 'safari', 'ios', 'android', 'edge', 'random', 'randomized')
 ALPNS = ('h2,http/1.1', 'h2', 'http/1.1')
 OUTBOUNDS = ('default', 'direct', 'warp')
+# watashi v12.3.58dev: the built-in picks plus one per WireGuard node of the
+# Nodes page. The nodes are dynamic (the tag of each is wg-node-<name>), so the
+# static tuple stays and the exit picker asks ws_outbound_choices instead.
+EXIT_TAGS = ('default', 'direct', 'warp')
+
+
+def ws_outbound_choices() -> list[str]:
+    """The exit choices of a hand built inbound: the three built-ins plus every
+    WireGuard node that is on. A node row that merely exists but is disabled
+    does not offer itself, so a half built node is never routed into."""
+    from watashipanel.hutils.proxy.wg_node import ws_node_rows
+    picks = list(EXIT_TAGS)
+    try:
+        picks += [row.tag for row in ws_node_rows() if row.enable]
+    except Exception:
+        pass
+    return picks
 FLOW_VISION = 'xtls-rprx-vision'
 CLIENTS_MARK = '@@WS_CLIENTS@@'
 TAG_PREFIX = 'custom-'
@@ -453,8 +470,9 @@ def ws_clean(data: dict, row_id: int | None = None, check_live: bool = True) -> 
     opts = {}
     opts['sub'] = bool(raw.get('sub', True))
     opts['sniffing'] = bool(raw.get('sniffing', True))
-    outbound = s('outbound', 16, 'default') or 'default'
-    if outbound not in OUTBOUNDS:
+    # 64: a node tag is custom-out-wg-node-<name>, longer than the built-ins.
+    outbound = s('outbound', 64, 'default') or 'default'
+    if outbound not in ws_outbound_choices():
         errors.append(_('Pick where the traffic of this inbound goes.'))
         outbound = 'default'
     if outbound == 'warp':
@@ -463,7 +481,34 @@ def ws_clean(data: dict, row_id: int | None = None, check_live: bool = True) -> 
                 errors.append(_('WARP is switched off on this server, so it cannot be the exit of an inbound. Turn it on in Nodes first.'))
         except Exception:
             pass
+    elif outbound.startswith('custom-out-'):
+        # watashi v12.3.58dev: a WireGuard node is only a valid exit while the
+        # row still exists and is on; a deleted node falls back to direct.
+        from watashipanel.hutils.proxy.wg_node import ws_node_rows
+        try:
+            if not any(row.tag == outbound and row.enable for row in ws_node_rows()):
+                errors.append(_('This node is gone or switched off, so this inbound cannot use it as its exit.'))
+        except Exception:
+            pass
     opts['outbound'] = outbound
+
+    # watashi v12.3.61dev: a multi-location config of a node may send only the
+    # sites picked here through its node; the rest keeps the server's own exit.
+    raw_sites = raw.get('sites')
+    if isinstance(raw_sites, str):
+        raw_sites = raw_sites.split(',')
+    picked_sites = []
+    for one in (raw_sites or []):
+        site = str(one or '').strip().lower().removeprefix('domain:')
+        if not site:
+            continue
+        if len(site) > 253 or not HOST_RE.match(site):
+            errors.append(_('The site %(s)s is not a domain name.', s=site[:40]))
+            continue
+        if site not in picked_sites:
+            picked_sites.append(site)
+    if picked_sites:
+        opts['sites'] = picked_sites
 
     # watashi v12.3.42dev: a sing-box protocol has fields of its own and none of
     # the xray transport and security ones below
@@ -1086,6 +1131,8 @@ def ws_export_base(rows=None, quiet=False) -> list[dict]:
             'flow': o.get('flow', ''),
             'ss_method': o.get('ss_method', ''),
             'outbound': o.get('outbound', 'default'),
+            # watashi v12.3.66dev: a node config's site scope ([] = every site)
+            'sites': [str(s) for s in (o.get('sites') or []) if str(s).strip()],
             'firewall': ','.join(sorted(ws_uses(data))),
             'active': active,
             'problem': problem_text,

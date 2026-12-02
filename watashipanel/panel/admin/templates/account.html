@@ -26,7 +26,7 @@
         </div>
         <div class="acc-hero-actions">
             <button type="button" class="btn btn-primary" onclick="wsAccLinksOpen()"><i class="fa-solid fa-link"></i> {{ _('Sign in links') }}</button>
-            <a class="btn btn-danger" href="{{ hurl_for('common_bp.LoginView:logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> {{ _('Sign out') }}</a>
+            <a class="btn btn-danger" href="{{ hurl_for('common_bp.LoginView:logout') }}" data-ws-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> {{ _('Sign out') }}</a>
         </div>
     </div>
 </div>
@@ -340,12 +340,12 @@
     .acc-link-kind { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; }
     .kind-cdn { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
     .kind-direct { background: rgba(16, 185, 129, 0.16); color: #34d399; }
-    .acc-link-domain { flex: 1; font-size: 12px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-link-domain { flex: 1; min-width: 0; font-size: 12px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .acc-link-now { font-size: 10px; color: var(--primary-purple); border: 1px solid rgb(var(--ws-a-500) / 0.4); border-radius: 20px; padding: 2px 8px; flex-shrink: 0; }{# watashi v12.3.44dev: palette colour #}
     .acc-link-tools { display: flex; gap: 6px; flex-shrink: 0; }
     .acc-uuid { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--border-color); border-radius: 12px; background: var(--bg-body); }
     .acc-uuid-label { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
-    .acc-uuid code { flex: 1; font-size: 11px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-uuid code { flex: 1; min-width: 0; font-size: 11px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .acc-perm-card { margin-top: 24px; }
     .acc-perm-list { display: flex; flex-wrap: wrap; gap: 8px; }
     .acc-perm-chip { font-size: 11px; padding: 6px 12px; border-radius: 20px; background: rgba(16, 185, 129, 0.12); color: #34d399; }
@@ -354,7 +354,7 @@
     .acc-danger-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
     /* watashi v12.2.124: the save bar of the settings and the proxy pages, brought
        here whole, so every page of the panel asks to be saved the same way. */
-    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .82); backdrop-filter: blur(14px); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
+    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .97); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
     [data-theme="light"] .st-bar { background: rgba(255, 255, 255, .88); }
     .st-bar.st-show { transform: translateY(0); }
     .st-bar-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
@@ -385,8 +385,18 @@
     [data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); background: var(--bg-modal, #1f2937); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 60; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
     [data-tip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
     .acc-links-list { display: flex; flex-direction: column; gap: 4px; }
+    #accLinksModal:not(.show) .modal-box, #accQrModal:not(.show) .modal-box { display: none; }
+    @media (max-width: 700px) {
+        .acc-link-row { flex-wrap: wrap; row-gap: 8px; }
+        .acc-link-domain { flex: 1 1 100%; order: 1; white-space: normal; word-break: break-all; }
+        .acc-link-kind { order: 2; }
+        .acc-link-now { order: 3; }
+        .acc-link-tools { order: 4; margin-inline-start: auto; }
+        .acc-uuid { flex-wrap: wrap; row-gap: 8px; }
+        .acc-uuid code { flex: 1 1 100%; order: 3; }
+    }
     @media (max-width: 1200px) { .acc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 900px) { .acc-grid { grid-template-columns: 1fr; } .acc-stats { grid-template-columns: 1fr; } .acc-hero-body { padding: 18px 20px; } .acc-avatar-wrap { margin-top: -56px; margin-bottom: -14px; } .acc-hero-actions { margin-inline-start: 0; width: 100%; } .acc-hero-actions .btn { flex: 1; justify-content: center; } }
+    @media (max-width: 900px) { .acc-grid { grid-template-columns: minmax(0, 1fr); } .acc-stats { grid-template-columns: 1fr; } .acc-hero-body { padding: 18px 20px; } .acc-avatar-wrap { margin-top: -56px; margin-bottom: -14px; } .acc-hero-actions { margin-inline-start: 0; width: 100%; } .acc-hero-actions .btn { flex: 1; justify-content: center; } }
     /* ---- everything below used to be borrowed from another page ---- */
     .password-wrap { position: relative; display: flex; align-items: center; }
     .password-wrap input { width: 100%; padding-inline-end: 44px; }
@@ -464,6 +474,7 @@
             rotateTitle: {{ _('Replace my sign in link') | tojson }},
             rotateBody: {{ _('Every old link stops working right away and you will be sent to the new address. Continue?') | tojson }},
             rotateYes: {{ _('Yes, replace it') | tojson }},
+            cancel: {{ _('Cancel') | tojson }},
             leaving: {{ _('Your new address is opening...') | tojson }},
             badUser: {{ _('The sign in name may hold latin letters, numbers, dot, dash and underline only, at least three of them.') | tojson }}
         };
@@ -789,11 +800,11 @@
             if (window.wsConfirm) {
                 window.wsConfirm({
                     title: TEXT.rotateTitle,
-                    body: TEXT.rotateBody,
+                    message: TEXT.rotateBody,
                     confirmText: TEXT.rotateYes,
-                    kind: 'danger',
-                    onConfirm: run
-                });
+                    cancelText: TEXT.cancel,
+                    danger: true
+                }).then(function (ok) { if (ok) { run(); } });
             } else { run(); }
         };
 

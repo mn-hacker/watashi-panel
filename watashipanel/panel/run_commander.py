@@ -236,20 +236,23 @@ def ws_custom_routes(action: str, payload: str | None = None, timeout: int = 90)
     return done.returncode == 0, ((done.stdout or '') + (done.stderr or '')).strip()
 
 
-def ws_test_connect(core: str, outbound: dict, timeout: int = 40) -> dict:
+def ws_test_connect(core: str, outbound: dict, timeout: int = 40, speed: bool = False) -> dict:
     """watashi v12.3.57dev: a live probe of one outbound through the commander
     (the root side runs the real core and asks ipify through it). The answer is
-    the JSON report: ok, exit_ip, country, latency_ms, log."""
+    the JSON report: ok, exit_ip, country, latency_ms, log — with speed=True
+    also the download rate through the same tunnel (mbps)."""
     import json
     cmd = ws_commander_cmd(Command.test_connect.value) + ['--core', core]
+    if speed:
+        cmd.append('--download')
     try:
         done = subprocess.run(cmd, cwd=str(os.environ['WATASHI_CONFIG_PATH']),
                               input=json.dumps({'outbound': outbound}),
                               capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'log': 'timeout'}
+        return {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'mbps': None, 'log': 'timeout'}
     out = ((done.stdout or '') + (done.stderr or '')).strip()
     try:
         return json.loads(out.splitlines()[-1])
     except Exception:
-        return {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'log': out[:500]}
+        return {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'mbps': None, 'log': out[:500]}

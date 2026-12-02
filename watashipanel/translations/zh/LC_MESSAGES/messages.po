@@ -6921,7 +6921,6 @@ msgstr "在简单模式下保留手动创建的 inbounds"
 msgid "config.custom_inbounds_keep.description"
 msgstr "开启后，高级模式下创建的 inbounds 会在简单模式下继续服务。关闭则暂停它们。"
 
-
 # --- API book: matrix and subscription additions ---
 
 msgid "Parent API"
@@ -7065,202 +7064,1009 @@ msgstr "开启设备限制"
 msgid "This page tracks every device on its own, even with the device limit off. The parts below only work while the limit is on: blocking extra devices, the \"device not supported\" lockout and the over-limit marks."
 msgstr "本页面独立追踪每台设备，即使关闭设备限制也能正常工作。仅在开启限制时生效的功能：拦截超额设备、「应用程序不受支持」锁定以及超限标记。"
 
-msgid "Last online"
-msgstr "最后在线"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Iran-side tunnel"
+msgstr "新的伊朗端隧道"
 
-msgid "Last seen"
-msgstr "最后出现"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Kharej-side tunnel"
+msgstr "新的境外端隧道"
 
-msgid "Outbounds"
-msgstr "出站"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A port is needed."
+msgstr "需要填写端口。"
 
-msgid "New Outbound"
-msgstr "新建出站"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"After Iran setup, create a Kharej tunnel below using the same port and "
+"token."
+msgstr "配置好伊朗端后，请用相同的端口和令牌在下方创建境外端隧道。"
 
-msgid "Edit Outbound"
-msgstr "编辑出站"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "At least one config port is needed."
+msgstr "至少需要一个配置端口。"
 
-msgid "Delete this outbound?"
-msgstr "删除此出站？"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Build"
+msgstr "创建"
 
-msgid "The core accepts this outbound"
-msgstr "核心接受此出站"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Change what you need; the file is written again and the tunnel restarted."
+msgstr "按需修改；文件会重新写入并重启隧道。"
 
-msgid "Outbound not found"
-msgstr "未找到出站"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Delete the tunnel @ID@"
+msgstr "删除隧道 @ID@"
 
-msgid "outbound.address.required"
-msgstr "需要服务器地址"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Done."
+msgstr "完成。"
 
-msgid "outbound.port.range"
-msgstr "端口须在 1 至 65535 之间"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Edit the tunnel @ID@"
+msgstr "编辑隧道 @ID@"
 
-msgid "outbound.tag.required"
-msgstr "需要标签 (tag)"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server starts."
+msgstr "此服务器上的所有隧道都会启动。"
 
-msgid "outbound.tag.taken"
-msgstr "该标签已被占用"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops and the core is removed."
+msgstr "此服务器上的所有隧道都会停止，核心会被删除。"
 
-msgid "outbound.tag.reserved"
-msgstr "该标签为保留标签"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops."
+msgstr "此服务器上的所有隧道都会停止。"
 
-msgid "outbound.protocol.xray_only"
-msgstr "xray 内核不支持此协议（仅 sing-box）"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Make sure both servers use the same tunnel port, config ports, and token."
+msgstr "请确保两台服务器的隧道端口、配置端口和令牌完全一致。"
 
-msgid "outbound.network.bad"
-msgstr "传输层无效"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Nothing to do: no tunnel has been built yet."
+msgstr "没有可执行的操作：还没有创建隧道。"
 
-msgid "outbound.security.bad"
-msgstr "安全层无效"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remove the Rathole core"
+msgstr "删除 Rathole 核心"
 
-msgid "xray does not accept this outbound:"
-msgstr "xray 不接受此出站:"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Restart the tunnel @ID@"
+msgstr "重启隧道 @ID@"
 
-msgid "sing-box does not accept this outbound:"
-msgstr "sing-box 不接受此出站:"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Something went wrong."
+msgstr "出了点问题。"
 
-msgid "Total usage"
-msgstr "总用量"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of the Iran server is needed."
+msgstr "需要填写伊朗服务器的地址。"
 
-msgid "Connected devices"
-msgstr "已连接设备"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of this part could not be built."
+msgstr "无法生成这一部分的地址。"
 
-msgid "Allow insecure TLS"
-msgstr "允许不安全 TLS"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"The config is deleted and the tunnel stops for good. This cannot be "
+"undone."
+msgstr "配置会被删除，隧道将永久停止，且无法撤销。"
 
-msgid "Deleted"
-msgstr "已删除"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The copy failed."
+msgstr "复制失败。"
 
-msgid "Encryption method"
-msgstr "加密方法"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The port must be a number between 1 and 65535."
+msgstr "端口必须是 1 到 65535 之间的数字。"
 
-msgid "Remark"
-msgstr "备注"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The tunnel stops for a moment and starts again. Open connections drop."
+msgstr "隧道会短暂停止后重新启动，已建立的连接会断开。"
 
-msgid "Tag"
-msgstr "标签"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Iran side: it waits for the Kharej server to connect."
+msgstr "这台服务器是伊朗端：等待境外服务器连接。"
 
-msgid "The hand built outbounds of the advanced mode. An outbound sends nothing by itself; the traffic reaches it through the routing rules."
-msgstr "高级模式的手动出站。出站本身不发送任何流量；流量通过路由规则到达它。"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Kharej side: it connects to the Iran server."
+msgstr "这台服务器是境外端：连接到伊朗服务器。"
 
-msgid "Routing"
-msgstr "路由"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn off"
+msgstr "关闭"
 
-msgid "New Rule"
-msgstr "新建规则"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn on"
+msgstr "开启"
 
-msgid "Edit Rule"
-msgstr "编辑规则"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Comma-separated ports to forward"
+msgstr "要转发的端口，用逗号分隔"
 
-msgid "Delete this rule?"
-msgstr "删除此规则？"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Config Ports"
+msgstr "配置端口"
 
-msgid "Rule not found"
-msgstr "未找到规则"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Configured Tunnels"
+msgstr "已配置的隧道"
 
-msgid "Match"
-msgstr "匹配"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Enable after save"
+msgstr "保存后启用"
 
-msgid "Target"
-msgstr "目标"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "IP address of Iran server"
+msgstr "伊朗服务器的 IP 地址"
 
-msgid "Ports"
-msgstr "端口"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Iran Server IP"
+msgstr "伊朗服务器 IP"
 
-msgid "Inbound tags"
-msgstr "入站标签"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Port for tunnel communication"
+msgstr "隧道通信端口"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remote"
+msgstr "远程"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Tunnel Port"
+msgstr "隧道端口"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Yes"
+msgstr "是"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remove"
+msgstr "删除"
+
+msgid "A node is an exit this server can send traffic through. Nothing goes through a node unless you say so here, and the local sites keep going through it so the real address of this server stays out of sight."
+msgstr "节点是本服务器可以转发流量的出口。除非你在这里指定，否则流量不会经过节点；本地网站也会经由节点访问，以隐藏服务器的真实地址。"
+
+msgid "AI services"
+msgstr "AI 服务"
+
+msgid "Add a WireGuard node"
+msgstr "添加 WireGuard 节点"
+
+msgid "Add node"
+msgstr "添加节点"
+
+msgid "Apply the settings so this change reaches the running configs."
+msgstr "应用设置，使更改生效到运行中的配置。"
+
+msgid "Asking for a new exit IP, this takes a minute."
+msgstr "正在请求新的出口 IP，约需一分钟。"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Behind this node"
+msgstr "经由本节点"
+
+msgid "Bringing the node up..."
+msgstr "正在启动节点..."
+
+msgid "Change IP"
+msgstr "更换 IP"
+
+msgid "Cloudflare over MASQUE (HTTP/3), through the watashi-masque engine"
+msgstr "通过 watashi-masque 引擎的 MASQUE (HTTP/3) 方案"
+
+msgid "Cloudflare twice over, through the warp-plus engine"
+msgstr "经由 warp-plus 引擎的双重 Cloudflare"
+
+msgid "Cloudflare, through the warp-plus engine"
+msgstr "经由 warp-plus 引擎的 Cloudflare"
+
+msgid "Coming soon"
+msgstr "即将推出"
+
+msgid "Country it comes out of"
+msgstr "出口国家"
+
+msgid "DNS of the engine"
+msgstr "引擎 DNS"
+
+msgid "Design, fonts, speed tests and the small tools."
+msgstr "设计、字体、测速等小工具。"
+
+msgid "Developer sites, custom ROMs and game modding."
+msgstr "开发者网站、自定义 ROM 与游戏模组。"
+
+msgid "Developers and ROMs"
+msgstr "开发者与 ROM"
+
+msgid "Edit the conf"
+msgstr "编辑配置"
+
+msgid "Edit the node"
+msgstr "编辑节点"
+
+msgid "Endpoint"
+msgstr "端点"
+
+msgid "Engine"
+msgstr "引擎"
+
+msgid "Engine mode"
+msgstr "引擎模式"
+
+msgid "Engine settings"
+msgstr "引擎设置"
+
+msgid "Engine settings of this node"
+msgstr "本节点的引擎设置"
+
+msgid "Every connection of every user leaves through this node."
+msgstr "所有用户的所有连接都经由本节点。"
+
+msgid "Every connection of every user leaves through this node. It is the slowest of the choices and the easiest to notice."
+msgstr "所有用户的所有连接都经由本节点。这是最慢、也最容易被察觉的选项。"
 
 msgid "Everything"
 msgstr "全部"
 
-msgid "None"
-msgstr "无"
+msgid "Everything else leaves this server directly."
+msgstr "其余流量直接由本服务器发出。"
 
-msgid "rule.target.required"
-msgstr "需要目标"
+msgid "Everything that goes through it will leave this server directly, with the real address of this server."
+msgstr "经过它的流量都将以本服务器的真实地址直接发出。"
 
-msgid "rule.core.bad"
-msgstr "核心无效"
+msgid "Exit IP"
+msgstr "出口 IP"
 
-msgid "rule.network.bad"
-msgstr "网络无效"
+msgid "Find the best endpoint"
+msgstr "查找最佳端点"
 
-msgid "rule.protocol.bad"
-msgstr "协议无效"
+msgid "Google"
+msgstr "Google"
 
-msgid "rule.protocol.xray_only"
-msgstr "此协议仅 xray 支持"
+msgid "IP version"
+msgstr "IP 版本"
 
-msgid "rule.ports.bad"
-msgstr "端口格式应为 443 或 8000-9000"
+msgid "Iranian sites go through the node on purpose, so the real address of this server never touches them and never gets blocked. Switched off they are refused instead, never sent out directly."
+msgstr "伊朗网站会特意经由节点访问，使服务器真实地址不暴露、不被封。关闭后会直接拒绝，而不是直连。"
 
-msgid "rule.domain.bad"
-msgstr "某个域名格式不正确"
+msgid "It has to be a plain http address, an IP for preference. Measured on this panel: an https address here keeps the node from ever coming up."
+msgstr "必须是纯 http 地址，最好用 IP。本面板实测：这里填 https 地址节点会无法启动。"
 
-msgid "rule.ip.bad"
-msgstr "某个 IP 格式不正确"
+msgid "Latin letters, digits, - or _. This name becomes the exit choice of the inbounds."
+msgstr "仅限拉丁字母、数字、- 或 _。此名称将成为入站的出口选项。"
 
-msgid "rule.match.required"
-msgstr "至少需要一个匹配条件"
+msgid "Local sites"
+msgstr "本地网站"
 
-msgid "The hand built routing rules of the advanced mode. The rules run top down: the first rule that matches a connection sends it to its target and the rest are skipped."
-msgstr "高级模式的手动路由规则。规则自上而下执行：第一条匹配连接的规则将流量发送到其目标，其余规则被跳过。"
+msgid "MASQUE (HTTP/3)"
+msgstr "MASQUE (HTTP/3)"
 
-msgid "Connect"
-msgstr "连接"
+msgid "More nodes"
+msgstr "更多节点"
 
-msgid "Failed"
-msgstr "失败"
+msgid "Netflix, Spotify, TikTok and the anime sites."
+msgstr "Netflix、Spotify、TikTok 及动漫网站。"
 
-msgid "Live connect test"
-msgstr "实时连接测试"
+msgid "Node"
+msgstr "节点"
 
-msgid "Fallbacks"
-msgstr "备用"
+msgid "Node name"
+msgstr "节点名称"
 
-msgid "Fallbacks placeholder"
-msgstr "tag1, tag2 — 失败时按顺序尝试"
+msgid "None yet"
+msgstr "暂无"
 
-msgid "The outbound did not answer"
-msgstr "出站无响应"
+msgid "Nothing to show yet."
+msgstr "暂无内容。"
 
-msgid "Unknown outbound tags: "
-msgstr "未知标签："
+msgid "One domain per line. Every subdomain of it follows."
+msgstr "每行一个域名，其所有子域名一并包含。"
 
-msgid "The core refused this outbound"
-msgstr "核心拒绝此出站"
+msgid "One thing at a time. This node is still working on the last one."
+msgstr "一次一件事。本节点还在处理上一项。"
 
-msgid "Build it field by field, the way x-ui and Marzban do it. Saving applies only this core once, for about a second."
-msgstr "像 x-ui 和 Marzban 一样逐字段构建。保存只会重启这一个核心，约一秒钟。"
+msgid "Only what I pick"
+msgstr "仅我选择的内容"
 
-msgid "Test it with the real core before saving"
-msgstr "保存前用真实核心试一试"
+msgid "OpenAI and the sites that sit next to it."
+msgstr "OpenAI 及其相关网站。"
 
-msgid "The exit a routing rule hands its traffic to. The outbound sends nothing by itself; a rule reaches it by tag."
-msgstr "路由规则把流量交给的那个出口。出站本身不发送任何东西；规则通过标签找到它。"
+msgid "Optional. With a key the node runs as WARP+, which is usually faster. Leave it empty to go back to the free account."
+msgstr "可选。填入密钥后节点以 WARP+ 运行，通常更快。留空则回到免费账户。"
 
-msgid "The live test asks the exit for its real IP and country"
-msgstr "实时测试会向出口询问其真实 IP 和国家"
+msgid "Paste the conf a provider or your own peer server gave you; the node becomes a real exit the inbounds can pick."
+msgstr "粘贴服务商或你自己的对端服务器给出的 conf；节点将成为入站可选的真实出口。"
 
-msgid "A hand built rule decides which connection takes which exit. The cores match from the top down, so order matters."
-msgstr "手动创建的规则决定哪个连接走哪个出口。核心自上而下匹配，因此顺序很重要。"
+msgid "Paste the whole conf; PrivateKey, Address and the Peer Endpoint are needed. Everything else (DNS, MTU, keepalive, PresharedKey) is read and kept too."
+msgstr "粘贴完整 conf；需要 PrivateKey、Address 与 Peer Endpoint。其余项（DNS、MTU、keepalive、PresharedKey）也会读取并保留。"
 
-msgid "First match wins — keep the narrow rules on top"
-msgstr "首个匹配生效 — 把更严格的规则放在上面"
-msgid "Configs this domain delivers"
-msgstr "此域名提供的配置"
+msgid "Pick IPv4 if this server has no working IPv6."
+msgstr "如果本服务器 IPv6 不可用，请选择 IPv4。"
 
-msgid "Switch a config off to stop this domain from delivering it. The config keeps running on the server."
-msgstr "关闭某个配置后，此域名将不再提供它。配置仍会在服务器上运行。"
+msgid "Plain WARP"
+msgstr "普通 WARP"
 
-msgid "Turn every config on or off"
-msgstr "开启或关闭所有配置"
+msgid "Probing the node..."
+msgstr "正在探测节点..."
 
-msgid "No configs are enabled in the panel."
-msgstr "面板中没有已启用的配置。"
+msgid "Provider"
+msgstr "服务商"
 
-msgid "Save failed"
-msgstr "保存失败"
+msgid "Psiphon (cfon)"
+msgstr "Psiphon (cfon)"
 
-msgid "ACTIVE"
-msgstr "个启用"
+msgid "Psiphon working"
+msgstr "Psiphon 运行中"
+
+msgid "Psiphon, through the warp-plus engine"
+msgstr "经由 warp-plus 引擎的 Psiphon"
+
+msgid "Readiness address"
+msgstr "就绪探测地址"
+
+msgid "Reddit, Snapchat and the small social sites."
+msgstr "Reddit、Snapchat 等小型社交网站。"
+
+msgid "Remove the node"
+msgstr "删除节点"
+
+msgid "Routing"
+msgstr "路由"
+
+msgid "Save and restart the node"
+msgstr "保存并重启节点"
+
+msgid "Save node"
+msgstr "保存节点"
+
+msgid "Show the sites in this group"
+msgstr "查看本组网站"
+
+msgid "Sites you add by hand"
+msgstr "手动添加的网站"
+
+msgid "Social"
+msgstr "社交"
+
+msgid "Still running. You can leave this page, the work carries on."
+msgstr "仍在进行。可以离开页面，任务会继续。"
+
+msgid "Streaming and anime"
+msgstr "流媒体与动漫"
+
+msgid "Switch this node off?"
+msgstr "关闭此节点？"
+
+msgid "Switching the node off..."
+msgstr "正在关闭节点..."
+
+msgid "Test this node"
+msgstr "测试此节点"
+
+msgid "The conf file"
+msgstr "配置文件"
+
+msgid "The next exits land on this page, beside WARP."
+msgstr "后续出口会加在这里，与 WARP 并列。"
+
+msgid "The node could not be saved."
+msgstr "节点保存失败。"
+
+msgid "The node has a new exit IP."
+msgstr "节点已获得新的出口 IP。"
+
+msgid "The official WARP client as a spare"
+msgstr "官方 WARP 客户端（备用）"
+
+msgid "This rule-set covers:"
+msgstr "本规则集覆盖："
+
+msgid "This server, without the node"
+msgstr "仅本服务器（不经节点）"
+
+msgid "This usually takes 10 to 40 seconds."
+msgstr "通常需要 10 到 40 秒。"
+
+msgid "Tick what rides behind Warp"
+msgstr "勾选经由 Warp 的内容"
+
+msgid "Tools and design"
+msgstr "工具与设计"
+
+msgid "Tunnel address"
+msgstr "隧道地址"
+
+msgid "WARP in WARP (gool)"
+msgstr "WARP in WARP (gool)"
+
+msgid "WARP in WARP takes one more hop and is usually the steadier of the two. Psiphon lets you pick which country the traffic comes out of. MASQUE rides HTTP/3 on port 443, the hardest of the four to block."
+msgstr "WARP in WARP 多一跳，通常更稳定。Psiphon 可选择出口国家。MASQUE 走 443 端口的 HTTP/3，是四者中最难封锁的。"
+
+msgid "What does this rule-set cover"
+msgstr "本规则集覆盖什么"
+
+msgid "What goes through"
+msgstr "经由本节点的内容"
+
+msgid "What goes through this node"
+msgstr "经由本节点的流量"
+
+msgid "What the node said"
+msgstr "节点输出"
+
+msgid "Where it comes out"
+msgstr "出口位置"
+
+msgid "WireGuard nodes"
+msgstr "WireGuard 节点"
+
+msgid "With this on, the engine looks for a reachable address by itself every time it starts, which is also what makes a new exit IP possible."
+msgstr "开启后，引擎每次启动都会自动寻找可达地址，这也是更换出口 IP 的前提。"
+
+msgid "Working"
+msgstr "运行中"
+
+msgid "Working on it..."
+msgstr "处理中..."
+
+msgid "not installed"
+msgstr "未安装"
+
+msgid "not known yet"
+msgstr "尚不清楚"
+
+msgid "rule-set"
+msgstr "规则集"
+
+msgid "Saved."
+msgstr "已保存。"
+
+msgid "Search, Play, YouTube and the rest of the Google services."
+msgstr "搜索、Play、YouTube 及其余 Google 服务。"
+
+msgid "Send everything through this node?"
+msgstr "让所有流量都经过此节点？"
+
+msgid "Send traffic through this node"
+msgstr "让流量经过此节点"
+
+msgid "Show the log"
+msgstr "查看日志"
+
+msgid "That did not work."
+msgstr "操作未成功。"
+
+msgid "WARP+ key"
+msgstr "WARP+ 密钥"
+
+msgid "WARP+ working"
+msgstr "WARP+ 运行中"
+
+msgid "%(n)s groups"
+msgstr "%(n)s 组"
+
+msgid "%(n)s node(s)"
+msgstr "%(n)s 个节点"
+
+msgid "A real wireguard exit from a pasted conf; the inbounds can pick it."
+msgstr "从粘贴的配置生成的真实 WireGuard 出口，入站可以选择它。"
+
+msgid "AI service sites. Untick the ones you do not want behind Warp."
+msgstr "AI 服务站点。取消勾选不想走 Warp 的站点。"
+
+msgid "AI sites"
+msgstr "AI 站点"
+
+msgid "All Iranian sites go out of the tunnel."
+msgstr "所有伊朗站点都走出隧道。"
+
+msgid "Design sites, estimates and specialized tools."
+msgstr "设计、报价与专业工具站点。"
+
+msgid "Dev & tools"
+msgstr "开发与工具"
+
+msgid "Development, gaming, startup and learning sites."
+msgstr "开发、游戏、创业与学习站点。"
+
+msgid "Eight WireGuard nodes are the most this page keeps. Remove one first."
+msgstr "本页最多保留八个 WireGuard 节点。请先删除一个。"
+
+msgid "Exit"
+msgstr "出口"
+
+msgid "Golden sites"
+msgstr "黄金站点"
+
+msgid "Measuring ping and download through this node..."
+msgstr "正在通过该节点测量延迟与下载速度..."
+
+msgid "Nodes"
+msgstr "节点"
+
+msgid "Nothing was changed."
+msgstr "没有任何改动。"
+
+msgid "Ready."
+msgstr "就绪。"
+
+msgid "Reddit, Snapchat, Clubhouse and other social sites."
+msgstr "Reddit、Snapchat、Clubhouse 等社交站点。"
+
+msgid "Search, blog, photos and other Google services."
+msgstr "搜索、博客、相册等 Google 服务。"
+
+msgid "Social media"
+msgstr "社交媒体"
+
+msgid "Speed test"
+msgstr "测速"
+
+msgid "Streaming sites"
+msgstr "流媒体站点"
+
+msgid "Streaming sites and music. Untick what you do not need behind Warp."
+msgstr "流媒体与音乐站点。取消勾选不需要走 Warp 的。"
+
+msgid "That does not look like a WARP+ key."
+msgstr "这看起来不是 WARP+ 密钥。"
+
+msgid "That is more domains than this box takes."
+msgstr "域名数量超过此输入框的容量。"
+
+msgid "That is not a mode the engine has."
+msgstr "引擎没有这种模式。"
+
+msgid "That is not a routing mode this page knows."
+msgstr "本页不认识这种路由模式。"
+
+msgid "That is not an IP version the engine has."
+msgstr "引擎没有这种 IP 版本。"
+
+msgid "The DNS of a node has to be an IP address."
+msgstr "节点的 DNS 必须是 IP 地址。"
+
+msgid "The conf was read but something in it is not usable: %(n)s"
+msgstr "配置已读取，但其中有些内容不可用：%(n)s"
+
+msgid "The endpoint scan is either on or off."
+msgstr "端点扫描只能开或关。"
+
+msgid "The engine cannot use that country."
+msgstr "引擎无法使用该国家。"
+
+msgid "The node %(n)s was removed. Apply the configs to let the cores forget it."
+msgstr "节点 %(n)s 已删除。应用配置让内核忘掉它。"
+
+msgid "The node %(n)s was saved. Apply the configs to put it to work."
+msgstr "节点 %(n)s 已保存。应用配置让它开始工作。"
+
+msgid "The node %(n)s was switched %(w)s."
+msgstr "节点 %(n)s 已切换为 %(w)s。"
+
+msgid "The node answered."
+msgstr "节点有响应。"
+
+msgid "The node could not be saved. The log has the reason."
+msgstr "节点未能保存。原因见日志。"
+
+msgid "The node did not answer in a way this page can read."
+msgstr "节点的回复本页无法解析。"
+
+msgid "The node did not answer."
+msgstr "节点没有响应。"
+
+msgid "The node is coming up again with the new settings."
+msgstr "节点正以新设置重新启动。"
+
+msgid "The node name is 1-32 latin letters, digits, - or _ and starts with a letter or a digit."
+msgstr "节点名称由 1–32 个拉丁字母、数字、- 或 _ 组成，并以字母或数字开头。"
+
+msgid "The node refused this change."
+msgstr "节点拒绝了这次更改。"
+
+msgid "The node state could not be read."
+msgstr "无法读取节点状态。"
+
+msgid "The readiness address has to be a plain http address, for example http://1.1.1.1"
+msgstr "就绪检测地址必须是普通 http 地址，例如 http://1.1.1.1"
+
+msgid "The routing of this node was saved."
+msgstr "该节点的路由已保存。"
+
+msgid "The routing of this node was saved: %(n)s rule(s) now hand their traffic to it."
+msgstr "该节点路由已保存：现在有 %(n)s 条规则把流量交给它。"
+
+msgid "The speed test could not read its own numbers."
+msgstr "测速无法读取自己的数字。"
+
+msgid "The speed test got no answer through this node. Is the node on?"
+msgstr "测速未能通过该节点获得响应。节点开着吗？"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through this node."
+msgstr "通过该节点：延迟 %(ms)s 毫秒，下载 %(mb)s Mbit/s。"
+
+msgid "This does not look like a domain: %(n)s"
+msgstr "这不像一个域名：%(n)s"
+
+msgid "This form was not sent by this page."
+msgstr "此表单不是本页发送的。"
+
+msgid "This group does not exist: %(n)s"
+msgstr "没有这个分组：%(n)s"
+
+msgid "This node does not exist."
+msgstr "该节点不存在。"
+
+msgid "Tools & startup"
+msgstr "工具与创业"
+
+msgid "What goes through this WireGuard node"
+msgstr "哪些流量走这个 WireGuard 节点"
+
+msgid "off"
+msgstr "关闭"
+
+msgid "on"
+msgstr "开启"
+
+msgid "Change IP for WireGuard is on its way."
+msgstr "WireGuard 的更换 IP 功能即将上线。"
+
+msgid "Tick what rides behind WireGuard"
+msgstr "勾选经由 WireGuard 的内容"
+
+msgid "Choose the node kind"
+msgstr "选择节点类型"
+
+msgid "Search a kind"
+msgstr "搜索类型"
+
+msgid "SOCKS4 / SOCKS5"
+msgstr "SOCKS4 / SOCKS5"
+
+msgid "HTTP / HTTPS"
+msgstr "HTTP / HTTPS"
+
+msgid "Psiphon"
+msgstr "Psiphon"
+
+msgid "Tor"
+msgstr "Tor"
+
+msgid "Public VPN accounts"
+msgstr "公共 VPN 账户"
+
+msgid "SSH tunnel"
+msgstr "SSH 隧道"
+
+msgid "soon"
+msgstr "即将"
+
+msgid "Paste an existing WireGuard config. The editor this opens today is the one you already use."
+msgstr "粘贴现有的 WireGuard 配置，打开的就是平时使用的编辑器。"
+
+msgid "A .ovpn profile or user and password; a local tun exit that joins the routing rules."
+msgstr ".ovpn 文件或用户名密码；接入路由规则的本地 tun 出口。"
+
+msgid "A plain SOCKS proxy by host, port and user. The core sends traffic out through it directly."
+msgstr "按主机、端口和用户配置的 SOCKS 代理，内核直接把流量发出去。"
+
+msgid "A plain HTTP proxy by host, port and user. The core sends traffic out through it directly."
+msgstr "按主机、端口和用户配置的 HTTP 代理，内核直接把流量发出去。"
+
+msgid "A separate Psiphon process with a local socks exit; no key or file needed."
+msgstr "独立的 Psiphon 进程，本地 socks 出口，无需密钥或文件。"
+
+msgid "A local tor process with its own socks port; bridges are optional."
+msgstr "本地 tor 进程，独立 socks 端口，网桥可选。"
+
+msgid "Windscribe, Surfshark and their kind: sign in once, then grow a WireGuard node per location."
+msgstr "Windscribe、Surfshark 等：登录一次，按地区生成 WireGuard 节点。"
+
+msgid "A socks exit over ssh, by host, port and key; useful where nothing else passes."
+msgstr "通过 ssh 的 socks 出口，按主机、端口和密钥；在没有其他通路时使用。"
+
+msgid "This kind is on its way. Its editor ships with the next steps."
+msgstr "该类型正在开发中，编辑器将在后续步骤上线。"
+
+#, python-format
+msgid "%s users would be deleted."
+msgstr "将删除 %s 个用户。"
+
+msgid "Active users"
+msgstr "活跃用户"
+
+msgid "Advanced Tools"
+msgstr "高级工具"
+
+msgid "All users"
+msgstr "所有用户"
+
+msgid "Apply to"
+msgstr "应用到"
+
+msgid "Apply to users"
+msgstr "应用到用户"
+
+msgid "Bulk Extend"
+msgstr "批量续期"
+
+msgid "Bulk create"
+msgstr "批量创建"
+
+msgid "Bulk create: default count"
+msgstr "批量创建：默认数量"
+
+msgid "Bulk create: default data limit (GB)"
+msgstr "批量创建：默认流量上限 (GB)"
+
+msgid "Bulk create: default device limit"
+msgstr "批量创建：默认设备上限"
+
+msgid "Bulk create: default expiry days"
+msgstr "批量创建：默认有效期（天）"
+
+msgid "Bulk create: default prefix"
+msgstr "批量创建：默认前缀"
+
+msgid "Cleanup"
+msgstr "清理"
+
+msgid "Count"
+msgstr "数量"
+
+msgid "Create user"
+msgstr "创建用户"
+
+msgid "Create users"
+msgstr "创建用户"
+
+msgid "Days to add"
+msgstr "增加天数"
+
+msgid "Default data limit (GB)"
+msgstr "默认流量上限 (GB)"
+
+msgid "Default device limit"
+msgstr "默认设备上限"
+
+msgid "Default expiry days"
+msgstr "默认有效期（天）"
+
+msgid "Delete expired users"
+msgstr "删除已过期用户"
+
+msgid "Delete these users permanently?"
+msgstr "要永久删除这些用户吗？"
+
+msgid "Deletes users whose expiry passed more than the given days ago. Users who expired yesterday stay."
+msgstr "删除过期已超过指定天数的用户；昨天刚过期的用户会保留。"
+
+msgid "Digits only 4821"
+msgstr "仅数字 4821"
+
+msgid "Expired for longer than (days)"
+msgstr "过期超过（天）"
+
+msgid "Expired users"
+msgstr "已过期用户"
+
+msgid "Extension"
+msgstr "续期"
+
+msgid "Gigabytes to add"
+msgstr "增加 GB"
+
+msgid "In order 1, 2"
+msgstr "按顺序 1、2"
+
+msgid "In order a1, a2"
+msgstr "按顺序 a1、a2"
+
+msgid "Leave a field at zero to skip it; only what you fill in changes."
+msgstr "字段留 0 表示跳过；只修改已填写的项。"
+
+msgid "Name after the prefix"
+msgstr "前缀后的名称"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Random a3f9"
+msgstr "随机 a3f9"
+
+msgid "Rule"
+msgstr "规则"
+
+msgid "Save defaults"
+msgstr "保存默认值"
+
+msgid "Scope"
+msgstr "范围"
+
+msgid "Single user"
+msgstr "单个用户"
+
+msgid "These values are filled in whenever a create form opens."
+msgstr "每次打开创建表单时都会填入这些值。"
+
+msgid "Time and volume"
+msgstr "时间与流量"
+
+msgid "User Defaults"
+msgstr "用户默认值"
+
+msgid "Node config"
+msgstr "节点配置"
+
+msgid "Multi-location configs"
+msgstr "多地区配置"
+
+msgid "Drop the .conf file here, or click to choose it"
+msgstr "将 .conf 文件拖到此处，或点击选择"
+
+msgid "or paste it here"
+msgstr "或在此粘贴"
+
+msgid "Roles of this node"
+msgstr "此节点的角色"
+
+msgid "The sites picked on the card go out of this node's address."
+msgstr "卡片上选择的站点将通过此节点的地址出口。"
+
+msgid "Multi-location"
+msgstr "多地区"
+
+msgid "Make configs of its own for this node; each one sends every site, or only the picked ones, through the node."
+msgstr "为此节点创建独立配置；每个配置将所有站点或仅所选站点通过该节点。"
+
+msgid "DNS"
+msgstr "DNS"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "Keepalive (seconds)"
+msgstr "保活（秒）"
+
+msgid "The domain of this node"
+msgstr "此节点的域名"
+
+msgid "The domain stays out of every normal config: the Domains page lists it with a badge of its node."
+msgstr "此域名不会出现在普通配置中；域名页面会以节点标签显示它。"
+
+msgid "Save settings"
+msgstr "保存设置"
+
+msgid "Each config is a separate address of this node. It is offered on the node's domain and port, and the Inbounds page never lists it."
+msgstr "每个配置都是此节点的独立地址。它在节点的域名和端口上提供，入站页面不会列出它。"
+
+msgid "Port"
+msgstr "端口"
+
+msgid "Sites (empty means all)"
+msgstr "站点（留空表示全部）"
+
+msgid "Save config"
+msgstr "保存配置"
+
+msgid "Add config"
+msgstr "添加配置"
+
+msgid "That file is larger than a conf file ever is."
+msgstr "该文件比任何配置文件都大。"
+
+msgid "Save the node first, then its settings."
+msgstr "先保存节点，再设置。"
+
+msgid "Pick at least one role for the node."
+msgstr "请至少为节点选择一个角色。"
+
+msgid "No config yet. Add one, and its address is served on the node's domain."
+msgstr "还没有配置。添加一个，其地址将在节点域名上提供。"
+
+msgid "Remove this config of the node?"
+msgstr "删除此节点的这个配置？"
+
+msgid "The domain is not a domain name."
+msgstr "这不是有效的域名。"
+
+msgid "This domain already belongs to another row."
+msgstr "此域名已属于另一条记录。"
+
+msgid "That is not a role this page knows."
+msgstr "此页面不认识该角色。"
+
+msgid "The MTU is a number from 576 to 1500."
+msgstr "MTU 是 576 到 1500 之间的数字。"
+
+msgid "The keepalive is a number of seconds, 0 turns it off."
+msgstr "保活是秒数，0 表示关闭。"
+
+msgid "This node is not a multi-location node. Turn that role on in its settings first."
+msgstr "此节点不是多地区节点。请先在设置中开启该角色。"
+
+msgid "This config does not belong to this node."
+msgstr "此配置不属于该节点。"
+
+msgid "Pick a protocol from the list."
+msgstr "请从列表中选择协议。"
+
+msgid "The config was not saved: %(n)s"
+msgstr "配置未保存：%(n)s"
+
+msgid "The config could not be saved. The log has the reason."
+msgstr "无法保存配置。原因见日志。"
+
+msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
+msgstr "节点 %(n)s 的配置已保存。应用配置后生效。"
+
+msgid "The config was removed. Apply the configs to let the cores forget it."
+msgstr "配置已删除。应用配置让内核忘记它。"
+
+msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
+msgstr "节点 %(n)s 的设置已保存。应用配置后生效。"
+
+msgid "This is a config of a node. Change it on the Nodes page."
+msgstr "这是节点的配置。请在节点页面修改。"
+
+msgid "This is a config of a node. Remove it on the Nodes page."
+msgstr "这是节点的配置。请在节点页面删除。"
+
+msgid "The site %(s)s is not a domain name."
+msgstr "站点 %(s)s 不是域名。"
+
+msgid "Node %(n)s"
+msgstr "节点 %(n)s"
+
+msgid "The exit choice of the inbounds"
+msgstr "入站的出口选项"
+
+msgid "Paste or upload"
+msgstr "粘贴或上传"
+
+msgid "Configs"
+msgstr "配置"
+
+msgid "The admin decides"
+msgstr "由管理员决定"
+
+msgid "DNS, MTU and keepalive"
+msgstr "DNS、MTU 和保活"
+
+msgid "Removing WARP is not available yet."
+msgstr "暂时无法删除 WARP。"
+
+msgid "WARP live log"
+msgstr "WARP 实时日志"
+
+msgid "Refreshed every couple of seconds while this is open"
+msgstr "窗口打开时每隔几秒自动刷新"
+
+msgid "Live"
+msgstr "实时"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
+msgstr "WARP 链路延迟 %(ms)s 毫秒，下载 %(mb)s Mbit/s。"
+
+msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
+msgstr "WARP 链路延迟 %(ms)s 毫秒；未能读取下载速度。"
+
+msgid "The speed test got no answer through WARP. Is it on?"
+msgstr "测速未能通过 WARP 得到响应，它开启了吗？"
+
+msgid "Delete this node? Whoever was routed through it falls back to the server address."
+msgstr "删除此节点？经过它的流量将回退到服务器地址。"
+
+msgid "Removing the node..."
+msgstr "正在删除节点…"
+
+msgid "No WireGuard node yet. Add one and each node gets its own card."
+msgstr "还没有 WireGuard 节点。添加一个后，每个节点都有自己的卡片。"
+
+msgid "Node live log"
+msgstr "节点实时日志"

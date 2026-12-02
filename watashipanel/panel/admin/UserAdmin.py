@@ -3,6 +3,8 @@ import re
 from flask_admin.actions import action
 from flask_admin import expose
 import datetime
+import random
+import string
 import uuid
 from apiflask import abort
 from flask_bootstrap import SwitchField, BooleanField
@@ -175,13 +177,6 @@ def ws_seconds_since_online(user):
     return max(0.0, float(delta))
 
 
-def ws_remaining_days(user):
-    try:
-        return float(user.remaining_days)
-    except Exception:
-        return WS_FAR
-
-
 def ws_expire_order(user):
     """A sortable moment for the expiry column.
 
@@ -303,6 +298,98 @@ def ws_deny_text(cap):
     if cap == 'user_reset':
         return _('You are not allowed to reset users.')
     return _('You are not allowed to change users.')
+
+
+# watashi v12.3.65dev: the Advanced Tools modal writes these defaults and the
+# create-user forms read them, so an admin sets "0 GB / 30 days" once instead of
+# retyping it on every user. They live in the database, not in one browser.
+WS_USER_DEFAULT_KEYS = {
+    'volume': ('ws_default_volume', 0.0),
+    'days': ('ws_default_days', 30),
+    'hwid': ('ws_default_hwid', 0),
+    'bulk_prefix': ('ws_default_bulk_prefix', ''),
+    'bulk_name_mode': ('ws_default_bulk_name_mode', 'random_alnum'),
+    'bulk_count': ('ws_default_bulk_count', 10),
+    'bulk_volume': ('ws_default_bulk_volume', 0.0),
+    'bulk_days': ('ws_default_bulk_days', 30),
+    'bulk_hwid': ('ws_default_bulk_hwid', 0),
+}
+
+
+def ws_number(raw, fallback=0.0):
+    try:
+        return float(str(raw).strip().replace(',', '.') or fallback)
+    except (TypeError, ValueError):
+        return fallback
+
+
+def ws_user_defaults():
+    from watashipanel.models import WsSetting
+    out = {}
+    for name, (key, fallback) in WS_USER_DEFAULT_KEYS.items():
+        raw = WsSetting.get(key, '')
+        try:
+            if isinstance(fallback, float):
+                out[name] = float(raw) if raw != '' else fallback
+            elif isinstance(fallback, int):
+                out[name] = int(float(raw)) if raw != '' else fallback
+            else:
+                out[name] = raw if raw != '' else fallback
+        except (TypeError, ValueError):
+            out[name] = fallback
+    return out
+
+
+def ws_remaining_days(user, today=None):
+    today = today or datetime.date.today()
+    days = int(user.package_days or 0)
+    if not user.start_date:
+        return days
+    return days - (today - user.start_date).days
+
+
+# watashi v12.3.81dev: the suffix bulk create appends after the prefix is now
+# the admin's choice — random letters+digits, random digits, or plain counting.
+WS_BULK_NAME_MODES = ('random_alnum', 'random_digits', 'seq_digits', 'seq_alnum')
+
+
+def ws_bulk_names(prefix, count, mode):
+    from watashipanel.models import User
+    base = (prefix or '').strip()[:32] or 'User'
+    if mode not in WS_BULK_NAME_MODES:
+        mode = 'random_alnum'
+    try:
+        safe = base.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        taken = {row[0] for row in User.query.with_entities(User.name)
+                 .filter(User.name.like(safe + '\\_%', escape='\\')).all()}
+    except Exception:
+        taken = {row[0] for row in User.query.with_entities(User.name).all()}
+    names = []
+    if mode in ('random_alnum', 'random_digits'):
+        while len(names) < count:
+            if mode == 'random_alnum':
+                suffix = uuid.uuid4().hex[:4]
+            else:
+                suffix = '%04d' % random.randint(0, 9999)
+            candidate = f'{base}_{suffix}'
+            if candidate in taken:
+                continue
+            taken.add(candidate)
+            names.append(candidate)
+    else:
+        index = 0
+        while len(names) < count:
+            if mode == 'seq_digits':
+                candidate = f'{base}_{index + 1}'
+            else:
+                # a1..a99, then b1..b99: letters and numbers, both in order
+                candidate = f'{base}_{string.ascii_lowercase[(index // 99) % 26]}{(index % 99) + 1}'
+            index += 1
+            if candidate in taken:
+                continue
+            taken.add(candidate)
+            names.append(candidate)
+    return names
 
 
 class UserAdmin(AdminLTEModelView):
@@ -885,16 +972,25 @@ class UserAdmin(AdminLTEModelView):
                                      need=round(max(0.0, usage_limit_GB), 2)), 'danger')
                 return redirect(ws_list_url())
             package_days = int(request.form.get('package_days', 0))
+            # watashi v12.2.130bp: the same device-limit switch the one by one
+            # form has, an unticked checkbox posts nothing at all.
+            hwid_limit = int(request.form.get('hwid_limit', 0) or 0)
+            hwid_enforce = (request.form.get('hwid_enforce') or '') in ('on', 'true', '1', 'True', 'yes')
             comment = request.form.get('comment', '')
             name_prefix = request.form.get('name_prefix', 'User')
+            name_mode = (request.form.get('name_mode') or '').strip()
+            if name_mode not in WS_BULK_NAME_MODES:
+                name_mode = ws_user_defaults().get('bulk_name_mode', 'random_alnum')
 
             users = []
-            for i in range(count):
+            for user_name in ws_bulk_names(name_prefix, count, name_mode):
                 user = User(
-                    name=f"{name_prefix}_{uuid.uuid4().hex[:4]}",
+                    name=user_name,
                     uuid=str(uuid.uuid4()),
                     mode=mode,
                     usage_limit_GB=usage_limit_GB,
+                    hwid_limit=hwid_limit,
+                    hwid_enforce=hwid_enforce,  # watashi v12.2.71
                     package_days=package_days,
                     comment=comment,
                     added_by=g.account.id,
@@ -970,6 +1066,137 @@ class UserAdmin(AdminLTEModelView):
             hutils.flask.flash(_('Error creating user: %(error)s', error=str(e)), 'danger')
         return redirect(ws_list_url())
 
+    # --- watashi v12.3.65dev: the Advanced Tools modal ------------------------
+    # Three jobs in one modal: store the defaults the create forms start from,
+    # extend days or gigabytes for a whole group of users, and clear out users
+    # whose expiry is long gone. Each one is its own POST so a failure is
+    # reported on its own tab instead of somewhere in the middle of another.
+
+    @expose('/tools_defaults', methods=['POST'])
+    def tools_defaults(self):
+        if not ws_can('user_add'):
+            hutils.flask.flash(ws_deny_text('user_add'), 'danger')
+            return redirect(ws_list_url())
+        from watashipanel.models import WsSetting
+        try:
+            values = {
+                'ws_default_volume': max(0.0, ws_number(request.form.get('default_volume'), 0.0)),
+                'ws_default_days': max(0, int(ws_number(request.form.get('default_days'), 30))),
+                'ws_default_hwid': max(0, int(ws_number(request.form.get('default_hwid'), 0))),
+                'ws_default_bulk_prefix': (request.form.get('bulk_prefix') or '').strip()[:32],
+                'ws_default_bulk_name_mode': (request.form.get('bulk_name_mode')
+                                              if request.form.get('bulk_name_mode') in WS_BULK_NAME_MODES
+                                              else 'random_alnum'),
+                'ws_default_bulk_count': max(1, min(1000, int(ws_number(request.form.get('bulk_count'), 10)))),
+                'ws_default_bulk_volume': max(0.0, ws_number(request.form.get('bulk_volume'), 0.0)),
+                'ws_default_bulk_days': max(0, int(ws_number(request.form.get('bulk_days'), 30))),
+                'ws_default_bulk_hwid': max(0, int(ws_number(request.form.get('bulk_hwid'), 0))),
+            }
+            for key, value in values.items():
+                WsSetting.put(key, value)
+            self.session.commit()
+            hutils.flask.flash(_('The user defaults were saved.'), 'success')
+        except Exception as e:
+            self.session.rollback()
+            hutils.flask.flash(_('Error saving the defaults: %(error)s', error=str(e)), 'danger')
+        return redirect(ws_list_url())
+
+    @expose('/tools_extend', methods=['POST'])
+    def tools_extend(self):
+        if not ws_can('user_edit'):
+            hutils.flask.flash(ws_deny_text('user_edit'), 'danger')
+            return redirect(ws_list_url())
+        try:
+            days = int(ws_number(request.form.get('extend_days'), 0))
+            gigabytes = ws_number(request.form.get('extend_gb'), 0.0)
+            scope = (request.form.get('extend_scope') or 'all').strip()
+            if days == 0 and gigabytes <= 0:
+                hutils.flask.flash(_('Nothing to apply: enter days, gigabytes, or both.'), 'warning')
+                return redirect(ws_list_url())
+            today = datetime.date.today()
+            rows = self.get_query().all()
+            if scope == 'active':
+                targets = [u for u in rows if ws_remaining_days(u, today) > 0]
+            elif scope == 'expired':
+                targets = [u for u in rows if ws_remaining_days(u, today) <= 0]
+            else:
+                targets = rows
+            if not targets:
+                hutils.flask.flash(_('No user matched that group, so nothing was changed.'), 'warning')
+                return redirect(ws_list_url())
+            if gigabytes > 0:
+                # the same quota rule the create forms follow: promising traffic
+                # has to fit in what the admin still holds.
+                need = int(gigabytes * len(targets) * WS_ONE_GIG)
+                if not g.account.ws_charge_fits(need):
+                    hutils.flask.flash(_('Your traffic quota has room for only %(left)s GB, so %(need)s GB across %(count)s users does not fit.',
+                                         left=round(g.account.remaining_data() / WS_ONE_GIG, 2),
+                                         need=round(gigabytes * len(targets), 2),
+                                         count=len(targets)), 'danger')
+                    return redirect(ws_list_url())
+            for user in targets:
+                if days:
+                    user.package_days = max(0, int(user.package_days or 0) + days)
+                if gigabytes > 0:
+                    user.usage_limit_GB = max(0.0, float(user.usage_limit_GB or 0) + gigabytes)
+            self.session.commit()
+            self.apply(targets)
+            if days:
+                hutils.flask.flash(_('%(days)s days were added to %(count)s users.', days=days, count=len(targets)), 'success')
+            if gigabytes > 0:
+                hutils.flask.flash(_('%(gb)s GB were added to %(count)s users.', gb=gigabytes, count=len(targets)), 'success')
+        except Exception as e:
+            self.session.rollback()
+            hutils.flask.flash(_('Error extending users: %(error)s', error=str(e)), 'danger')
+        return redirect(ws_list_url())
+
+    @expose('/tools_cleanup', methods=['POST'])
+    def tools_cleanup(self):
+        if not ws_can('user_delete'):
+            hutils.flask.flash(ws_deny_text('user_delete'), 'danger')
+            return redirect(ws_list_url())
+        try:
+            days = max(0, int(ws_number(request.form.get('cleanup_days'), 30)))
+            today = datetime.date.today()
+            # "expired for longer than N days": the remaining days are already
+            # negative by more than N, so a user who ran out yesterday stays.
+            targets = [u for u in self.get_query().all() if ws_remaining_days(u, today) <= -days]
+            if not targets:
+                hutils.flask.flash(_('No user has been expired for that long, so nothing was deleted.'), 'warning')
+                return redirect(ws_list_url())
+            for user in targets:
+                try:
+                    user_driver.remove_client(user)
+                except Exception:
+                    pass
+            count = len(targets)
+            for user in targets:
+                self.session.delete(user)
+            self.session.commit()
+            watashi.quick_apply_users()
+            hutils.flask.flash(_('%(count)s expired users were deleted.', count=count), 'success')
+        except Exception as e:
+            self.session.rollback()
+            hutils.flask.flash(_('Error deleting users: %(error)s', error=str(e)), 'danger')
+        return redirect(ws_list_url())
+
+    @expose('/tools_preview', methods=['GET'])
+    def tools_preview(self):
+        if not ws_can('user_edit'):
+            return jsonify({'ok': False, 'error': ws_deny_text('user_edit')}), 403
+        days = max(0, int(ws_number(request.args.get('days'), 30)))
+        today = datetime.date.today()
+        rows = self.get_query().all()
+        remaining = [ws_remaining_days(u, today) for u in rows]
+        return jsonify({
+            'ok': True,
+            'days': days,
+            'total': len(rows),
+            'expired': sum(1 for r in remaining if r <= 0),
+            'cleanup': sum(1 for r in remaining if r <= -days),
+            'active': sum(1 for r in remaining if r > 0),
+        })
+
     @expose('/edit_user', methods=['POST'])
     def edit_user(self):
         try:
@@ -1010,6 +1237,8 @@ class UserAdmin(AdminLTEModelView):
             user.enable = (request.form.get('enable') or '') in ('on', 'true', '1', 'True', 'yes')
             if (request.form.get('reset_usage') or '') in ('on', 'true', '1', 'True', 'yes'):
                 user.current_usage = 0
+                from watashipanel.models.hwid import reset_device_usage
+                reset_device_usage(user.id)
             if (request.form.get('reset_days') or '') in ('on', 'true', '1', 'True', 'yes'):
                 user.start_date = None
             self.session.commit()
@@ -1223,9 +1452,27 @@ class UserAdmin(AdminLTEModelView):
         cache[admin_id] = info
         return info
 
+    def ws_tools_counts(self):
+        # watashi v12.3.65dev: the counts the Advanced Tools modal shows before
+        # anything is applied, so the admin sees the size of the change first.
+        today = datetime.date.today()
+        try:
+            rows = self.get_query().all()
+        except Exception:
+            return {'total': 0, 'active': 0, 'expired': 0, 'cleanup': 0}
+        remaining = [ws_remaining_days(u, today) for u in rows]
+        return {
+            'total': len(rows),
+            'active': sum(1 for r in remaining if r > 0),
+            'expired': sum(1 for r in remaining if r <= 0),
+            'cleanup': sum(1 for r in remaining if r <= -30),
+        }
+
     def render(self, template, **kwargs):
         kwargs['ws_list_filters'] = ws_filter_args(request.args)
         kwargs['ws_user_expire'] = self.ws_user_expire
+        kwargs['ws_user_defaults'] = ws_user_defaults()  # watashi v12.3.65dev
+        kwargs['ws_tools_counts'] = self.ws_tools_counts()
         kwargs['ws_user_links'] = self.ws_user_links
         kwargs['ws_user_protocols'] = self.ws_user_protocols
         kwargs['ws_user_creator'] = self.ws_user_creator
@@ -1383,6 +1630,9 @@ class UserAdmin(AdminLTEModelView):
             return
         query = tools.get_query_for_ids(self.get_query(), self.model, ids)
         count = query.update({'current_usage': 0})
+        from watashipanel.models.hwid import reset_device_usage
+        for u in query.all():
+            reset_device_usage(u.id)
         self.session.commit()
         hutils.flask.flash(_('The usage of %(count)s users was successfully reset.', count=count), 'success')
         self.apply(query.all())

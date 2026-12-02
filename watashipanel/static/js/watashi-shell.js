@@ -870,10 +870,11 @@ try {
                 if (active) finish(false);
                 return new Promise(function (resolve) {
                     active = { resolve: resolve, restore: document.activeElement };
-                    els.title.textContent = opts.title || 'Please confirm';
+                    var words = window.WS_CONFIRM_WORDS || {};
+                    els.title.textContent = opts.title || words.title || 'Please confirm';
                     els.message.textContent = opts.message || 'Are you sure you want to continue?';
-                    els.ok.textContent = opts.confirmText || 'Confirm';
-                    els.cancel.textContent = opts.cancelText || 'Cancel';
+                    els.ok.textContent = opts.confirmText || words.confirm || words.remove || 'Confirm';
+                    els.cancel.textContent = opts.cancelText || words.cancel || 'Cancel';
                     els.icon.className = opts.icon || (opts.danger ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-question');
                     overlay.classList.toggle('ws-confirm-danger', !!opts.danger);
                     document.addEventListener('keydown', onKey, true);
@@ -1303,6 +1304,70 @@ try {
             if (mirror) { mirror.checked = on; }
             state();
         };
+        // no profile photo: swap the initial letter for a person icon.
+        // #wsProfLetter renders only when the template had no photo, and the
+        // account page swaps it for an <img> on upload, so deciding from the
+        // badge itself works for both the panel template and the SPA.
+        (function () {
+            var btn = document.querySelector('.ws-prof-btn');
+            if (!btn) { return; }
+            function sync() {
+                var letter = document.getElementById('wsProfLetter');
+                if (!letter || letter.classList.contains('ws-prof-empty')) { return; }
+                letter.classList.add('ws-prof-empty');
+                letter.textContent = '';
+                letter.innerHTML = '<i class="fa-solid fa-user"></i>';
+            }
+            sync();
+            if (window.MutationObserver) {
+                new MutationObserver(sync).observe(btn, { childList: true, subtree: true });
+            }
+        })();
+        // page direction (rtl/ltr) toggle from the profile menu
+        function dirState() {
+            var tag = document.getElementById('wsProfDirState');
+            if (!tag) { return; }
+            tag.textContent = document.documentElement.getAttribute('dir') === 'rtl' ? WS_DIR_RTL : WS_DIR_LTR;
+        }
+        window.wsProfDir = function () {
+            var root = document.documentElement;
+            var next = root.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
+            root.setAttribute('dir', next);
+            localStorage.setItem('watashi-dir', next);
+            dirState();
+        };
+        try {
+            var savedDir = localStorage.getItem('watashi-dir');
+            if (savedDir && savedDir !== document.documentElement.getAttribute('dir')) {
+                document.documentElement.setAttribute('dir', savedDir);
+            }
+        } catch (err) { /* storage blocked: keep the template's default */ }
+        dirState();
+
+        // language picker from the profile menu; the SPA router reads this key
+        // and loads the matching translated fragment of every ported page
+        var LANG_LABEL = { fa: 'فارسی', en: 'English', ru: 'Русский', zh: '中文' };
+        var LANG_ORDER = ['fa', 'en', 'ru', 'zh'];
+        function langName(code) { return LANG_LABEL[code] || code; }
+        function savedLang() {
+            try { return localStorage.getItem('watashi-lang') || 'fa'; } catch (err) { return 'fa'; }
+        }
+        function langState() {
+            var tag = document.getElementById('wsProfLangState');
+            if (tag) { tag.textContent = langName(savedLang()); }
+        }
+        window.wsProfLang = function () {
+            var next = LANG_ORDER[(LANG_ORDER.indexOf(savedLang()) + 1) % LANG_ORDER.length];
+            try { localStorage.setItem('watashi-lang', next); } catch (err) { /* keep for this view only */ }
+            // the server-rendered panel picks the language up from this cookie
+            document.cookie = 'watashi_lang=' + next + '; path=/; max-age=31536000; SameSite=Lax';
+            langState();
+            // the SPA re-renders the current page in the new language; the
+            // server-rendered panel needs a reload to apply the cookie
+            if (window.__wsRerender) { window.__wsRerender(); return; }
+            window.location.reload();
+        };
+        langState();
         state();
     })();
 } catch (err) { if (window.console) { console.error(err); } }

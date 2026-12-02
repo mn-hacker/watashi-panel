@@ -217,6 +217,8 @@
     .dm-hintline { font-size: 12px; color: var(--text-muted); line-height: 1.8; min-height: 18px; }
     .dm-field { display: flex; flex-direction: column; gap: 8px; }
     .dm-field.dm-off { display: none; }
+    /* the dialog keeps its footer under the content instead of padding the body with empty space */
+    #dmFormModal .modal-body { flex: 0 1 auto; }
     .dm-opt-desc { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; margin-top: 3px; white-space: normal; }
     .dropdown-option.selected .dm-opt-desc { color: var(--primary-purple, rgb(var(--ws-a-600))); opacity: 0.8; }{# watashi v12.3.44dev: palette colour #}
     .dm-group-label { padding: 9px 15px 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); background: rgb(var(--ws-a-600) / 0.04); border-bottom: 1px solid var(--border-color); }
@@ -566,16 +568,10 @@
                     </div>
                     <div class="form-group full-width dm-field">
                         <label class="form-label"><i class="fa-solid fa-download"></i> {{ _('Domain used for downloading config files') }}</label>
-                        <div class="dropdown-container form-dropdown" id="dmDownloadPick">
+                        <div class="dm-picks dm-pick-single" id="dmDownloadPick">
                             <input type="hidden" name="download_domain" id="dmDownload" value="__None">
-                            <div class="dropdown-trigger">
-                                <span>{{ _('This domain itself') }}</span>
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </div>
-                            <div class="dropdown-menu dm-menu-tall">
-                                <div class="dropdown-option selected" data-value="__None" data-label="{{ _('This domain itself') }}">{{ _('This domain itself') }}</div>
-                                {% for row in _rows %}{% if not row.sub_only %}<div class="dropdown-option" data-value="{{ row.id }}" data-label="{{ row.domain }}"><span class="dm-ltr">{{ row.domain }}</span></div>{% endif %}{% endfor %}
-                            </div>
+                            <label class="dm-pick"><input type="radio" name="dm_download" value="__None" checked><span>{{ _('This domain itself') }}</span></label>
+                            {% for row in _rows %}{% if not row.sub_only %}<label class="dm-pick"><input type="radio" name="dm_download" value="{{ row.id }}"><span>{{ row.domain }}</span></label>{% endif %}{% endfor %}
                         </div>
                     </div>
                 </div>
@@ -952,6 +948,15 @@
                 });
             });
         });
+        qa('#dmDownloadPick input[type="radio"]').forEach(function (pick) {
+            pick.addEventListener('change', function () {
+                var store = byId('dmDownload');
+                if (store && pick.checked) {
+                    store.value = pick.value;
+                }
+            });
+        });
+
         document.addEventListener('click', function () {
             qa('.dropdown-container.open').forEach(function (box) {
                 box.classList.remove('open');
@@ -996,7 +1001,22 @@
                 }
                 field.classList.add('dm-off');
             });
+            fitModalScroll();
         }
+        function fitModalScroll() {
+            var box = byId('dmFormModal');
+            var body = box && box.querySelector('.modal-body');
+            if (!body) {
+                return;
+            }
+            window.setTimeout(function () {
+                var room = body.scrollHeight - body.clientHeight;
+                if (body.scrollTop > Math.max(0, room)) {
+                    body.scrollTop = Math.max(0, room);
+                }
+            }, 0);
+        }
+
         window.wsDomFields = paintFields;
 
         function setMode(value, quiet) {
@@ -1125,10 +1145,11 @@
             byId('dmResolve').checked = row ? !!row.resolve_ip : false;
             byId('dmEnable').checked = row ? (row.enable !== false) : true;
             setMode(row ? (row.mode || 'direct') : 'direct', true);
-            var download = byId('dmDownloadPick');
-            if (download) {
-                menuPick(download, (row && row.download_id) ? row.download_id : '__None', true);
-            }
+            var wanted = (row && row.download_id) ? String(row.download_id) : '__None';
+            qa('#dmDownloadPick input[type="radio"]').forEach(function (pick) {
+                pick.checked = (pick.value === wanted);
+            });
+            byId('dmDownload').value = wanted;
             var picked = (row && row.shown_ids) ? row.shown_ids : [];
             qa('#dmShown input[type="checkbox"]').forEach(function (box) {
                 var mine = parseInt(box.value, 10);
@@ -1147,6 +1168,7 @@
             window.setTimeout(function () {
                 byId('dmDomain').focus();
             }, 260);
+            fitModalScroll();
         };
 
         // config picker ----------------------------------------------------

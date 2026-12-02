@@ -1,11 +1,9 @@
 {% extends 'theme_layout.html' %}
 {% import 'admin/lib.html' as lib with context %}
 {% set active_page = 'users' %}
-{% block header_actions %}
-{% if ws_can('user_add') %}
-<button class="btn btn-outline" onclick="openModal('bulkCreateModal')"><i class="fa-solid fa-layer-group"></i> {{ _('Bulk Create') }}</button>
-<button type="button" class="btn btn-primary" onclick="openModal('createUserModal')"><i class="fa-solid fa-plus"></i> {{ _('Create User') }}</button>
-{% endif %}
+{% block header_actions %}{% endblock %}
+
+{% block body %}
 <div class="modal-overlay" id="createUserModal">
         <div class="modal-box">
             <div class="modal-header">
@@ -21,7 +19,7 @@
                           <label class="form-label"><i class="fa-solid fa-database"></i> {{ _('Data Limit (GB)') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" name="usage_limit_GB" value="0" min="0" step="0.01" inputmode="decimal">
+                              <input type="number" name="usage_limit_GB" value="{{ ws_user_defaults.volume }}" min="0" step="0.01" inputmode="decimal">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
@@ -30,7 +28,7 @@
                           <label class="form-label"><i class="fa-solid fa-users"></i> {{ _('Connection Limit') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" name="hwid_limit" value="0" min="0">
+                              <input type="number" name="hwid_limit" value="{{ ws_user_defaults.hwid }}" min="0">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
@@ -40,7 +38,7 @@
                           <label class="form-label"><i class="fa-regular fa-calendar"></i> {{ _('Expire Days') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" name="package_days" value="30" min="0">
+                              <input type="number" name="package_days" value="{{ ws_user_defaults.days }}" min="0">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
@@ -170,18 +168,19 @@
                           <label class="form-label">{{ _('Count') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" name="count" value="1" min="1">
+                              <input type="number" name="count" value="{{ ws_user_defaults.bulk_count }}" min="1">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
                       
-                      <div class="form-group"><label class="form-label">{{ _('Prefix Name') }}</label><input type="text" name="name_prefix" class="form-input" value="User"></div>
+                      <div class="form-group"><label class="form-label">{{ _('Prefix Name') }}</label><input type="text" name="name_prefix" class="form-input" value="{{ ws_user_defaults.bulk_prefix }}"></div>
+
                       
                       <div class="form-group">
                           <label class="form-label"><i class="fa-solid fa-database"></i> {{ _('Data Limit (GB)') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" name="usage_limit_GB" value="100" min="0" step="0.01" inputmode="decimal">
+                              <input type="number" name="usage_limit_GB" value="{{ ws_user_defaults.bulk_volume }}" min="0" step="0.01" inputmode="decimal">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
@@ -190,16 +189,18 @@
                           <label class="form-label"><i class="fa-solid fa-users"></i> {{ _('Connection Limit') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" value="0" min="0">
+                              <input type="number" name="hwid_limit" value="{{ ws_user_defaults.bulk_hwid }}" min="0">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
-                      
+
+                      <div class="form-group full-width toggle-wrapper" style="border-color: var(--primary-purple);"><span class="toggle-label" style="font-weight: 600;"><i class="fa-solid fa-mobile-screen"></i> {{ _('Enforce device limit') }}</span><label class="toggle-switch"><input type="checkbox" name="hwid_enforce"><span class="toggle-slider"></span></label></div>
+
                       <div class="form-group">
                           <label class="form-label"><i class="fa-regular fa-calendar"></i> {{ _('Expire Days') }}</label>
                           <div class="number-input-group">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
-                              <input type="number" name="package_days" value="30" min="0">
+                              <input type="number" name="package_days" value="{{ ws_user_defaults.bulk_days }}" min="0">
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
@@ -227,14 +228,197 @@
                       </div>
                   </div>
               </div>
-              <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="closeModal('bulkCreateModal')">{{ _('Close') }}</button><button type="submit" class="btn btn-green">{{ _('Create') }}</button></div></form>
+              <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="closeModal('bulkCreateModal')">{{ _('Cancel') }}</button><button type="submit" class="btn btn-green">{{ _('Create') }}</button></div></form>
         </div>
     </div>
 
-    
-{% endblock %}
+{# watashi v12.3.65dev: Advanced Tools — one modal, three tabs. Each tab posts
+   to its own endpoint so a failure in one place does not look like another. #}
+<div class="modal-overlay" id="wsToolsModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-sliders"></i> {{ _('Advanced Tools') }}</h3>
+            <button class="modal-close" onclick="closeModal('wsToolsModal')"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="ws-tabs" role="tablist">
+            <button type="button" class="ws-tab active" data-ws-tab="defaults" role="tab" onclick="wsToolsTab('defaults')"><i class="fa-solid fa-star"></i> {{ _('User Defaults') }}</button>
+            <button type="button" class="ws-tab" data-ws-tab="extend" role="tab" onclick="wsToolsTab('extend')"><i class="fa-solid fa-arrow-trend-up"></i> {{ _('Bulk Extend') }}</button>
+            <button type="button" class="ws-tab" data-ws-tab="cleanup" role="tab" onclick="wsToolsTab('cleanup')"><i class="fa-solid fa-broom"></i> {{ _('Cleanup') }}</button>
+        </div>
 
-{% block body %}
+        <form method="POST" action="tools_defaults" class="ws-pane active" data-ws-pane="defaults"><input type="hidden" name="ws_return" class="ws-return">
+            <div class="modal-body">
+                <p class="ws-hint">{{ _('These values are filled in whenever a create form opens.') }}</p>
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><i class="fa-solid fa-user"></i> {{ _('Single user') }}</span>
+                        <span class="ws-section-note">{{ _('Create user') }}</span>
+                    </div>
+                    <div class="form-grid ws-grid-3">
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-database"></i> {{ _('Default data limit (GB)') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="default_volume" value="{{ ws_user_defaults.volume }}" min="0" step="0.01" inputmode="decimal">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-regular fa-calendar"></i> {{ _('Default expiry days') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="default_days" value="{{ ws_user_defaults.days }}" min="0">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-users"></i> {{ _('Default device limit') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="default_hwid" value="{{ ws_user_defaults.hwid }}" min="0">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><i class="fa-solid fa-layer-group"></i> {{ _('Bulk create') }}</span>
+                        <span class="ws-section-note">{{ _('Create users') }}</span>
+                    </div>
+                    <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-layer-group"></i> {{ _('Bulk create: default count') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="bulk_count" value="{{ ws_user_defaults.bulk_count }}" min="1">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ _('Bulk create: default prefix') }}</label>
+                        <input type="text" name="bulk_prefix" class="form-input" value="{{ ws_user_defaults.bulk_prefix }}" placeholder="User">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-shuffle"></i> {{ _('Name after the prefix') }}</label>
+                        <select name="bulk_name_mode" class="form-input" data-ws-select>
+                            <option value="random_alnum" {% if ws_user_defaults.bulk_name_mode == 'random_alnum' %}selected{% endif %}>{{ _('Random a3f9') }}</option>
+                            <option value="random_digits" {% if ws_user_defaults.bulk_name_mode == 'random_digits' %}selected{% endif %}>{{ _('Digits only 4821') }}</option>
+                            <option value="seq_alnum" {% if ws_user_defaults.bulk_name_mode == 'seq_alnum' %}selected{% endif %}>{{ _('In order a1, a2') }}</option>
+                            <option value="seq_digits" {% if ws_user_defaults.bulk_name_mode == 'seq_digits' %}selected{% endif %}>{{ _('In order 1, 2') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-database"></i> {{ _('Bulk create: default data limit (GB)') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="bulk_volume" value="{{ ws_user_defaults.bulk_volume }}" min="0" step="0.01" inputmode="decimal">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-regular fa-calendar"></i> {{ _('Bulk create: default expiry days') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="bulk_days" value="{{ ws_user_defaults.bulk_days }}" min="0">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-users"></i> {{ _('Bulk create: default device limit') }}</label>
+                        <div class="number-input-group">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" name="bulk_hwid" value="{{ ws_user_defaults.bulk_hwid }}" min="0">
+                            <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="closeModal('wsToolsModal')">{{ _('Cancel') }}</button><button type="submit" class="btn btn-green">{{ _('Save defaults') }}</button></div>
+        </form>
+
+        <form method="POST" action="tools_extend" class="ws-pane" data-ws-pane="extend"><input type="hidden" name="ws_return" class="ws-return">
+            <div class="modal-body">
+                <p class="ws-hint">{{ _('Leave a field at zero to skip it; only what you fill in changes.') }}</p>
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><i class="fa-solid fa-arrow-trend-up"></i> {{ _('Extension') }}</span>
+                        <span class="ws-section-note">{{ _('Time and volume') }}</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-regular fa-calendar-plus"></i> {{ _('Days to add') }}</label>
+                            <div class="number-input-group">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="extend_days" value="0" min="0">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-database"></i> {{ _('Gigabytes to add') }}</label>
+                            <div class="number-input-group">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="extend_gb" value="0" min="0" step="0.01" inputmode="decimal">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><i class="fa-solid fa-filter"></i> {{ _('Apply to') }}</span>
+                        <span class="ws-section-note">{{ _('Scope') }}</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <select name="extend_scope" class="form-input" data-ws-select>
+                                <option value="all">{{ _('All users') }}</option>
+                                <option value="active">{{ _('Active users') }}</option>
+                                <option value="expired">{{ _('Expired users') }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <p class="ws-hint" id="wsExtendPreview" data-total="{{ ws_tools_counts.total }}" data-active="{{ ws_tools_counts.active }}" data-expired="{{ ws_tools_counts.expired }}">{{ _('%(count)s users in this panel.', count=ws_tools_counts.total) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="closeModal('wsToolsModal')">{{ _('Cancel') }}</button><button type="submit" class="btn btn-green">{{ _('Apply to users') }}</button></div>
+        </form>
+
+        <form method="POST" action="tools_cleanup" class="ws-pane" data-ws-pane="cleanup"><input type="hidden" name="ws_return" class="ws-return">
+            <div class="modal-body">
+                <p class="ws-hint">{{ _('Deletes users whose expiry passed more than the given days ago. Users who expired yesterday stay.') }}</p>
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><i class="fa-regular fa-clock"></i> {{ _('Delete expired users') }}</span>
+                        <span class="ws-section-note">{{ _('Rule') }}</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label">{{ _('Expired for longer than (days)') }}</label>
+                            <div class="number-input-group">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="cleanup_days" value="30" min="0" oninput="wsCleanupPreview()">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><i class="fa-solid fa-list-check"></i> {{ _('Preview') }}</span>
+                        <span class="ws-section-note">{{ _('Count') }}</span>
+                    </div>
+                    <p class="ws-hint" id="wsCleanupPreview" data-template="{{ _('%s users would be deleted.') }}" data-cleanup="{{ ws_tools_counts.cleanup }}"></p>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="closeModal('wsToolsModal')">{{ _('Cancel') }}</button><button type="submit" class="btn btn-danger" onclick="return confirm({{ _('Delete these users permanently?') | tojson }})"><i class="fa-solid fa-trash"></i> {{ _('Delete expired users') }}</button></div>
+        </form>
+    </div>
+</div>
+
 <style>
 /* 💡 Custom Text Selection Color */
         ::selection { background-color: rgb(var(--ws-a-600) / 0.4); color: #fff; }{# watashi v12.3.44dev: palette colour #}
@@ -256,7 +440,46 @@
         .btn-green:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
 
         /* 💡 حل مشکل مخفی شدن منو زیر جدول با z-index: 100 */
-        .table-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; position: relative; z-index: 100; }
+        .table-toolbar { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; position: relative; z-index: 100; }
+        .page-head { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 10px; }
+        .dashboard-body:has(> .page-head) { padding-top: 24px; }
+        @media (max-width: 768px) { .dashboard-body:has(> .page-head) { padding-top: 16px !important; }  .page-head { margin-bottom: 32px; } }
+        @media (max-width: 480px) { .dashboard-body:has(> .page-head) { padding-top: 12px !important; } }
+        .page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .page-actions .btn { padding: 10px 18px; font-weight: 600; }
+        /* watashi v12.3.65dev: the Advanced Tools button stands a bit apart from
+           the two create buttons so it is not pressed by accident. */
+        .page-actions .ws-tools-open { margin-inline-start: 24px; }
+        .ws-tabs { display: flex; flex: none; min-height: 44px; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--border-color); overflow-x: auto; }
+        .ws-tab { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--text-muted); padding: 12px 14px; font: inherit; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; transition: color .2s ease, border-color .2s ease; }
+        .ws-tab:hover { color: var(--text-main); }
+        .ws-tab.active { color: var(--primary-green); border-bottom-color: var(--primary-green); }
+        .ws-pane { display: none; }
+        .ws-pane.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        .ws-pane .modal-body { min-height: 0; }
+        .ws-pane .modal-footer { flex: none; }
+        .ws-hint { color: var(--text-muted); font-size: 12px; line-height: 1.7; margin: 0 0 14px; }
+        .ws-pane .form-grid { margin-top: 0; }
+        .ws-section { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: rgba(127,127,127,.045); }
+        .ws-section:last-child { margin-bottom: 0; }
+        .ws-section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed var(--border-color); }
+        .ws-section-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .ws-section-title i { color: rgb(var(--ws-a-500)); }
+        .ws-section-note { margin-inline-start: auto; font-size: 11.5px; color: var(--text-muted); }
+        .ws-section .form-grid { gap: 12px 16px; }
+        .ws-section .form-group { margin-bottom: 0; }
+        .ws-section .ws-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .modal-body .form-grid.ws-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        /* dropdowns are drawn by the panel: see static/css/watashi-shell.css */
+        @media (max-width: 600px) {
+            .ws-section .ws-grid-3 { grid-template-columns: 1fr; }
+            .modal-body .form-grid.ws-grid-3 { grid-template-columns: 1fr !important; }
+            .ws-section .form-grid > .form-group:last-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 600px) {
+            .page-actions .ws-tools-open { margin-inline-start: 0; }
+            .ws-tab { padding: 11px 10px; font-size: 12px; gap: 6px; }
+        }
         .search-box { display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 10px; width: 300px; transition: all 0.3s ease; box-shadow: var(--card-shadow); }
         .search-box:focus-within { border-color: var(--primary-purple); }
         {# watashi v12.2.130ci: the magnifier used to be a bare icon. It is a real
@@ -274,7 +497,7 @@
         .search-go:focus-visible { outline: none; color: var(--primary-purple); border-color: var(--primary-purple); }
         .search-go:active { transform: scale(0.94); }
         .search-box input { background: transparent; border: none; color: var(--text-main); width: 100%; outline: none; font-size: 14px; }
-        .filter-group { display: flex; gap: 10px; align-items: center; }
+        .filter-group { display: flex; gap: 10px; align-items: center; margin-inline-start: auto; }
         
         .dropdown-container { position: relative; user-select: none; }
         .dropdown-trigger { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 15px; border-radius: 10px; font-size: 13px; cursor: pointer; transition: all 0.3s; min-width: 130px; box-shadow: var(--card-shadow); }
@@ -312,8 +535,8 @@
         /* --- SMOOTH ACCORDION --- */
         .detail-row { display: none; }
         .detail-cell { padding: 0 !important; border: none !important; white-space: normal !important; }
-        .detail-wrapper { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.35s ease-in-out, opacity 0.35s ease-in-out; }
-        .detail-wrapper.open { grid-template-rows: 1fr; opacity: 1; }
+        .detail-wrapper { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.35s ease-in-out, opacity 0.35s ease-in-out, visibility 0.35s; }
+        .detail-wrapper.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
         .detail-inner { overflow: hidden; }
         .detail-container { background-color: var(--bg-detail); margin: 0 10px 10px 10px; border-radius: 0 0 12px 12px; padding: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; border: 1px solid var(--border-color); border-top: none; align-items: start; }
         .detail-item { display: flex; flex-direction: column; gap: 8px; height: 100%; } .detail-item:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { border-right: 1px solid var(--border-color); padding-right: 15px; } .detail-item:where(:root[dir="rtl"], :root[dir="rtl"] *) { border-left: 1px solid var(--border-color); padding-left: 15px; }{# watashi v12.3.44dev: right-to-left twin #}
@@ -443,7 +666,7 @@
 
         .info-banner { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; padding: 15px 20px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; backdrop-filter: blur(5px); color: var(--text-main); font-size: 13px; line-height: 1.6; }
         .info-banner i.fa-circle-info { color: var(--primary-blue); font-size: 20px; }
-        .info-banner .sync-btn { background: var(--primary-blue); color: #fff; border: none; padding: 4px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; margin: 0 5px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+        .info-banner .sync-btn { background: #1d4ed8; color: #fff; border: none; padding: 4px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; margin: 0 5px; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
         .info-banner .sync-btn:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); }
 
         .pagination { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; color: var(--text-muted); font-size: 13px; }
@@ -461,9 +684,14 @@
         .icon-btn-form:hover { color: var(--primary-purple); border-color: var(--primary-purple); transform: translateY(-2px); }
 
         /* --- SMOOTH MODALS --- */
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px); z-index: 6000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75)); backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); z-index: 6000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0.3s ease; }
         .modal-overlay.show { visibility: visible; opacity: 1; }
-        .modal-box { background-color: var(--bg-modal); width: 90%; max-width: 600px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transform: scale(0.95) translateY(20px); opacity: 0; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease; max-height: 90vh; display: flex; flex-direction: column; }
+
+        /* watashi v12.3.54dev: blur restored - it was never the cause of the
+           blank modal body (the scroll-bar animation in watashi-ui.js was). */
+        .modal-overlay { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+        
+        .modal-box { background-color: var(--bg-modal); width: 90%; max-width: 600px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); opacity: 0; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease; position: relative; z-index: 1; transform: scale(0.95) translateY(20px); max-height: 90vh; display: flex; flex-direction: column; }
         .modal-overlay.show .modal-box { transform: scale(1) translateY(0); opacity: 1; }
         .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
         .modal-title { font-size: 18px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
@@ -473,7 +701,7 @@
         .modal-body::-webkit-scrollbar { width: 6px; }
         .modal-body::-webkit-scrollbar-track { background: transparent; }
         .modal-body::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 10px; }
-        #bulkCreateModal .modal-body { overflow: visible !important; } #bulkCreateModal:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) .modal-body { padding: 24px 30px 24px 18px !important; } #bulkCreateModal:where(:root[dir="rtl"], :root[dir="rtl"] *) .modal-body { padding: 24px 18px 24px 30px !important; }{# watashi v12.3.44dev: right-to-left twin #}
+        #bulkCreateModal:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) .modal-body { padding: 24px 30px 24px 18px !important; } #bulkCreateModal:where(:root[dir="rtl"], :root[dir="rtl"] *) .modal-body { padding: 24px 18px 24px 30px !important; }{# watashi v12.3.44dev: right-to-left twin #}
         /* watashi v12.2.130bm: on a phone the form is taller than the screen, so a
            body that cannot scroll pushes Create and Close out of sight. Here the
            body scrolls again, the window is measured against the height the
@@ -528,6 +756,8 @@
         @media (max-width: 768px) {
 
             .table-toolbar { flex-direction: column; align-items: stretch; }
+            .page-actions { width: 100%; }
+            .page-actions .btn { flex: 1; justify-content: center; }
             .search-box { width: 100%; }
             {# watashi v12.2.130ci: on a phone the chip keeps its dot and loses the words
                watashi v12.2.130co: so the dot has to carry the answer by itself. It is
@@ -604,6 +834,11 @@
         /* Force 2 columns for modal forms on desktop */
         .modal-body .form-grid { grid-template-columns: 1fr 1fr !important; }
         .modal-body .form-grid .full-width { grid-column: span 2 !important; }
+        /* two columns must shrink instead of pushing inputs out of a phone-width modal */
+        .modal-body .form-grid > *,
+        .modal-body .form-grid input,
+        .modal-body .form-grid .number-input-group { min-width: 0; }
+        .modal-body .form-grid .number-input-group input { width: 100%; }
         
         @media (max-width: 768px) {
 
@@ -700,6 +935,16 @@
 </style>
 
             
+            {% if ws_can('user_add') %}
+            <div class="page-head animated-item delay-1">
+                <div class="page-actions">
+                    <button type="button" class="btn btn-green" onclick="openModal('createUserModal')"><i class="fa-solid fa-plus"></i> {{ _('Create User') }}</button>
+                    <button type="button" class="btn btn-outline" onclick="openModal('bulkCreateModal')"><i class="fa-solid fa-layer-group"></i> {{ _('Bulk Create') }}</button>
+                    {# watashi v12.3.65dev: its own button, set a little apart from the two create buttons #}
+                    <button type="button" class="btn btn-outline ws-tools-open" onclick="wsOpenTools()"><i class="fa-solid fa-sliders"></i> {{ _('Advanced Tools') }}</button>
+                </div>
+            </div>
+            {% endif %}
             <div class="table-toolbar animated-item delay-1">
                 <div style="display: flex; align-items: center;">
                 <form method="GET" action="{{ return_url }}" class="search-box">
@@ -1825,8 +2070,16 @@
         })();
 
         // Modal Logic
+        window.WS_CONFIRM_WORDS = Object.assign({}, window.WS_CONFIRM_WORDS, {
+            remove: {{ _('Delete') | tojson }},
+            cancel: {{ _('Cancel') | tojson }},
+            confirm: {{ _('Confirm') | tojson }},
+            title: {{ _('Please confirm') | tojson }}
+        });
+
         function openModal(modalId) {
             document.getElementById(modalId).classList.add('show');
+            wsApplyDefaults(modalId);  /* watashi v12.3.65dev: start from the saved defaults */
             if (modalId === 'createUserModal') {
                 const u = document.getElementById('createUuidInput');
                 if (u && window.crypto && crypto.randomUUID) u.value = crypto.randomUUID();
@@ -1835,10 +2088,67 @@
         function closeModal(modalId) {
             document.getElementById(modalId).classList.remove('show');
         }
+
+        // watashi v12.3.65dev: Advanced Tools — one modal with three tabs.
+        window.WS_USER_DEFAULTS = {{ ws_user_defaults | tojson }};
+        function wsApplyDefaults(modalId) {
+            var d = window.WS_USER_DEFAULTS || {};
+            var modal = document.getElementById(modalId);
+            if (!modal) return;
+            function set(name, value) {
+                if (value === undefined || value === null || value === '') return;
+                var input = modal.querySelector('[name="' + name + '"]');
+                if (input) input.value = value;
+            }
+            if (modalId === 'createUserModal') {
+                set('usage_limit_GB', d.volume);
+                set('package_days', d.days);
+                set('hwid_limit', d.hwid);
+            } else if (modalId === 'bulkCreateModal') {
+                set('count', d.bulk_count);
+                set('name_prefix', d.bulk_prefix || 'User');
+                set('usage_limit_GB', d.bulk_volume);
+                set('package_days', d.bulk_days);
+                set('hwid_limit', d.bulk_hwid);
+            }
+        }
+        function wsToolsTab(name) {
+            document.querySelectorAll('#wsToolsModal .ws-tab').forEach(function (tab) {
+                tab.classList.toggle('active', tab.dataset.wsTab === name);
+            });
+            document.querySelectorAll('#wsToolsModal .ws-pane').forEach(function (pane) {
+                pane.classList.toggle('active', pane.dataset.wsPane === name);
+            });
+            if (name === 'cleanup') wsCleanupPreview();
+        }
+        function wsOpenTools() {
+            openModal('wsToolsModal');
+            wsToolsTab('defaults');
+        }
+        function wsCleanupPreview() {
+            var el = document.getElementById('wsCleanupPreview');
+            if (!el) return;
+            var input = document.querySelector('#wsToolsModal input[name="cleanup_days"]');
+            var days = Math.max(0, parseInt((input && input.value) || 0, 10) || 0);
+            fetch('tools_preview?days=' + days, { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (!d || !d.ok) return;
+                    el.textContent = (el.dataset.template || '%s').replace('%s', d.cleanup).replace('{}', d.cleanup);
+                })
+                .catch(function () {});
+        }
         window.addEventListener('click', (e) => {
             if (e.target.classList.contains('modal-overlay')) {
                 e.target.classList.remove('show');
             }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const open = document.querySelectorAll('.modal-overlay.show');
+            if (!open.length) return;
+            open[open.length - 1].classList.remove('show');
+            e.stopPropagation();
         });
 
         // Custom Dropdown Logic

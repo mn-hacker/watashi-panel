@@ -25,7 +25,22 @@ from loguru import logger
 # watashi v12.2.129: _v155 adds warp_presets, which the Nodes page and
 # both routing templates read to decide what goes behind a node.
 # watashi v12.3.41dev: _v159 adds the two switches of the advanced mode.
-MAX_DB_VERSION = 161  # watashi v12.3.57dev
+MAX_DB_VERSION = 163  # watashi v12.3.66dev
+
+
+def _v163(child_id):
+    # watashi v12.3.66dev: a domain that belongs to a node, and the configs the
+    # node builds for itself. Both columns are guarded like _v161.
+    add_column(Domain.node_owner)
+    add_column(CustomInbound.node_name)
+    for table in (Domain.__table__.name, CustomInbound.__table__.name):
+        col = 'node_owner' if table == Domain.__table__.name else 'node_name'
+        try:
+            db_execute(f"UPDATE `{table}` SET `{col}`='' WHERE `{col}` IS NULL", commit=True)
+        except BaseException as e:
+            db.session.rollback()
+            logger.debug(f'watashi: cannot settle {table}.{col}: {e}')
+    logger.info("Added the node owner of a domain and the node of an inbound")
 
 def _v150(child_id):
     # watashi v12.2.97: the salamander obfs password was the panel's own
@@ -226,6 +241,18 @@ def _v140(child_id):
         db.session.rollback()  # watashi v12.2.70
         pass
     logger.info("Added the per-admin data limit column")
+
+
+def _v162(child_id):
+    # watashi v12.3.80dev: per-device usage on the device table (estimate,
+    # see models.hwid.distribute_device_usage). Rows start at 0.
+    add_column(UserHWID.usage_bytes)
+    try:
+        db_execute(f'UPDATE {UserHWID.__table__.name} SET usage_bytes=0 WHERE usage_bytes IS NULL', commit=True)
+    except BaseException as e:
+        db.session.rollback()
+        logger.debug(f'watashi: cannot settle the device usage column: {e}')
+    logger.info("Added the per-device usage column")
 
 
 def _v161(child_id):
@@ -1997,6 +2024,18 @@ def ws_ensure_routing_rule_table():
         logger.warning(f"watashi: the routing_rule table could not be checked ({problem})")
 
 
+def ws_ensure_ws_setting_table():
+    """watashi v12.3.80dev: the key/value store behind the advanced tools' user
+    defaults. Same story as the tables above: made by create_all() only while an
+    upgrade is due, so a database already at the newest number gets it here."""
+    try:
+        from watashipanel.models.ws_setting import WsSetting
+        WsSetting.__table__.create(db.engine, checkfirst=True)
+    except Exception as problem:
+        db.session.rollback()
+        logger.warning(f"watashi: the ws_setting table could not be checked ({problem})")
+
+
 def _ws_schema_present():
     """watashi v12.2.130h: whether there is anything to repair yet.
 
@@ -2050,6 +2089,8 @@ def _ws_init_db():
         ws_ensure_custom_outbound_table()
         # watashi v12.3.56dev: same story for the hand built routing rules.
         ws_ensure_routing_rule_table()
+        # watashi v12.3.80dev: the defaults of the advanced tools.
+        ws_ensure_ws_setting_table()
         # watashi v12.3.64dev: the per-user daily usage snapshots the monitoring
         # modal's 7-day wave reads — same story as the three tables above.
         try:

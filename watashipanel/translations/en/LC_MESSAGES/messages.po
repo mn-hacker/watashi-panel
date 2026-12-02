@@ -7598,188 +7598,668 @@ msgstr "Turn on the device limit"
 msgid "This page tracks every device on its own, even with the device limit off. The parts below only work while the limit is on: blocking extra devices, the \"device not supported\" lockout and the over-limit marks."
 msgstr "This page tracks every device on its own, even with the device limit off. The parts below only work while the limit is on: blocking extra devices, the \"device not supported\" lockout and the over-limit marks."
 
-msgid "Last online"
-msgstr "Last online"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Iran-side tunnel"
+msgstr "A new Iran-side tunnel"
 
-msgid "Last seen"
-msgstr "Last seen"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A new Kharej-side tunnel"
+msgstr "A new Kharej-side tunnel"
 
-msgid "Outbounds"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "A port is needed."
+msgstr "A port is needed."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"After Iran setup, create a Kharej tunnel below using the same port and "
+"token."
 msgstr ""
+"After Iran setup, create a Kharej tunnel below using the same port and "
+"token."
 
-msgid "New Outbound"
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "At least one config port is needed."
+msgstr "At least one config port is needed."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Build"
+msgstr "Build"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Change what you need; the file is written again and the tunnel restarted."
+msgstr "Change what you need; the file is written again and the tunnel restarted."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Delete the tunnel @ID@"
+msgstr "Delete the tunnel @ID@"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Done."
+msgstr "Done."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Edit the tunnel @ID@"
+msgstr "Edit the tunnel @ID@"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server starts."
+msgstr "Every tunnel on this server starts."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops and the core is removed."
+msgstr "Every tunnel on this server stops and the core is removed."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Every tunnel on this server stops."
+msgstr "Every tunnel on this server stops."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Make sure both servers use the same tunnel port, config ports, and token."
+msgstr "Make sure both servers use the same tunnel port, config ports, and token."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Nothing to do: no tunnel has been built yet."
+msgstr "Nothing to do: no tunnel has been built yet."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remove the Rathole core"
+msgstr "Remove the Rathole core"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Restart the tunnel @ID@"
+msgstr "Restart the tunnel @ID@"
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Something went wrong."
+msgstr "Something went wrong."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of the Iran server is needed."
+msgstr "The address of the Iran server is needed."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The address of this part could not be built."
+msgstr "The address of this part could not be built."
+
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid ""
+"The config is deleted and the tunnel stops for good. This cannot be "
+"undone."
 msgstr ""
+"The config is deleted and the tunnel stops for good. This cannot be "
+"undone."
 
-msgid "Edit Outbound"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The copy failed."
+msgstr "The copy failed."
 
-msgid "Delete this outbound?"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The port must be a number between 1 and 65535."
+msgstr "The port must be a number between 1 and 65535."
 
-msgid "The core accepts this outbound"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "The tunnel stops for a moment and starts again. Open connections drop."
+msgstr "The tunnel stops for a moment and starts again. Open connections drop."
 
-msgid "Outbound not found"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Iran side: it waits for the Kharej server to connect."
+msgstr "This server is the Iran side: it waits for the Kharej server to connect."
 
-msgid "outbound.address.required"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "This server is the Kharej side: it connects to the Iran server."
+msgstr "This server is the Kharej side: it connects to the Iran server."
 
-msgid "outbound.port.range"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn off"
+msgstr "Turn off"
 
-msgid "outbound.tag.required"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Turn on"
+msgstr "Turn on"
 
-msgid "outbound.tag.taken"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Comma-separated ports to forward"
+msgstr "Comma-separated ports to forward"
 
-msgid "outbound.tag.reserved"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Config Ports"
+msgstr "Config Ports"
 
-msgid "outbound.protocol.xray_only"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Configured Tunnels"
+msgstr "Configured Tunnels"
 
-msgid "outbound.network.bad"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Enable after save"
+msgstr "Enable after save"
 
-msgid "outbound.security.bad"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "IP address of Iran server"
+msgstr "IP address of Iran server"
 
-msgid "xray does not accept this outbound:"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Iran Server IP"
+msgstr "Iran Server IP"
 
-msgid "sing-box does not accept this outbound:"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Port for tunnel communication"
+msgstr "Port for tunnel communication"
 
-msgid "Total usage"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Remote"
+msgstr "Remote"
 
-msgid "Connected devices"
-msgstr ""
+#: ../watashipanel/panel/admin/templates/tunnel_management.html
+msgid "Tunnel Port"
+msgstr "Tunnel Port"
 
-msgid "Allow insecure TLS"
-msgstr "Allow insecure TLS"
+msgid "A node is an exit this server can send traffic through. Nothing goes through a node unless you say so here, and the local sites keep going through it so the real address of this server stays out of sight."
+msgstr "A node is an exit this server can send traffic through. Nothing goes through a node unless you say so here, and the local sites keep going through it so the real address of this server stays out of sight."
 
-msgid "Deleted"
-msgstr "Deleted"
+msgid "AI services"
+msgstr "AI services"
 
-msgid "Encryption method"
-msgstr "Encryption method"
+msgid "Add a WireGuard node"
+msgstr "Add a WireGuard node"
 
-msgid "Remark"
-msgstr "Remark"
+msgid "Add node"
+msgstr "Add node"
 
-msgid "Tag"
-msgstr "Tag"
+msgid "Apply the settings so this change reaches the running configs."
+msgstr "Apply the settings so this change reaches the running configs."
 
-msgid "The hand built outbounds of the advanced mode. An outbound sends nothing by itself; the traffic reaches it through the routing rules."
-msgstr "The hand built outbounds of the advanced mode. An outbound sends nothing by itself; the traffic reaches it through the routing rules."
+msgid "Asking for a new exit IP, this takes a minute."
+msgstr "Asking for a new exit IP, this takes a minute."
 
-msgid "Routing"
-msgstr "Routing"
+msgid "Automatic"
+msgstr "Automatic"
 
-msgid "New Rule"
-msgstr "New Rule"
+msgid "Behind this node"
+msgstr "Behind this node"
 
-msgid "Edit Rule"
-msgstr "Edit Rule"
+msgid "Bringing the node up..."
+msgstr "Bringing the node up..."
 
-msgid "Delete this rule?"
-msgstr "Delete this rule?"
+msgid "Change IP"
+msgstr "Change IP"
 
-msgid "Rule not found"
-msgstr "Rule not found"
+msgid "Cloudflare over MASQUE (HTTP/3), through the watashi-masque engine"
+msgstr "Cloudflare over MASQUE (HTTP/3), through the watashi-masque engine"
 
-msgid "Match"
-msgstr "Match"
+msgid "Cloudflare twice over, through the warp-plus engine"
+msgstr "Cloudflare twice over, through the warp-plus engine"
 
-msgid "Target"
-msgstr "Target"
+msgid "Cloudflare, through the warp-plus engine"
+msgstr "Cloudflare, through the warp-plus engine"
 
-msgid "Domains"
-msgstr "Domains"
+msgid "Coming soon"
+msgstr "Coming soon"
 
-msgid "Ports"
-msgstr "Ports"
+msgid "Country it comes out of"
+msgstr "Country it comes out of"
 
-msgid "Inbound tags"
-msgstr "Inbound tags"
+msgid "DNS of the engine"
+msgstr "DNS of the engine"
+
+msgid "Design, fonts, speed tests and the small tools."
+msgstr "Design, fonts, speed tests and the small tools."
+
+msgid "Developer sites, custom ROMs and game modding."
+msgstr "Developer sites, custom ROMs and game modding."
+
+msgid "Developers and ROMs"
+msgstr "Developers and ROMs"
+
+msgid "Edit the conf"
+msgstr "Edit the conf"
+
+msgid "Edit the node"
+msgstr "Edit the node"
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Engine"
+msgstr "Engine"
+
+msgid "Engine mode"
+msgstr "Engine mode"
+
+msgid "Engine settings"
+msgstr "Engine settings"
+
+msgid "Engine settings of this node"
+msgstr "Engine settings of this node"
+
+msgid "Every connection of every user leaves through this node."
+msgstr "Every connection of every user leaves through this node."
+
+msgid "Every connection of every user leaves through this node. It is the slowest of the choices and the easiest to notice."
+msgstr "Every connection of every user leaves through this node. It is the slowest of the choices and the easiest to notice."
 
 msgid "Everything"
 msgstr "Everything"
 
-msgid "None"
-msgstr "None"
+msgid "Everything else leaves this server directly."
+msgstr "Everything else leaves this server directly."
 
-msgid "rule.target.required"
-msgstr "the target is required"
+msgid "Everything that goes through it will leave this server directly, with the real address of this server."
+msgstr "Everything that goes through it will leave this server directly, with the real address of this server."
 
-msgid "rule.core.bad"
-msgstr "the core is not a valid choice"
+msgid "Exit IP"
+msgstr "Exit IP"
 
-msgid "rule.network.bad"
-msgstr "the network is not a valid choice"
+msgid "Find the best endpoint"
+msgstr "Find the best endpoint"
 
-msgid "rule.protocol.bad"
-msgstr "the protocol is not a valid choice"
+msgid "Google"
+msgstr "Google"
 
-msgid "rule.protocol.xray_only"
-msgstr "this protocol is xray only"
+msgid "IP version"
+msgstr "IP version"
 
-msgid "rule.ports.bad"
-msgstr "the ports do not look like 443 or 8000-9000"
+msgid "Iranian sites go through the node on purpose, so the real address of this server never touches them and never gets blocked. Switched off they are refused instead, never sent out directly."
+msgstr "Iranian sites go through the node on purpose, so the real address of this server never touches them and never gets blocked. Switched off they are refused instead, never sent out directly."
 
-msgid "rule.domain.bad"
-msgstr "one of the domains does not look right"
+msgid "It has to be a plain http address, an IP for preference. Measured on this panel: an https address here keeps the node from ever coming up."
+msgstr "It has to be a plain http address, an IP for preference. Measured on this panel: an https address here keeps the node from ever coming up."
 
-msgid "rule.ip.bad"
-msgstr "one of the IPs does not look right"
+msgid "Latin letters, digits, - or _. This name becomes the exit choice of the inbounds."
+msgstr "Latin letters, digits, - or _. This name becomes the exit choice of the inbounds."
 
-msgid "rule.match.required"
-msgstr "at least one match field is required"
+msgid "Local sites"
+msgstr "Local sites"
 
-msgid "The hand built routing rules of the advanced mode. The rules run top down: the first rule that matches a connection sends it to its target and the rest are skipped."
-msgstr "The hand built routing rules of the advanced mode. The rules run top down: the first rule that matches a connection sends it to its target and the rest are skipped."
+msgid "MASQUE (HTTP/3)"
+msgstr "MASQUE (HTTP/3)"
 
-msgid "Connect"
-msgstr "Connect"
+msgid "More nodes"
+msgstr "More nodes"
 
-msgid "Failed"
-msgstr "Failed"
+msgid "Netflix, Spotify, TikTok and the anime sites."
+msgstr "Netflix, Spotify, TikTok and the anime sites."
 
-msgid "Live connect test"
-msgstr "Live connect test"
+msgid "Node"
+msgstr "Node"
 
-msgid "Fallbacks"
-msgstr "Fallbacks"
+msgid "Node name"
+msgstr "Node name"
 
-msgid "Fallbacks placeholder"
-msgstr "tag1, tag2 — tried in order when this outbound fails"
+msgid "None yet"
+msgstr "None yet"
 
-msgid "The outbound did not answer"
-msgstr "The outbound did not answer"
+msgid "Nothing to show yet."
+msgstr "Nothing to show yet."
 
-msgid "Unknown outbound tags: "
-msgstr "Unknown outbound tags: "
+msgid "One domain per line. Every subdomain of it follows."
+msgstr "One domain per line. Every subdomain of it follows."
 
-msgid "The core refused this outbound"
-msgstr "The core refused this outbound"
+msgid "One thing at a time. This node is still working on the last one."
+msgstr "One thing at a time. This node is still working on the last one."
 
-msgid "Build it field by field, the way x-ui and Marzban do it. Saving applies only this core once, for about a second."
-msgstr ""
+msgid "Only what I pick"
+msgstr "Only what I pick"
 
-msgid "Test it with the real core before saving"
-msgstr ""
+msgid "OpenAI and the sites that sit next to it."
+msgstr "OpenAI and the sites that sit next to it."
 
-msgid "The exit a routing rule hands its traffic to. The outbound sends nothing by itself; a rule reaches it by tag."
-msgstr ""
+msgid "Optional. With a key the node runs as WARP+, which is usually faster. Leave it empty to go back to the free account."
+msgstr "Optional. With a key the node runs as WARP+, which is usually faster. Leave it empty to go back to the free account."
 
-msgid "The live test asks the exit for its real IP and country"
-msgstr ""
+msgid "Paste the conf a provider or your own peer server gave you; the node becomes a real exit the inbounds can pick."
+msgstr "Paste the conf a provider or your own peer server gave you; the node becomes a real exit the inbounds can pick."
 
-msgid "A hand built rule decides which connection takes which exit. The cores match from the top down, so order matters."
-msgstr ""
+msgid "Paste the whole conf; PrivateKey, Address and the Peer Endpoint are needed. Everything else (DNS, MTU, keepalive, PresharedKey) is read and kept too."
+msgstr "Paste the whole conf; PrivateKey, Address and the Peer Endpoint are needed. Everything else (DNS, MTU, keepalive, PresharedKey) is read and kept too."
 
-msgid "First match wins — keep the narrow rules on top"
-msgstr ""
+msgid "Pick IPv4 if this server has no working IPv6."
+msgstr "Pick IPv4 if this server has no working IPv6."
+
+msgid "Plain WARP"
+msgstr "Plain WARP"
+
+msgid "Probing the node..."
+msgstr "Probing the node..."
+
+msgid "Provider"
+msgstr "Provider"
+
+msgid "Psiphon (cfon)"
+msgstr "Psiphon (cfon)"
+
+msgid "Psiphon working"
+msgstr "Psiphon working"
+
+msgid "Psiphon, through the warp-plus engine"
+msgstr "Psiphon, through the warp-plus engine"
+
+msgid "Readiness address"
+msgstr "Readiness address"
+
+msgid "Reddit, Snapchat and the small social sites."
+msgstr "Reddit, Snapchat and the small social sites."
+
+msgid "Remove the node"
+msgstr "Remove the node"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Save and restart the node"
+msgstr "Save and restart the node"
+
+msgid "Save node"
+msgstr "Save node"
+
+msgid "Show the sites in this group"
+msgstr "Show the sites in this group"
+
+msgid "Sites you add by hand"
+msgstr "Sites you add by hand"
+
+msgid "Social"
+msgstr "Social"
+
+msgid "Still running. You can leave this page, the work carries on."
+msgstr "Still running. You can leave this page, the work carries on."
+
+msgid "Streaming and anime"
+msgstr "Streaming and anime"
+
+msgid "Switch this node off?"
+msgstr "Switch this node off?"
+
+msgid "Switching the node off..."
+msgstr "Switching the node off..."
+
+msgid "Test this node"
+msgstr "Test this node"
+
+msgid "The conf file"
+msgstr "The conf file"
+
+msgid "The next exits land on this page, beside WARP."
+msgstr "The next exits land on this page, beside WARP."
+
+msgid "The node could not be saved."
+msgstr "The node could not be saved."
+
+msgid "The node has a new exit IP."
+msgstr "The node has a new exit IP."
+
+msgid "The official WARP client as a spare"
+msgstr "The official WARP client as a spare"
+
+msgid "This rule-set covers:"
+msgstr "This rule-set covers:"
+
+msgid "This server, without the node"
+msgstr "This server, without the node"
+
+msgid "This usually takes 10 to 40 seconds."
+msgstr "This usually takes 10 to 40 seconds."
+
+msgid "Tick what rides behind Warp"
+msgstr "Tick what rides behind Warp"
+
+msgid "Tools and design"
+msgstr "Tools and design"
+
+msgid "Tunnel address"
+msgstr "Tunnel address"
+
+msgid "WARP in WARP (gool)"
+msgstr "WARP in WARP (gool)"
+
+msgid "WARP in WARP takes one more hop and is usually the steadier of the two. Psiphon lets you pick which country the traffic comes out of. MASQUE rides HTTP/3 on port 443, the hardest of the four to block."
+msgstr "WARP in WARP takes one more hop and is usually the steadier of the two. Psiphon lets you pick which country the traffic comes out of. MASQUE rides HTTP/3 on port 443, the hardest of the four to block."
+
+msgid "What does this rule-set cover"
+msgstr "What does this rule-set cover"
+
+msgid "What goes through"
+msgstr "What goes through"
+
+msgid "What goes through this node"
+msgstr "What goes through this node"
+
+msgid "What the node said"
+msgstr "What the node said"
+
+msgid "Where it comes out"
+msgstr "Where it comes out"
+
+msgid "WireGuard nodes"
+msgstr "WireGuard nodes"
+
+msgid "With this on, the engine looks for a reachable address by itself every time it starts, which is also what makes a new exit IP possible."
+msgstr "With this on, the engine looks for a reachable address by itself every time it starts, which is also what makes a new exit IP possible."
+
+msgid "Working"
+msgstr "Working"
+
+msgid "Working on it..."
+msgstr "Working on it..."
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "not installed"
+msgstr "not installed"
+
+msgid "not known yet"
+msgstr "not known yet"
+
+msgid "rule-set"
+msgstr "rule-set"
+
+msgid "Remove"
+msgstr "Remove"
+
+msgid "Saved."
+msgstr "Saved."
+
+msgid "Search, Play, YouTube and the rest of the Google services."
+msgstr "Search, Play, YouTube and the rest of the Google services."
+
+msgid "Send everything through this node?"
+msgstr "Send everything through this node?"
+
+msgid "Send traffic through this node"
+msgstr "Send traffic through this node"
+
+msgid "Show the log"
+msgstr "Show the log"
+
+msgid "That did not work."
+msgstr "That did not work."
+
+msgid "WARP+ key"
+msgstr "WARP+ key"
+
+msgid "WARP+ working"
+msgstr "WARP+ working"
+
+msgid "Node config"
+msgstr "Node config"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Multi-location configs"
+msgstr "Multi-location configs"
+
+msgid "Drop the .conf file here, or click to choose it"
+msgstr "Drop the .conf file here, or click to choose it"
+
+msgid "or paste it here"
+msgstr "or paste it here"
+
+msgid "Roles of this node"
+msgstr "Roles of this node"
+
+msgid "Exit"
+msgstr "Exit"
+
+msgid "The sites picked on the card go out of this node's address."
+msgstr "The sites picked on the card go out of this node's address."
+
+msgid "Multi-location"
+msgstr "Multi-location"
+
+msgid "Make configs of its own for this node; each one sends every site, or only the picked ones, through the node."
+msgstr "Make configs of its own for this node; each one sends every site, or only the picked ones, through the node."
+
+msgid "DNS"
+msgstr "DNS"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "Keepalive (seconds)"
+msgstr "Keepalive (seconds)"
+
+msgid "The domain of this node"
+msgstr "The domain of this node"
+
+msgid "The domain stays out of every normal config: the Domains page lists it with a badge of its node."
+msgstr "The domain stays out of every normal config: the Domains page lists it with a badge of its node."
+
+msgid "Save settings"
+msgstr "Save settings"
+
+msgid "Each config is a separate address of this node. It is offered on the node's domain and port, and the Inbounds page never lists it."
+msgstr "Each config is a separate address of this node. It is offered on the node's domain and port, and the Inbounds page never lists it."
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Sites (empty means all)"
+msgstr "Sites (empty means all)"
+
+msgid "Save config"
+msgstr "Save config"
+
+msgid "Add config"
+msgstr "Add config"
+
+msgid "That file is larger than a conf file ever is."
+msgstr "That file is larger than a conf file ever is."
+
+msgid "Save the node first, then its settings."
+msgstr "Save the node first, then its settings."
+
+msgid "Pick at least one role for the node."
+msgstr "Pick at least one role for the node."
+
+msgid "No config yet. Add one, and its address is served on the node's domain."
+msgstr "No config yet. Add one, and its address is served on the node's domain."
+
+msgid "Remove this config of the node?"
+msgstr "Remove this config of the node?"
+
+msgid "The domain is not a domain name."
+msgstr "The domain is not a domain name."
+
+msgid "This domain already belongs to another row."
+msgstr "This domain already belongs to another row."
+
+msgid "That is not a role this page knows."
+msgstr "That is not a role this page knows."
+
+msgid "The DNS of a node has to be an IP address."
+msgstr "The DNS of a node has to be an IP address."
+
+msgid "The MTU is a number from 576 to 1500."
+msgstr "The MTU is a number from 576 to 1500."
+
+msgid "The keepalive is a number of seconds, 0 turns it off."
+msgstr "The keepalive is a number of seconds, 0 turns it off."
+
+msgid "This node is not a multi-location node. Turn that role on in its settings first."
+msgstr "This node is not a multi-location node. Turn that role on in its settings first."
+
+msgid "This config does not belong to this node."
+msgstr "This config does not belong to this node."
+
+msgid "Pick a protocol from the list."
+msgstr "Pick a protocol from the list."
+
+msgid "The config was not saved: %(n)s"
+msgstr "The config was not saved: %(n)s"
+
+msgid "The config could not be saved. The log has the reason."
+msgstr "The config could not be saved. The log has the reason."
+
+msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
+msgstr "The config of the node %(n)s was saved. Apply the configs to put it to work."
+
+msgid "The config was removed. Apply the configs to let the cores forget it."
+msgstr "The config was removed. Apply the configs to let the cores forget it."
+
+msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
+msgstr "The settings of the node %(n)s were saved. Apply the configs to put them to work."
+
+msgid "This is a config of a node. Change it on the Nodes page."
+msgstr "This is a config of a node. Change it on the Nodes page."
+
+msgid "This is a config of a node. Remove it on the Nodes page."
+msgstr "This is a config of a node. Remove it on the Nodes page."
+
+msgid "The site %(s)s is not a domain name."
+msgstr "The site %(s)s is not a domain name."
+
+msgid "Node %(n)s"
+msgstr "Node %(n)s"
+
+msgid "The exit choice of the inbounds"
+msgstr "The exit choice of the inbounds"
+
+msgid "Paste or upload"
+msgstr "Paste or upload"
+
+msgid "Configs"
+msgstr "Configs"
+
+msgid "The admin decides"
+msgstr "The admin decides"
+
+msgid "Tunnel"
+msgstr "Tunnel"
+
+msgid "DNS, MTU and keepalive"
+msgstr "DNS, MTU and keepalive"
+
+msgid "Removing WARP is not available yet."
+msgstr "Removing WARP is not available yet."
+
+msgid "WARP live log"
+msgstr "WARP live log"
+
+msgid "Refreshed every couple of seconds while this is open"
+msgstr "Refreshed every couple of seconds while this is open"
+
+msgid "Live"
+msgstr "Live"
+
+msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
+msgstr "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
+
+msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
+msgstr "Ping %(ms)s ms through WARP; the download rate could not be read."
+
+msgid "The speed test got no answer through WARP. Is it on?"
+msgstr "The speed test got no answer through WARP. Is it on?"
+
+msgid "Delete this node? Whoever was routed through it falls back to the server address."
+msgstr "Delete this node? Whoever was routed through it falls back to the server address."
+
+msgid "Removing the node..."
+msgstr "Removing the node..."
+
+msgid "No WireGuard node yet. Add one and each node gets its own card."
+msgstr "No WireGuard node yet. Add one and each node gets its own card."
+
+msgid "Node live log"
+msgstr "Node live log"

@@ -56,10 +56,11 @@
         .stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
         .stat-card .stat-value { font-size: 28px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
         .stat-card .stat-value .stat-sub { font-size: 14px; font-weight: 400; color: var(--text-muted); }
+        .stat-card .stat-value { position: relative; z-index: 1; max-width: calc(100% - 86px); }
         .stat-card .stat-footer { margin-top: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
 
         /* Ring chart for online users */
-        .ring-chart { position: absolute; top: 50%; transform: translateY(-50%); } .ring-chart:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { right: 18px; } .ring-chart:where(:root[dir="rtl"], :root[dir="rtl"] *) { left: 18px; }{# watashi v12.3.44dev: right-to-left twin #}
+        .ring-chart { position: absolute; top: 50%; transform: translateY(-50%); opacity: .92; } .ring-chart:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { right: 18px; } .ring-chart:where(:root[dir="rtl"], :root[dir="rtl"] *) { left: 18px; }
         .ring-chart svg { width: 60px; height: 60px; transform: rotate(-90deg); }
         .ring-chart .ring-bg { fill: none; stroke: var(--border-color); stroke-width: 5; }
         .ring-chart .ring-fg { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -119,7 +120,7 @@
             cursor: pointer;
             transition: background-color 0.2s ease;
         }
-        .conn-table tbody tr:hover { background-color: var(--bg-card-hover); }
+        .conn-table tbody tr:not(.detail-panel):hover { background-color: var(--bg-card-hover); }
         .conn-table tbody tr:last-child { border-bottom: none; }
         .conn-table tbody td {
             padding: 14px 18px; font-size: 13px; vertical-align: middle; text-align: center;
@@ -127,7 +128,7 @@
         }
 
         /* Over-limit border */
-        .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.over-limit { border-left: 3px solid var(--primary-red); } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.over-limit { border-right: 3px solid var(--primary-red); }{# watashi v12.3.44dev: right-to-left twin #}
+        .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.over-limit { border-left: 3px solid var(--primary-red); } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.over-limit { border-right: 3px solid var(--primary-red); }
         .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.at-limit { border-left: 3px solid var(--primary-orange); } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.at-limit { border-right: 3px solid var(--primary-orange); }
 
         .user-cell { display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -174,6 +175,32 @@
         .detail-grid.detail-grid-3 { grid-template-columns: 1.5fr 0.9fr 1.2fr; align-items: stretch; }
         .detail-grid.detail-grid-3 .detail-section h4 { justify-content: flex-start; }
         .detail-grid.detail-grid-3 .device-detail-list { align-items: stretch; }
+        /* watashi v12.3.68dev: four flat zones split by hairlines, no card
+           frames — the look is a ruled spec sheet: one surface, vertical
+           dividers between the zones, dashed rule under each zone title. */
+        .detail-grid.detail-grid-4 { grid-template-columns: 1.5fr 1fr 1.3fr 1.3fr; align-items: stretch; gap: 0; }
+        .detail-zone { padding: 12px 16px; border-inline-start: 1px solid var(--border-color); display: flex; flex-direction: column; min-width: 0; }
+        .detail-zone:first-child { border-inline-start: 0; }
+        .detail-zone > h4 { margin: 0 0 10px; padding: 0 0 8px; border-bottom: 1px dashed var(--border-color); font-size: 12px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .detail-zone > h4 i { color: var(--primary-color, #8b5cf6); font-size: 11px; }
+        .detail-zone .zone-body { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .kv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(148,163,184,.07); }
+        .kv-row:last-child { border-bottom: 0; }
+        .kv-row .kv-label { color: var(--text-muted); }
+        .kv-row .kv-val { color: var(--text-main); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; direction: ltr; }
+        .kv-row .kv-val.warn { color: var(--primary-red); }
+        .usage-hero { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 8px; border-bottom: 1px solid rgba(148,163,184,.07); }
+        .usage-hero .usage-hero-num { font-size: 20px; font-weight: 700; color: var(--text-main); direction: ltr; text-align: end; }
+        .usage-hero .usage-hero-label { font-size: 10px; color: var(--text-muted); }
+        .usage-split { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; min-height: 0; }
+        .usage-split-row { display: grid; grid-template-columns: minmax(90px, auto) 1fr auto; align-items: center; gap: 8px; font-size: 11px; }
+        .usage-split-row .usage-split-name { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .usage-split-row .usage-split-bar { height: 4px; border-radius: 999px; background: rgba(148,163,184,.14); overflow: hidden; }
+        .usage-split-row .usage-split-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary-purple), var(--primary-blue)); }
+        .usage-split-row .usage-split-val { color: var(--text-main); font-weight: 600; direction: ltr; }
+        .detail-grid.detail-grid-4 .device-detail-list { align-items: stretch; }
+        .detail-grid.detail-grid-4 .device-detail-item { background: transparent; border: 0; border-bottom: 1px solid rgba(148,163,184,.07); border-radius: 0; padding: 8px 2px; }
+        .detail-grid.detail-grid-4 .device-detail-item:last-child { border-bottom: 0; }
         /* the card: same anatomy as the users-page modal — frame + header
            strip divided by a border line, body below */
         .detail-section { background: var(--bg-detail, rgba(148,163,184,.04)); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
@@ -231,14 +258,16 @@
         /* --- Modal --- */
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(5px);
+            background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75));
             z-index: 6000; display: flex; align-items: center; justify-content: center;
             visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0.3s ease;
         }
         .modal-overlay.show { visibility: visible; opacity: 1; }
+        .modal-overlay { backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); }
         .modal-box {
             background-color: var(--bg-modal); width: 90%; max-width: 600px;
             border-radius: 16px; border: 1px solid var(--border-color);
+            position: relative; z-index: 1;
             transform: scale(0.95) translateY(20px); opacity: 0;
             transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
             max-height: 90vh; display: flex; flex-direction: column;
@@ -252,7 +281,7 @@
         .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
 
         /* Log entries */
-        .log-entry { font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; background: var(--bg-detail); color: var(--text-muted); display: flex; gap: 10px; } .log-entry:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { border-left: 3px solid var(--primary-purple); } .log-entry:where(:root[dir="rtl"], :root[dir="rtl"] *) { border-right: 3px solid var(--primary-purple); }{# watashi v12.3.44dev: right-to-left twin #}
+        .log-entry { font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; background: var(--bg-detail); color: var(--text-muted); display: flex; gap: 10px; } .log-entry:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { border-left: 3px solid var(--primary-purple); } .log-entry:where(:root[dir="rtl"], :root[dir="rtl"] *) { border-right: 3px solid var(--primary-purple); }
         .log-entry .log-time { color: var(--primary-blue); min-width: 75px; }
         .log-entry .log-msg { color: var(--text-main); }
 
@@ -269,6 +298,9 @@
             .stats-grid { grid-template-columns: 1fr; }
             .detail-grid { grid-template-columns: 1fr; }
             .detail-grid.detail-grid-3 { grid-template-columns: 1fr; }
+            .detail-grid.detail-grid-4 { grid-template-columns: 1fr; }
+            .detail-grid.detail-grid-4 .detail-zone { border-inline-start: 0; border-top: 1px solid var(--border-color); }
+            .detail-grid.detail-grid-4 .detail-zone:first-child { border-top: 0; }
             .detail-grid.detail-grid-3 .detail-section:first-child { grid-column: auto; }
             .live-header { flex-direction: column; align-items: flex-start; }
             .user-profile { font-size: 0; }
@@ -281,13 +313,13 @@
             .conn-table thead { display: none; }
             .conn-table tbody tr.conn-row { display: block; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-detail); overflow: hidden; }
             .conn-table tbody tr.conn-row:hover { background: var(--bg-detail); }
-            .conn-table tbody tr.conn-row > td { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px; border: none; border-bottom: 1px solid var(--border-color); } .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.conn-row > td { text-align: right; } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.conn-row > td { text-align: left; }{# watashi v12.3.44dev: right-to-left twin #}
+            .conn-table tbody tr.conn-row > td { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px; border: none; border-bottom: 1px solid var(--border-color); } .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.conn-row > td { text-align: right; } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.conn-row > td { text-align: left; }
             .conn-table tbody tr.conn-row > td:last-child { border-bottom: none; }
             .conn-table tbody tr.conn-row > td::before { content: attr(data-label); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; flex-shrink: 0; }
             .conn-table tbody tr.conn-row > td:first-child { justify-content: center; padding: 8px; background: var(--bg-card-hover); }
             .conn-table tbody tr.conn-row > td:first-child::before { display: none; }
             .conn-table tbody tr.detail-panel { display: block !important; border: none; margin-bottom: 12px; }
-            .conn-table tbody tr.detail-panel > td { display: block !important; padding: 0; } .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.detail-panel > td { text-align: right; } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.detail-panel > td { text-align: left; }{# watashi v12.3.44dev: right-to-left twin #}
+            .conn-table tbody tr.detail-panel > td { display: block !important; padding: 0; } .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.detail-panel > td { text-align: right; } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.detail-panel > td { text-align: left; }
             .table-card-header { align-items: stretch; }
             .search-box { flex: 1 1 100%; }
         }
@@ -299,19 +331,19 @@
     
         /* --- Premium Custom Scrollbar --- */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-body); } :where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *)::-webkit-scrollbar-track { border-left: 1px solid var(--border-color); } :where(:root[dir="rtl"], :root[dir="rtl"] *)::-webkit-scrollbar-track { border-right: 1px solid var(--border-color); }{# watashi v12.3.44dev: right-to-left twin #}
+        ::-webkit-scrollbar-track { background: var(--bg-body); } :where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *)::-webkit-scrollbar-track { border-left: 1px solid var(--border-color); } :where(:root[dir="rtl"], :root[dir="rtl"] *)::-webkit-scrollbar-track { border-right: 1px solid var(--border-color); }
         ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary-purple) 0%, rgb(var(--ws-g)) 100%); border-radius: 10px; border: 2px solid var(--bg-body); }
         ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgb(var(--ws-g)) 0%, var(--primary-purple) 100%); }
         /* --- Enhanced Modals --- */
         .modal-box {
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgb(var(--ws-a-600) / 0.3) !important;{# watashi v12.3.44dev: palette colour #}
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgb(var(--ws-a-600) / 0.3) !important;
             background: linear-gradient(145deg, var(--bg-modal), var(--bg-card)) !important;
         }
 
 
         /* --- Search & Pagination --- */
         .search-box { position: relative; display: flex; align-items: center; flex: 0 1 260px; min-width: 170px; }
-        .search-box i { position: absolute; color: var(--text-muted); font-size: 12px; pointer-events: none; } .search-box:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) i { right: 12px; left: auto; } .search-box:where(:root[dir="rtl"], :root[dir="rtl"] *) i { left: 12px; right: auto; }{# watashi v12.3.44dev: right-to-left twin #}
+        .search-box i { position: absolute; color: var(--text-muted); font-size: 12px; pointer-events: none; } .search-box:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) i { right: 12px; left: auto; } .search-box:where(:root[dir="rtl"], :root[dir="rtl"] *) i { left: 12px; right: auto; }
         .search-box input { width: 100%; background: var(--bg-detail); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; font-size: 12px; direction: rtl; text-align: right; transition: border-color 0.3s ease, box-shadow 0.3s ease; } .search-box:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) input { padding: 8px 34px 8px 14px; } .search-box:where(:root[dir="rtl"], :root[dir="rtl"] *) input { padding: 8px 14px 8px 34px; }
         .search-box input:focus { border-color: var(--primary-purple); box-shadow: 0 0 0 2px rgb(var(--ws-i) / 0.1); outline: none; }
         
@@ -323,7 +355,7 @@
         .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .page-numbers { display: flex; gap: 4px; }
         .page-num { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 6px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
-        .page-num.active { background: rgb(var(--ws-i) / 0.1); color: var(--primary-purple); font-weight: 600; }{# watashi v12.3.44dev: palette colour #}
+        .page-num.active { background: rgb(var(--ws-i) / 0.1); color: var(--primary-purple); font-weight: 600; }
         .page-num:hover:not(.active) { background: var(--bg-detail); color: var(--text-main); }
 
     
@@ -346,7 +378,7 @@
         .filter-chips{width:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
         .filter-chip{padding:5px 14px;border-radius:20px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s ease;font-family:inherit;}
         .filter-chip:hover{border-color:var(--primary-purple);color:var(--primary-purple);transform:translateY(-1px);}
-        .filter-chip.active{background:var(--primary-purple);border-color:var(--primary-purple);color:#fff;}
+        .filter-chip.active{background:#5b21b6;border-color:#5b21b6;color:#fff;}
         /* --- Per-device kick button --- */
         .device-detail-item{display:flex;align-items:center;justify-content:center;gap:10px;}
         .device-detail-info{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;}
@@ -373,7 +405,10 @@
         /* watashi v12.3.57dev: the doughnut keeps its height, the legend gets
            the rest and scrolls — a long list can no longer overflow the card */
         .chart-canvas-wrap canvas { flex: 1 1 auto; min-height: 0; }
-        .ws-dist-legend { flex: 0 0 auto; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; margin-top: 10px; padding-inline-end: 4px; scrollbar-width: thin; scrollbar-color: rgb(var(--ws-a-600) / 0.4) transparent; }
+        .ws-dist-chart { position: relative; height: 190px; flex: 0 0 auto; }
+        /* watashi v12.3.58dev: the legend flows into as many columns as fit the
+           card (min 150px each) and the whole box scrolls as one */
+        .ws-dist-legend { flex: 0 0 auto; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; margin-top: 10px; padding-inline-end: 4px; scrollbar-width: thin; scrollbar-color: rgb(var(--ws-a-600) / 0.4) transparent; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); column-gap: 18px; align-content: start; }
         .ws-dist-legend-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; font-size: 12px; color: var(--text-main); }
         .ws-dist-legend-row:hover { background: rgb(var(--ws-a-600) / 0.08); }
         .ws-dist-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
@@ -384,6 +419,12 @@
         .bulk-reset-btn { display: none; }
         @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
             </style>
+<style>
+html[data-theme="light"] .stat-card.green .stat-value { color: #047857 !important; }
+html[data-theme="light"] .stat-card.orange .stat-value { color: #b45309 !important; }
+html[data-theme="light"] .stat-card.blue .stat-value { color: #1d4ed8 !important; }
+html[data-theme="light"] .live-indicator { color: #065f46 !important; }
+</style>
 <div class="page-body">
 
             <!-- Live Stats Bar -->
@@ -569,34 +610,46 @@
 var INITIAL_USERS = {{ users|tojson }};
 var STATS = {{ stats|tojson }};
 var I18N = {
-  user: {{ _('User')|tojson }},
-  deviceUsage: {{ _('Device Usage')|tojson }},
-  devices: {{ _('Devices')|tojson }},
-  actions: {{ _('Actions')|tojson }},
-  online: {{ _('Online')|tojson }},
-  offline: {{ _('Offline')|tojson }},
-  active: {{ _('Active')|tojson }},
-  inactive: {{ _('Inactive')|tojson }},
-  more: {{ _('more')|tojson }},
-  noDevices: {{ _('No devices')|tojson }},
-  overLimit: {{ _('Over Limit')|tojson }},
-  logs: {{ _('Logs')|tojson }},
-  reset: {{ _('Reset')|tojson }},
-  removeDevice: {{ _('Remove device')|tojson }},
-  connectedDevices: {{ _('Connected Devices')|tojson }},
-  sessionTraffic: {{ _('Session Traffic')|tojson }},
-  upload: {{ _('Upload')|tojson }},
-  download: {{ _('Download')|tojson }},
-  recentDest: {{ _('Recent Destinations')|tojson }},
-  dailyUsage: {{ _('Daily Usage (7d)')|tojson }},
-  status: {{ _('Status')|tojson }},
-  loading: {{ _('Loading...')|tojson }},
-  totalUsage: {{ _('Total usage')|tojson }},
-  noLogs: {{ _('No logs found')|tojson }},
-  noDataYet: {{ _('No data yet')|tojson }},
-  otherEntries: {{ _('Other')|tojson }},
-  lastOnline: {{ _('Last online')|tojson }},
-  lastSeen: {{ _('Last seen')|tojson }}
+  user: "\u06a9\u0627\u0631\u0628\u0631",
+  deviceUsage: "\u0645\u0635\u0631\u0641 \u062f\u0633\u062a\u06af\u0627\u0647",
+  devices: "\u062f\u0633\u062a\u06af\u0627\u0647\u200c\u0647\u0627",
+  actions: "\u0639\u0645\u0644\u06cc\u0627\u062a",
+  online: "\u0622\u0646\u0644\u0627\u06cc\u0646",
+  offline: "\u0622\u0641\u0644\u0627\u06cc\u0646",
+  active: "\u0641\u0639\u0627\u0644",
+  inactive: "\u063a\u06cc\u0631\u0641\u0639\u0627\u0644",
+  more: "\u062f\u06cc\u06af\u0631",
+  noDevices: "\u0628\u062f\u0648\u0646 \u062f\u0633\u062a\u06af\u0627\u0647",
+  overLimit: "\u0628\u06cc\u0634 \u0627\u0632 \u062d\u062f",
+  logs: "\u0644\u0627\u06af\u200c\u0647\u0627",
+  reset: "\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06cc",
+  removeDevice: "\u062d\u0630\u0641 \u062f\u0633\u062a\u06af\u0627\u0647",
+  connectedDevices: "\u062f\u0633\u062a\u06af\u0627\u0647\u200c\u0647\u0627\u06cc \u0645\u062a\u0635\u0644",
+  sessionTraffic: "\u062a\u0631\u0627\u0641\u06cc\u06a9 \u0646\u0634\u0633\u062a",
+  upload: "\u0622\u067e\u0644\u0648\u062f",
+  download: "\u062f\u0627\u0646\u0644\u0648\u062f",
+  recentDest: "\u0645\u0642\u0635\u062f\u0647\u0627\u06cc \u0627\u062e\u06cc\u0631",
+  dailyUsage: "\u0645\u0635\u0631\u0641 \u0631\u0648\u0632\u0627\u0646\u0647 (\u06f7 \u0631\u0648\u0632)",
+  status: "\u0648\u0636\u0639\u06cc\u062a",
+  loading: "\u062f\u0631 \u062d\u0627\u0644 \u0628\u0627\u0631\u06af\u0630\u0627\u0631\u06cc...",
+  totalUsage: "\u0645\u0635\u0631\u0641 \u06a9\u0644",
+  noLogs: "\u06af\u0632\u0627\u0631\u0634\u06cc \u06cc\u0627\u0641\u062a \u0646\u0634\u062f",
+  noDataYet: "\u0647\u0646\u0648\u0632 \u062f\u0627\u062f\u0647\u200c\u0627\u06cc \u0646\u06cc\u0633\u062a",
+  otherEntries: "\u0633\u0627\u06cc\u0631",
+  lastOnline: "\u0622\u062e\u0631\u06cc\u0646 \u0628\u0627\u0631 \u0622\u0646\u0644\u0627\u06cc\u0646",
+  lastSeen: "\u0622\u062e\u0631\u06cc\u0646 \u0627\u062a\u0635\u0627\u0644",
+  accountInfo: "\u0627\u0637\u0644\u0627\u0639\u0627\u062a \u062d\u0633\u0627\u0628",
+  accountState: "\u0648\u0636\u0639\u06cc\u062a \u062d\u0633\u0627\u0628",
+  stateActive: "\u0641\u0639\u0627\u0644",
+  stateDisabled: "\u063a\u06cc\u0631\u0641\u0639\u0627\u0644",
+  trafficRule: "\u0627\u062c\u0628\u0627\u0631 \u0645\u062d\u062f\u0648\u062f\u06cc\u062a \u062f\u0633\u062a\u06af\u0627\u0647",
+  ruleOn: "\u0641\u0639\u0627\u0644",
+  ruleOff: "\u063a\u06cc\u0631\u0641\u0639\u0627\u0644",
+  devicesAllowed: "\u062f\u0633\u062a\u06af\u0627\u0647 \u0645\u062c\u0627\u0632",
+  totalUsage: "\u0645\u0635\u0631\u0641 \u06a9\u0644",
+  perDeviceUsage: "\u0645\u0635\u0631\u0641 \u0628\u0647 \u062a\u0641\u06a9\u06cc\u06a9 \u062f\u0633\u062a\u06af\u0627\u0647",
+  avgPerDevice: "\u0645\u06cc\u0627\u0646\u06af\u06cc\u0646 \u0647\u0631 \u062f\u0633\u062a\u06af\u0627\u0647",
+  biggestDevice: "\u0628\u06cc\u0634\u062a\u0631\u06cc\u0646 \u0645\u0635\u0631\u0641"
 };
 var KICK_CONFIRM = {{ _('Remove this device?')|tojson }};
 var RESET_CONFIRM = {{ _('Reset all devices for this user?')|tojson }};
@@ -675,16 +728,17 @@ function fillDetail(idx, logs){
     else if(e.type==='status'){ if(!status) status=e; }
     else if(e.type==='daily_usage') daily.push(e);
   });
-  // watashi v12.3.55dev: the two dead columns ("session traffic",
-  // "recent destinations") are gone from the modal; the total-usage cell and
-  // the user status are filled from the live payload instead.
-  var tEl=document.getElementById('usage-total-'+idx);
-  if(tEl){
-    var bytes=(total&&total.details&&total.details.usage!=null)?total.details.usage:null;
-    var online=!!(status&&status.details&&status.details.online);
-    tEl.innerHTML='<div class="traffic-item"><i class="fa-solid fa-signal" style="color:'+(online?'var(--primary-green)':'var(--text-muted)')+';"></i><div><span>'+esc(online?I18N.online:I18N.offline)+'</span><div class="traffic-label">'+esc(I18N.status)+'</div></div></div>'
-      + '<div class="traffic-item"><i class="fa-solid fa-database" style="color:var(--primary-purple);"></i><div><span>'+(bytes!=null?esc(fmtBytes(bytes)):'\u2014')+'</span><div class="traffic-label">'+esc(I18N.totalUsage)+'</div></div></div>';
+  // watashi v12.3.68dev: the live payload now feeds the new zones — the
+  // account-state row flips the dot, the hero shows the real total, the split
+  // rows get per-device shares, and the wave is drawn in its own host.
+  var bytes=(total&&total.details&&total.details.usage!=null)?total.details.usage:null;
+  var online=!!(status&&status.details&&status.details.online);
+  var dotEl=document.getElementById('account-state-'+idx);
+  if(dotEl){
+    dotEl.innerHTML='<span class="status-dot '+(online?'green':'gray')+'"></span> '+esc(online?I18N.online:I18N.offline);
   }
+  var heroEl=document.getElementById('usage-total-'+idx);
+  if(heroEl&&bytes!=null){ heroEl.textContent=fmtBytes(bytes); }
   var dEl=document.getElementById('dest-'+idx);
   if(dEl){ dEl.closest('.detail-section').style.display='none'; }
   var uEl=document.getElementById('usage-'+idx), uDays=document.getElementById('usageDays-'+idx);
@@ -850,11 +904,45 @@ function detailHtml(u, idx){
   var wave='<svg class="usage-wave" viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true">'
     + '<line x1="0" y1="90" x2="300" y2="90" stroke="rgba(148,163,184,.18)" stroke-width="1"/></svg>'
     + '<div class="usage-wave-days" id="usageDays-'+idx+'"><span>'+esc(I18N.loading)+'</span></div>';
+  var totalUsage=u.total_usage||0;
+  var load='<div class="detail-loading">'+esc(I18N.loading)+'</div>';
+  // watashi v12.3.68dev: the expanded row drops the card frames — four flat
+  // zones separated by vertical hairlines (cells), like a spec sheet. Zones:
+  // devices | account info | usage breakdown | 7-day wave.
+  var state=!!u.is_active;
+  var enforced=!!u.enforced;
+  var dcount=u.device_count||devs.length||0;
+  var dlimit=u.limit? u.limit : '\u221e';
+  // watashi v12.3.80dev: real per-device bytes from the server (each usage
+  // round is credited to the devices active in it), biggest first; bars are
+  // relative to the user's total.
+  var perDevice='';
+  if(devs.length){
+    devs.slice().sort(function(a,b){ return (b.usage||0)-(a.usage||0); }).forEach(function(d){
+      var used=d.usage||0;
+      perDevice+='<li class="usage-split-row"><span class="usage-split-name">'+esc(d.name)+'</span>'
+        +'<span class="usage-split-bar"><span style="width:'+pct(used,Math.max(totalUsage,1))+'%;"></span></span>'
+        +'<span class="usage-split-val">'+esc(fmtBytes(used))+'</span></li>';
+    });
+  } else { perDevice='<li class="usage-split-row"><span>'+esc(I18N.noDevices)+'</span></li>'; }
+  var topUse=0; devs.forEach(function(d){ if((d.usage||0)>topUse) topUse=d.usage||0; });
+  var wave='<svg class="usage-wave" viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true">'
+    + '<line x1="0" y1="90" x2="300" y2="90" stroke="rgba(148,163,184,.18)" stroke-width="1"/></svg>'
+    + '<div class="usage-wave-days" id="usageDays-'+idx+'"><span>'+esc(I18N.loading)+'</span></div>';
   return '<tr class="detail-panel" id="detail-'+idx+'"><td colspan="7"><div class="detail-wrapper"><div class="detail-inner">'
-    + '<div class="detail-grid detail-grid-3">'
-    + '<div class="detail-section"><h4><i class="fa-solid fa-network-wired"></i> '+esc(I18N.connectedDevices)+' — '+devs.length+'</h4><div class="section-body"><ul class="device-detail-list" id="devices-'+idx+'">'+items+'</ul></div></div>'
-    + '<div class="detail-section"><h4><i class="fa-solid fa-chart-bar"></i> '+esc(I18N.status)+' / '+esc(I18N.totalUsage)+'</h4><div class="section-body"><div class="traffic-stats" id="usage-total-'+idx+'">'+(totalUsage?esc(fmtBytes(totalUsage)):load)+'</div></div></div>'
-    + '<div class="detail-section"><h4><i class="fa-solid fa-chart-line"></i> '+esc(I18N.dailyUsage)+'</h4><div class="section-body"><div class="usage-wave-wrap"><div id="usage-'+idx+'" class="usage-wave-host">'+wave+'</div></div></div></div>'
+    + '<div class="detail-grid detail-grid-4">'
+    + '<div class="detail-zone"><h4><i class="fa-solid fa-network-wired"></i> '+esc(I18N.connectedDevices)+' — '+devs.length+'</h4><div class="zone-body"><ul class="device-detail-list" id="devices-'+idx+'">'+items+'</ul></div></div>'
+    + '<div class="detail-zone"><h4><i class="fa-solid fa-id-card"></i> '+esc(I18N.accountInfo)+'</h4><div class="zone-body">'
+    +   '<div class="kv-row"><span class="kv-label">'+esc(I18N.accountState)+'</span><span class="kv-val" id="account-state-'+idx+'">'+esc(state?I18N.stateActive:I18N.stateDisabled)+'</span></div>'
+    +   '<div class="kv-row"><span class="kv-label">'+esc(I18N.trafficRule)+'</span><span class="kv-val'+(enforced?' warn':'')+'">'+esc(enforced?I18N.ruleOn:I18N.ruleOff)+'</span></div>'
+    +   '<div class="kv-row"><span class="kv-label">'+esc(I18N.devicesAllowed)+'</span><span class="kv-val">'+dcount+' / '+esc(dlimit)+'</span></div>'
+    +   '<div class="kv-row"><span class="kv-label">'+esc(I18N.lastOnline)+'</span><span class="kv-val">'+esc(u.last_online||'\u2014')+'</span></div>'
+    + '</div></div>'
+    + '<div class="detail-zone"><h4><i class="fa-solid fa-chart-simple"></i> '+esc(I18N.perDeviceUsage)+'</h4><div class="zone-body">'
+    +   '<div class="usage-hero"><span class="usage-hero-num" id="usage-total-'+idx+'">'+(totalUsage?esc(fmtBytes(totalUsage)):load)+'</span><span class="usage-hero-label">'+esc(I18N.totalUsage)+' · '+esc(I18N.biggestDevice)+' '+esc(fmtBytes(topUse))+'</span></div>'
+    +   '<ul class="usage-split" id="usage-split-'+idx+'">'+perDevice+'</ul>'
+    + '</div></div>'
+    + '<div class="detail-zone"><h4><i class="fa-solid fa-chart-line"></i> '+esc(I18N.dailyUsage)+'</h4><div class="zone-body"><div class="usage-wave-wrap"><div id="usage-'+idx+'" class="usage-wave-host">'+wave+'</div></div></div></div>'
     + '</div></div></div></td></tr>';
 }
 
@@ -1022,9 +1110,17 @@ document.addEventListener('DOMContentLoaded', function(){
           });
         }
         var wrap = el.parentNode;
+        // watashi v12.3.58dev: the flex-shrunk canvas kept a 250px bitmap under
+        // a ~110px box (the legend took the rest) so the doughnut rendered as
+        // an ellipse; the chart now gets its own fixed-height box and the wrap
+        // is set to auto so the card grows around both
+        wrap.style.height = 'auto';
         wrap.innerHTML = '';
+        var holder = document.createElement('div');
+        holder.className = 'ws-dist-chart';
+        wrap.appendChild(holder);
         var canvas = document.createElement('canvas');
-        wrap.appendChild(canvas);
+        holder.appendChild(canvas);
         var box = document.createElement('div');
         box.className = 'ws-dist-legend';
         wrap.appendChild(box);

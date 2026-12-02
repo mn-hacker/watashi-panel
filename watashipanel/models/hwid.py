@@ -19,8 +19,43 @@ class UserHWID(db.Model):
     operator = db.Column(db.String(64), default='', nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.datetime.now)
     last_seen = db.Column(db.DateTime, nullable=False, default=datetime.datetime.now)
+    # watashi v12.3.80dev: bytes credited to this device since the user's last
+    # usage reset. The cores count per user, not per device, so each usage
+    # round is split between the devices active in that round
+    # (see distribute_device_usage); the numbers are an estimate.
+    usage_bytes = db.Column(db.BigInteger, default=0, nullable=False)
 
     __table_args__ = (db.UniqueConstraint('user_id', 'hwid', name='uq_user_hwid'),)
+
+
+DEVICE_ACTIVE_WINDOW = 120  # seconds, the same window the monitoring page calls online
+
+
+def distribute_device_usage(user_id, round_bytes, now=None):
+    """Credit one usage round of a user to its devices.
+
+    The round goes in equal parts to the devices seen within
+    DEVICE_ACTIVE_WINDOW; when none is that fresh (apps report their id only
+    when they fetch the subscription), the most recently seen device takes it.
+    A user without any recorded device is skipped. Does not commit."""
+    round_bytes = int(round_bytes or 0)
+    if round_bytes <= 0:
+        return 0
+    devices = UserHWID.query.filter(UserHWID.user_id == user_id).order_by(UserHWID.last_seen.desc()).all()
+    if not devices:
+        return 0
+    now = now or datetime.datetime.now()
+    edge = now - datetime.timedelta(seconds=DEVICE_ACTIVE_WINDOW)
+    active = [d for d in devices if d.last_seen and d.last_seen >= edge] or devices[:1]
+    share, rest = divmod(round_bytes, len(active))
+    for i, d in enumerate(active):
+        d.usage_bytes = int(d.usage_bytes or 0) + share + (1 if i < rest else 0)
+    return len(active)
+
+
+def reset_device_usage(user_id):
+    """Zero the per-device counters together with the user's usage. Does not commit."""
+    UserHWID.query.filter(UserHWID.user_id == user_id).update({UserHWID.usage_bytes: 0}, synchronize_session=False)
 
 
 def get_user_hwids(user_id):

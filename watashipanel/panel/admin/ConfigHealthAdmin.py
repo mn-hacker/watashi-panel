@@ -16,7 +16,7 @@ import os
 import threading
 import time
 
-from flask import current_app, render_template, request
+from flask import current_app, render_template, request, url_for
 from flask_babel import gettext as _
 from flask_classful import FlaskView, route
 
@@ -149,6 +149,8 @@ class ConfigHealthAdmin(FlaskView):
                              'path': ws_health.ws_engine_bin(name)}
         return render_template('config_health.html', ch_accounts=accounts,
                                ch_state=state, ch_engines=engines,
+                               ch_state_url=url_for('admin.ConfigHealthAdmin:state'),
+                               ch_start_url=url_for('admin.ConfigHealthAdmin:start'),
                                ch_csrf=ws_form_token())
 
     def _json(self, payload, code=200):

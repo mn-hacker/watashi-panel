@@ -76,6 +76,10 @@ class Domain(db.Model):
     # missing) list means every enabled proxy, which is what panels before
     # this column always did.
     allowed_proxies = db.Column(db.Text, nullable=True, default=None)
+    # watashi v12.3.66dev: a domain that belongs to a node of the Nodes page.
+    # It is listed on the Domains page with a badge, never feeds a normal
+    # config, and only the node's own multi-location configs use it.
+    node_owner = db.Column(db.String(32), nullable=True, default='')
 
     def __repr__(self):
         return f'{self.domain}'
@@ -113,6 +117,9 @@ class Domain(db.Model):
             'sort_order': int(self.sort_order or 0),
             # watashi v12.3.57dev: which proxies this domain hands out ('' = all)
             'allowed_proxies': ','.join(self.get_allowed_proxies()),
+            # watashi v12.3.66dev: '' for the panel's own domains, the node
+            # name for a domain that only that node's configs use
+            'node_owner': str(self.node_owner or ''),
         }
         if dump_child_id:
             data['child_id'] = self.child_id
@@ -145,6 +152,7 @@ class Domain(db.Model):
         # panel would refuse the whole sync over a name it does not know. The
         # backup still carries it, and the node reads its own column.
         domain_dict.pop('allowed_proxies', None)
+        domain_dict.pop('node_owner', None)
         from watashipanel.panel.commercial.restapi.v2.parent.schema import DomainSchema
         return DomainSchema().load(domain_dict)
 
@@ -263,9 +271,9 @@ class Domain(db.Model):
         # answer here - the old "if some exist, use them alone" branch handed
         # the whole panel (cli export, panel links, tunnels) a domain that is
         # not allowed to carry a config.
-        domains = db.session.query(Domain).filter(Domain.enable != False, Domain.child_id == Child.current().id, Domain.mode.notin_([DomainType.sub_link_only, DomainType.fake, DomainType.reality, DomainType.special_reality_tcp, DomainType.special_reality_xhttp, DomainType.special_reality_grpc])).all()
+        domains = db.session.query(Domain).filter(Domain.enable != False, Domain.child_id == Child.current().id, Domain.mode.notin_([DomainType.sub_link_only, DomainType.fake, DomainType.reality, DomainType.special_reality_tcp, DomainType.special_reality_xhttp, DomainType.special_reality_grpc]), db.or_(Domain.node_owner == '', Domain.node_owner.is_(None))).all()
         if not len(domains) or always_add_all_domains:
-            domains = db.session.query(Domain).filter(Domain.enable != False, Domain.mode.notin_([DomainType.sub_link_only, DomainType.fake, DomainType.reality,DomainType.special_reality_tcp,DomainType.special_reality_xhttp,DomainType.special_reality_grpc])).all()
+            domains = db.session.query(Domain).filter(Domain.enable != False, Domain.mode.notin_([DomainType.sub_link_only, DomainType.fake, DomainType.reality,DomainType.special_reality_tcp,DomainType.special_reality_xhttp,DomainType.special_reality_grpc]), db.or_(Domain.node_owner == '', Domain.node_owner.is_(None))).all()
 
         # watashi v12.3.63dev: a caller that builds LINKS (the panel links of
         # current.json, the user-page share links, the admin column, the cli

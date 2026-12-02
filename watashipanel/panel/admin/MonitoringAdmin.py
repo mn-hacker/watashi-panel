@@ -241,6 +241,8 @@ def get_all_device_data():
                 'created_at': d.created_at.strftime('%Y-%m-%d %H:%M') if d.created_at else '',
                 'app': getattr(d, 'app_name', '') or '',
                 'operator': getattr(d, 'operator', '') or '',
+                # watashi v12.3.80dev: bytes credited to this device (estimate)
+                'usage': int(getattr(d, 'usage_bytes', 0) or 0),
             })
 
         stamp = getattr(user, 'last_online', None)

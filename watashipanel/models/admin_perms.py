@@ -15,6 +15,7 @@ WS_PAGE_CAPS = (
     'users', 'admins', 'account',
     'domains', 'proxies', 'tunnel',
     'settings', 'actions', 'backup', 'nodes',
+    'outbounds', 'routing',
 )
 
 # the things an account may do to rows, on top of simply opening a page
@@ -29,7 +30,7 @@ WS_ALL_CAPS = WS_PAGE_CAPS + WS_ACTION_CAPS
 WS_CAP_GROUPS = (
     ('overview', ('dashboard', 'monitoring', 'usage')),
     ('access', ('users', 'admins', 'account')),
-    ('network', ('domains', 'proxies', 'tunnel')),
+    ('network', ('domains', 'proxies', 'tunnel', 'outbounds', 'routing')),
     ('system', ('settings', 'actions', 'backup', 'nodes')),
     ('user_actions', ('user_add', 'user_edit', 'user_delete', 'user_reset')),
     ('admin_actions', ('admin_add', 'admin_edit', 'admin_delete')),
@@ -96,6 +97,12 @@ WS_ENDPOINT_CAPS = (
     # watashi v12.3.41dev: the Inbounds page of the advanced mode builds xray
     # inbounds, which is settings work like the cores and the nodes pages
     ('admin.InboundAdmin:', 'settings'),
+    # watashi v12.3.84dev: the outbounds and routing pages of the advanced
+    # mode had no mapping, so the strict rule below refused them for every
+    # custom account — they could not be granted at all. They are pages of
+    # their own now, so the hand made list carries a switch for each.
+    ('admin.OutboundAdmin:', 'outbounds'),
+    ('admin.RoutingAdmin:', 'routing'),
     # watashi v12.2.130ch: the live proxy dashboard is gone; the config
     # health page below answers the same question and asks the same capability.
     ('admin.ConfigHealthAdmin:', 'proxies'),
