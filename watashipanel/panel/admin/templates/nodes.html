@@ -734,13 +734,9 @@
                                 <input class="form-input" id="ndWgCfgRemark" maxlength="64">
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="ndWgCfgProto"><i class="fa-solid fa-code"></i> {{ _('Protocol') }}</label>
-                                <select class="form-input" id="ndWgCfgProto">
-                                    <option value="vless">VLESS</option>
-                                    <option value="vmess">VMess</option>
-                                    <option value="trojan">Trojan</option>
-                                    <option value="shadowsocks">Shadowsocks</option>
-                                </select>
+                                <label class="form-label" for="ndWgCfgProto"><i class="fa-solid fa-code"></i> {{ _('Config type') }}</label>
+                                <select class="form-input nd-ltr" id="ndWgCfgProto"></select>
+                                <span class="ws-hint" style="margin: 0;">{{ _('The kinds the panel builds for the proxies that are on. The address of this config stays the node\'s own.') }}</span>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="ndWgCfgPort"><i class="fa-solid fa-plug"></i> {{ _('Port') }}</label>
@@ -1097,6 +1093,7 @@
             wgRoute: {{ hurl_for('admin.NodesAdmin:wg_node_routing') | tojson }},
             wgSettings: {{ hurl_for('admin.NodesAdmin:wg_node_settings_save') | tojson }},
             wgConfigs: {{ hurl_for('admin.NodesAdmin:wg_node_configs') | tojson }},
+            wgTypes: {{ hurl_for('admin.NodesAdmin:wg_node_types') | tojson }},
             wgConfigSave: {{ hurl_for('admin.NodesAdmin:wg_node_config_save') | tojson }},
             wgConfigDelete: {{ hurl_for('admin.NodesAdmin:wg_node_config_delete') | tojson }},
             warpSpeed: {{ hurl_for('admin.NodesAdmin:warp_speed') | tojson }},
@@ -1150,7 +1147,8 @@
             liveAt: {{ _('Live') | tojson }},
             liveWarp: {{ _('WARP live log') | tojson }},
             liveNode: {{ _('Node live log') | tojson }},
-            soon: {{ _('Change IP for WireGuard is on its way.') | tojson }}
+            soon: {{ _('Change IP for WireGuard is on its way.') | tojson }},
+            noType: {{ _('No config type yet. Turn a proxy on in the panel, then come back here.') | tojson }}
         };
 
         var state = {{ node | tojson }};
@@ -1705,7 +1703,7 @@
             pane.classList.toggle('active', pane.getAttribute('data-wg-pane') === which);
         });
         if (which === 'settings') { ndWgSettingsFill(); }
-        if (which === 'configs') { ndWgCfgLoad(); }
+        if (which === 'configs') { ndWgCfgLoad(); ndWgTypesLoad(); }
     };
 
     function ndWgDropSay(text) {
@@ -1844,12 +1842,39 @@
     };
 
     var wgCfgs = [];
+    var wgTypes = [];
     function wgCfgSay(text) {
         var box = wgBy('ndWgCfgMsg');
         if (!box) { return; }
         box.textContent = text || '';
         box.style.color = 'var(--danger, #ef4444)';
         box.style.display = text ? 'block' : 'none';
+    }
+
+    function ndWgTypesLoad() {
+        var pick = wgBy('ndWgCfgProto');
+        if (!pick) { return; }
+        window.fetch(URLS.wgTypes, { headers: { 'X-Requested-With': 'fetch' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                wgTypes = (data && data.rows) || [];
+                var keep = pick.value;
+                pick.textContent = '';
+                if (!wgTypes.length) {
+                    var none = document.createElement('option');
+                    none.value = ''; none.textContent = TXT.noType;
+                    pick.appendChild(none);
+                    return;
+                }
+                wgTypes.forEach(function (row) {
+                    var opt = document.createElement('option');
+                    opt.value = row.proto + '|' + row.network + '|' + row.security;
+                    opt.textContent = row.label;
+                    pick.appendChild(opt);
+                });
+                if (keep) { pick.value = keep; }
+            })
+            .catch(function () {});
     }
 
     window.ndWgCfgLoad = function () {
@@ -1905,6 +1930,30 @@
         if (foot) { foot.style.display = show ? 'none' : ''; }
     }
 
+    function ndWgCfgTypeSet(proto, network, security) {
+        var pick = wgBy('ndWgCfgProto');
+        if (!pick) { return; }
+        var want = (proto || 'vless') + '|' + (network || 'tcp') + '|' + (security || 'none');
+        var found = false;
+        Array.prototype.slice.call(pick.options).forEach(function (opt) {
+            if (opt.value === want) { found = true; }
+        });
+        if (found) { pick.value = want; return; }
+        if (!pick.options.length) {
+            var opt = document.createElement('option');
+            opt.value = want;
+            opt.textContent = (proto || 'vless').toUpperCase() + ' · ' + (network || 'tcp') + ' · ' + (security || 'none');
+            pick.appendChild(opt);
+        }
+        pick.value = want;
+    }
+
+    function ndWgCfgTypeGet() {
+        var pick = wgBy('ndWgCfgProto');
+        var parts = (pick && pick.value ? pick.value : 'vless|tcp|none').split('|');
+        return { proto: parts[0] || 'vless', network: parts[1] || 'tcp', security: parts[2] || 'none' };
+    }
+
     window.ndWgCfgNew = function () {
         ndWgCfgClear();
         ndWgCfgFormShow(true);
@@ -1916,7 +1965,7 @@
     function ndWgCfgClear() {
         wgBy('ndWgCfgId').value = '';
         wgBy('ndWgCfgRemark').value = '';
-        wgBy('ndWgCfgProto').value = 'vless';
+        ndWgCfgTypeSet('vless', 'tcp', 'none');
         wgBy('ndWgCfgPort').value = '';
         wgBy('ndWgCfgSites').value = '';
         wgBy('ndWgCfgEnable').checked = true;
@@ -1934,7 +1983,7 @@
         ndWgCfgClear();
         wgBy('ndWgCfgId').value = row.id;
         wgBy('ndWgCfgRemark').value = row.remark || '';
-        wgBy('ndWgCfgProto').value = row.protocol || 'vless';
+        ndWgCfgTypeSet(row.protocol || 'vless', row.network || 'tcp', row.security || 'none');
         wgBy('ndWgCfgPort').value = row.port || '';
         wgBy('ndWgCfgSites').value = (row.sites || []).join(', ');
         wgBy('ndWgCfgEnable').checked = !!row.enable;
@@ -1946,6 +1995,7 @@
         if (!name) { return; }
         var btn = wgBy('ndWgCfgSaveBtn');
         btn.disabled = true;
+        var kind = ndWgCfgTypeGet();
         window.fetch(URLS.wgConfigSave, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
@@ -1953,7 +2003,9 @@
                 csrf_token: CSRF, name: name,
                 id: wgBy('ndWgCfgId').value || 0,
                 remark: wgBy('ndWgCfgRemark').value,
-                protocol: wgBy('ndWgCfgProto').value,
+                protocol: kind.proto,
+                network: kind.network,
+                security: kind.security,
                 port: wgBy('ndWgCfgPort').value,
                 sites: wgBy('ndWgCfgSites').value,
                 enable: wgBy('ndWgCfgEnable').checked

@@ -8097,3 +8097,45 @@ msgstr "Узлов WireGuard пока нет. Добавьте один — у �
 
 msgid "Node live log"
 msgstr "Живой журнал узла"
+
+msgid "Copy an active config"
+msgstr "Копировать активную конфигурацию"
+
+msgid "Pick an inbound of the Inbounds page: this node gets its own copy of it, with the same protocol, transport and security, on a free port, and only its exit goes through this node."
+msgstr "Выберите входящее подключение со страницы Inbounds: этот узел получит его копию с тем же протоколом, транспортом и защитой, на свободном порту, и через этот узел пойдёт только её выход."
+
+msgid "Active config"
+msgstr "Активная конфигурация"
+
+msgid "Name (optional)"
+msgstr "Имя (необязательно)"
+
+msgid "Copy to this node"
+msgstr "Скопировать на этот узел"
+
+msgid "Add config by hand"
+msgstr "Добавить конфигурацию вручную"
+
+msgid "No active inbound to copy from. Build one on the Inbounds page first."
+msgstr "Нет активных входящих подключений для копирования. Сначала создайте одно на странице Inbounds."
+
+msgid "%(n)s active inbounds of the Inbounds page."
+msgstr "%(n)s активных входящих подключений на странице Inbounds."
+
+msgid "That inbound is not one of the active inbounds of this panel."
+msgstr "Это входящее подключение не относится к активным подключениям этой панели."
+
+msgid "Save the node first, then come back here to copy a config onto it."
+msgstr "Сначала сохраните узел, затем вернитесь сюда, чтобы скопировать на него конфигурацию."
+
+msgid "Config type"
+msgstr "Тип конфигурации"
+
+msgid "The kinds the panel builds for the proxies that are on. The address of this config stays the node's own."
+msgstr "Те виды, которые панель создаёт для включённых прокси. Адрес этой конфигурации остаётся доменом самого узла."
+
+msgid "Pick a type from the list."
+msgstr "Выберите тип из списка."
+
+msgid "No config type yet. Turn a proxy on in the panel, then come back here."
+msgstr "Типов конфигурации пока нет. Сначала включите прокси в панели, затем вернитесь сюда."

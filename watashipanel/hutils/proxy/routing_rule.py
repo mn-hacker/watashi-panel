@@ -155,6 +155,56 @@ def ws_rules_for_render(core: str) -> list:
     return [r for r in rows if r.enable and r.core_name in (core, 'both')]
 
 
+def ws_render_rows(core: str) -> list:
+    """The enabled rules of one core in that core's own spelling, the shape the
+    routing template drops into its rules array. 'proxy' becomes 'freedom'
+    (this panel's own outbound, the tag the cores actually ship), a WARP rule is
+    left out while the WARP mode is off, and a rule whose target outbound is
+    gone (the node or outbound was deleted) is left out too — a rule pointing at
+    a tag the core does not have stops the core from starting at all."""
+    try:
+        from watashipanel.models import ConfigEnum, hconfig
+        warp_on = str(hconfig(ConfigEnum.warp_mode) or '') != 'disable'
+    except Exception:
+        warp_on = True
+    tags = {'freedom', 'direct', 'blackhole', 'proxy'}
+    if warp_on:
+        tags.add('WARP')
+    try:
+        from watashipanel.hutils.proxy import custom_outbound
+        tags |= {o.get('tag') for o in custom_outbound.ws_export_rows(core=core, quiet=True)}
+    except Exception:
+        pass
+    out = []
+    for rule in ws_rules_for_render(core):
+        if rule.target == 'warp' and not warp_on:
+            continue
+        one = ws_rule_for_xray(rule) if core == 'xray' else ws_rule_for_singbox(rule)
+        if not one:
+            continue
+        if one.get('outboundTag') == 'proxy':
+            one['outboundTag'] = 'freedom'
+        if one.get('outbound') == 'proxy':
+            one['outbound'] = 'freedom'
+        if (one.get('outboundTag') or one.get('outbound')) not in tags:
+            continue
+        # watashi v12.3.68dev: a rule with no match field of its own ("what goes
+        # behind the node" = everything) makes the core refuse the whole config
+        # ("this rule has no effective fields"), so the catch-all is spelled as
+        # both networks — which is what it means.
+        if core == 'xray':
+            if not any(k in one for k in ('domain', 'ip', 'port', 'network', 'sourcePort',
+                                          'protocol', 'inboundTag', 'rule_set')):
+                one['network'] = 'tcp,udp'
+        else:
+            if not any(k in one for k in ('domain', 'domain_suffix', 'domain_keyword', 'domain_regex',
+                                          'geosite', 'ip_cidr', 'geoip', 'port', 'port_range',
+                                          'network', 'protocol', 'inbound', 'rule_set', 'source_ip_cidr')):
+                one['network'] = ['tcp', 'udp']
+        out.append(one)
+    return out
+
+
 def ws_export_rows() -> list:
     return [r.to_dict() for r in RoutingRule.all_rows()]
 

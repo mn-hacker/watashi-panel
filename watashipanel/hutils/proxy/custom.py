@@ -150,6 +150,12 @@ def ws_mode_on() -> bool:
 def ws_is_active(row: CustomInbound, mode_on: bool | None = None) -> bool:
     if mode_on is None:
         mode_on = ws_mode_on()
+    # watashi v12.3.68dev: a node config is made by the Nodes page, not the
+    # advanced Inbounds page, so it serves whenever the node itself is on. The
+    # advanced-mode switch used to take the node's own addresses down with it,
+    # and the client then reached nothing of the node at all.
+    if getattr(row, 'node_name', None):
+        return bool(row.enable)
     return bool(row.enable) and bool(mode_on)
 
 
@@ -1097,7 +1103,9 @@ def ws_export_base(rows=None, quiet=False) -> list[dict]:
     # every few seconds; only the export of an apply says a row is held back,
     # so a held row is one line in the log and not one line per look at the page.
     mode_on = ws_mode_on()
-    taken = ws_panel_ports() if mode_on else []
+    # watashi v12.3.68dev: the panel's own ports are checked even in the simple
+    # mode, because a node config serves there too now.
+    taken = ws_panel_ports()
     domains = set(ws_tls_domains()) if mode_on else set()
     held = {}
     out = []

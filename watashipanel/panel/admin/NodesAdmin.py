@@ -34,6 +34,7 @@ from watashipanel.auth import login_required
 from watashipanel.database import db
 from watashipanel.models import ConfigEnum, Role, hconfig, set_hconfig
 from watashipanel.panel.run_commander import commander, Command
+from watashipanel.hutils.proxy import custom as wc
 from watashipanel.hutils.proxy.wg_node import (
     WS_NODE_PREFIX, ws_conf_from_row, ws_conf_to_row, ws_node_by_name,
     ws_node_rows, ws_validate as wg_validate_row)
@@ -345,9 +346,11 @@ def ws_clean_sites(text):
 # admin make configs for the node, each one an address of its own that may send
 # every site or only the picked ones through the node.
 WS_NODE_ROLES = ('exit', 'multi')
-# The protocols a node config is offered in. The TLS ones of the advanced mode
-# need fields a node config does not ask for yet, so the four plain ones stay.
-WS_NODE_CONFIG_PROTOCOLS = ('vless', 'vmess', 'trojan', 'shadowsocks')
+# The protocols a node config is offered in: every protocol the panel serves as
+# an inbound itself, minus the tunnel ones (the node itself is the tunnel). The
+# transport and the security layer arrive with the config type, so the TLS
+# kinds of the advanced mode need nothing extra here.
+WS_NODE_CONFIG_PROTOCOLS = tuple(p for p in wc.PROTOCOLS if p not in ('wireguard', 'amnezia'))
 
 
 def ws_node_settings(row) -> dict:
@@ -381,6 +384,47 @@ def ws_node_config_rows(name: str) -> list:
         return [row for row in CustomInbound.all_rows() if str(row.node_name or '') == name]
     except Exception:
         return []
+
+
+def ws_node_config_types() -> list:
+    """The kinds of config the panel builds on its own for the proxies the
+    admin turned on. The settings tab offers these kinds, never the addresses
+    themselves: a new node config takes only a protocol, a transport and a
+    security layer from here, and its address stays the node's own."""
+    from watashipanel.models.proxy import Proxy
+    seen = {}
+    try:
+        rows = Proxy.query.filter(Proxy.enable.is_(True)).all()
+    except Exception:
+        rows = []
+    for one in rows:
+        proto = str(getattr(one.proto, 'value', one.proto) or '').lower()
+        transport = str(getattr(one.transport, 'value', one.transport) or '').lower()
+        l3 = str(getattr(one.l3, 'value', one.l3) or '').lower()
+        if proto not in WS_NODE_CONFIG_PROTOCOLS:
+            continue
+        if transport in ('ws',):
+            network = 'ws'
+        elif transport in ('grpc', 'httpupgrade', 'xhttp'):
+            network = transport
+        else:
+            network = 'tcp'
+        if l3 == 'reality':
+            security = 'reality'
+        elif l3.startswith('tls') or l3 in ('h3_quic', 'http'):
+            security = 'tls'
+        else:
+            security = 'none'
+        key = (proto, network, security)
+        if key in seen:
+            seen[key]['count'] += 1
+            continue
+        seen[key] = {'proto': proto, 'network': network, 'security': security,
+                     'count': 1,
+                     'label': '%s · %s · %s' % (proto.upper(), network, security)}
+    order = {proto: index for index, proto in enumerate(WS_NODE_CONFIG_PROTOCOLS)}
+    return sorted(seen.values(), key=lambda item: (order.get(item['proto'], 99), item['proto'],
+                                                   item['network'], item['security']))
 
 
 def ws_node_domain_set(name: str, domain: str):
@@ -674,6 +718,11 @@ class NodesAdmin(FlaskView):
             rows.append(item)
         return self._json({'ok': True, 'rows': rows, 'settings': ws_node_settings(row)})
 
+    @route('wg-node/types', methods=['GET'])
+    def wg_node_types(self):
+        """The kinds of config the panel builds by itself for the proxies on."""
+        return self._json({'ok': True, 'rows': ws_node_config_types()})
+
     @route('wg-node/config/save', methods=['POST'])
     def wg_node_config_save(self):
         """Make or change one multi-location config of a node. The row is a
@@ -681,7 +730,6 @@ class NodesAdmin(FlaskView):
         links and the backup already know it; the Inbounds page leaves it be."""
         if not ws_signed():
             return self._json({'ok': False, 'log': _('This form was not sent by this page.')}, 400)
-        from watashipanel.hutils.proxy import custom as wc
         from watashipanel.models.custom_inbound import CustomInbound
         data = request.get_json(silent=True) or request.form or {}
         row = ws_node_by_name(str(data.get('name') or ''))
@@ -705,11 +753,17 @@ class NodesAdmin(FlaskView):
         protocol = str(data.get('protocol') or 'vless').strip().lower()
         if protocol not in WS_NODE_CONFIG_PROTOCOLS:
             return self._json({'ok': False, 'log': _('Pick a protocol from the list.')}, 400)
+        network = str(data.get('network') or 'tcp').strip().lower()
+        security = str(data.get('security') or 'none').strip().lower()
+        if network not in wc.NETWORKS or security not in wc.SECURITIES:
+            return self._json({'ok': False, 'log': _('Pick a type from the list.')}, 400)
         try:
             port = int(data.get('port') or 0)
         except (TypeError, ValueError):
             port = 0
-        remark = str(data.get('remark') or '').strip() or f'{name}'
+        remark = str(data.get('remark') or '').strip()
+        if not remark:
+            remark = f'{name}'
         raw_sites = data.get('sites')
         if isinstance(raw_sites, str):
             raw_sites = [s for s in re.split(r'[\s,]+', raw_sites) if s.strip()]
@@ -718,7 +772,7 @@ class NodesAdmin(FlaskView):
             'id': existing.id if existing else None,
             'enable': bool(data.get('enable', True)),
             'remark': remark, 'protocol': protocol, 'port': port,
-            'network': 'tcp', 'security': 'none',
+            'network': network, 'security': security,
             'settings': {'outbound': row.tag, 'sites': sites, 'sub': True,
                          'sniffing': True, 'address': settings['node_domain'] or ''},
         }
@@ -745,7 +799,7 @@ class NodesAdmin(FlaskView):
             db.session.rollback()
             app.logger.error(f'the config of the node {name} could not be saved: {problem}')
             return self._json({'ok': False, 'log': _('The config could not be saved. The log has the reason.')}, 500)
-        return self._json({'ok': True, 'id': one.id, 'needs_apply': True,
+        return self._json({'ok': True, 'id': one.id, 'port': int(one.port or 0), 'needs_apply': True,
                            'log': _('The config of the node %(n)s was saved. Apply the configs to put it to work.', n=name)})
 
     @route('wg-node/config/delete', methods=['POST'])

@@ -528,11 +528,18 @@ def all_configs_for_cli():
         from watashipanel.hutils.proxy import routing_rule
         rows = routing_rule.ws_export_rows()
         configs['routing_rules'] = rows
+        # watashi v12.3.68dev: the finished rule dicts ride beside the raw rows,
+        # one per core, so the routing templates drop them in without rebuilding
+        # a row by hand — a rule that only sat in current.json did nothing.
+        configs['routing_rules_xray'] = routing_rule.ws_render_rows('xray')
+        configs['routing_rules_singbox'] = routing_rule.ws_render_rows('singbox')
         configs['routing_rules_rev'] = routing_rule.ws_rev(rows, 'xray')
         configs['routing_rules_rev_singbox'] = routing_rule.ws_rev(rows, 'singbox')
     except Exception as problem:
         print('watashi: the routing rules could not be exported', problem)
         configs['routing_rules'] = []
+        configs['routing_rules_xray'] = []
+        configs['routing_rules_singbox'] = []
         configs['routing_rules_rev'] = ''
         configs['routing_rules_rev_singbox'] = ''
 

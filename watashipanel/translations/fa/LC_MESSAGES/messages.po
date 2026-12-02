@@ -12767,3 +12767,45 @@ msgstr "هنوز نود وایرگاردی نیست. یکی اضافه کنید 
 
 msgid "Node live log"
 msgstr "لاگ زندهٔ نود"
+
+msgid "Copy an active config"
+msgstr "کپی از یک کانفیگ فعال"
+
+msgid "Pick an inbound of the Inbounds page: this node gets its own copy of it, with the same protocol, transport and security, on a free port, and only its exit goes through this node."
+msgstr "یکی از اینباندهای صفحهٔ اینباندها را انتخاب کن: این نود یک کپی اختصاصی از آن می‌گیرد، با همان پروتکل، ترانسپورت و امنیت، روی یک پورت آزاد، و فقط خروجی‌اش از این نود می‌گذرد."
+
+msgid "Active config"
+msgstr "کانفیگ فعال"
+
+msgid "Name (optional)"
+msgstr "نام (اختیاری)"
+
+msgid "Copy to this node"
+msgstr "کپی روی این نود"
+
+msgid "Add config by hand"
+msgstr "افزودن کانفیگ دستی"
+
+msgid "No active inbound to copy from. Build one on the Inbounds page first."
+msgstr "هیچ اینباند فعالی برای کپی نیست. اول یکی در صفحهٔ اینباندها بساز."
+
+msgid "%(n)s active inbounds of the Inbounds page."
+msgstr "%(n)s اینباند فعال در صفحهٔ اینباندها."
+
+msgid "That inbound is not one of the active inbounds of this panel."
+msgstr "این اینباند یکی از اینباندهای فعال این پنل نیست."
+
+msgid "Save the node first, then come back here to copy a config onto it."
+msgstr "اول نود را ذخیره کن، بعد برگرد تا کانفیگ را رویش کپی کنی."
+
+msgid "Config type"
+msgstr "نوع کانفیگ"
+
+msgid "The kinds the panel builds for the proxies that are on. The address of this config stays the node's own."
+msgstr "همان نوع‌هایی که پنل برای پروکسی‌های روشن می‌سازد. آدرس این کانفیگ همان دامنهٔ خود نود می‌ماند."
+
+msgid "Pick a type from the list."
+msgstr "یک نوع از فهرست انتخاب کن."
+
+msgid "No config type yet. Turn a proxy on in the panel, then come back here."
+msgstr "هنوز نوع کانفیگی نیست. اول یک پروکسی را در پنل روشن کن، بعد به اینجا برگرد."

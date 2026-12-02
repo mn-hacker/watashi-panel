@@ -8070,3 +8070,45 @@ msgstr "还没有 WireGuard 节点。添加一个后，每个节点都有自己�
 
 msgid "Node live log"
 msgstr "节点实时日志"
+
+msgid "Copy an active config"
+msgstr "复制启用中的配置"
+
+msgid "Pick an inbound of the Inbounds page: this node gets its own copy of it, with the same protocol, transport and security, on a free port, and only its exit goes through this node."
+msgstr "选择入站页面中的一个入站：此节点会得到它的一份副本，协议、传输与安全层完全相同，使用空闲端口，只有它的出口经过此节点。"
+
+msgid "Active config"
+msgstr "启用中的配置"
+
+msgid "Name (optional)"
+msgstr "名称（可选）"
+
+msgid "Copy to this node"
+msgstr "复制到此节点"
+
+msgid "Add config by hand"
+msgstr "手动添加配置"
+
+msgid "No active inbound to copy from. Build one on the Inbounds page first."
+msgstr "没有可复制的启用入站。请先在入站页面创建一个。"
+
+msgid "%(n)s active inbounds of the Inbounds page."
+msgstr "入站页面中有 %(n)s 个启用中的入站。"
+
+msgid "That inbound is not one of the active inbounds of this panel."
+msgstr "该入站不属于本面板的启用入站。"
+
+msgid "Save the node first, then come back here to copy a config onto it."
+msgstr "请先保存节点，再回到这里为它复制配置。"
+
+msgid "Config type"
+msgstr "配置类型"
+
+msgid "The kinds the panel builds for the proxies that are on. The address of this config stays the node's own."
+msgstr "面板为已启用的代理自动构建的类型。此配置的地址仍使用节点自身的域名。"
+
+msgid "Pick a type from the list."
+msgstr "请从列表中选择一个类型。"
+
+msgid "No config type yet. Turn a proxy on in the panel, then come back here."
+msgstr "还没有可用的配置类型。请先在面板中启用一个代理，然后再回到这里。"
