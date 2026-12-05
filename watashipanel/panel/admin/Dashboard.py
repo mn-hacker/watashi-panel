@@ -10,6 +10,7 @@ import datetime
 from watashipanel.auth import login_required
 from watashipanel.database import db
 from watashipanel.panel import watashi
+from watashipanel.panel.spa import spa_index_response
 from watashipanel.models import *
 from watashipanel import hutils
 import watashipanel
@@ -21,6 +22,14 @@ class Dashboard(FlaskView):
     def index(self):
         if hconfig(ConfigEnum.first_setup):
             return redirect(hurl_for("admin.QuickSetup:index"))
+
+        # the dashboard ships as the SPA; the old template stays as the fallback
+        # for a panel whose build was not installed next to app.py, and for the
+        # per-child view, which the SPA has no rules for yet
+        if not (request.endpoint or "").startswith("child_"):
+            spa = spa_index_response()
+            if spa is not None:
+                return spa
 
         if hutils.utils.is_panel_outdated():
             hutils.flask.flash(_('outdated_panel'), "danger")  # type: ignore

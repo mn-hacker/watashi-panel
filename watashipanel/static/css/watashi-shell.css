@@ -398,11 +398,13 @@ a, button, .btn, .nav-item, input[type="checkbox"], .toggle-slider, .slider, .ta
            gutter keeps the layout from shifting when it does. */
         .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; scrollbar-gutter: stable; position: relative; z-index: 2; }
         .header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1px solid var(--border-color); background-color: var(--bg-body); transition: background-color 0.5s ease, border-color 0.5s ease; }
-        .header-left { display: flex; align-items: center; gap: 15px; }
-        .menu-toggle { display: none; font-size: 20px; cursor: pointer; color: var(--text-main); transition: color 0.3s; }
+        /* watashi v12.3.44dev: the page title shrinks and ellipses instead of
+           running under the mode pill on a long title or a narrow window */
+        .header-left { display: flex; align-items: center; gap: 15px; min-width: 0; flex: 0 1 auto; }
+        .menu-toggle { display: none; font-size: 20px; cursor: pointer; color: var(--text-main); transition: color 0.3s; flex: 0 0 auto; }
         .menu-toggle:hover { color: var(--primary-purple); }
-        .header-title { font-size: 16px; font-weight: 500; }
-        .header-right { display: flex; align-items: center; gap: 16px; }
+        .header-title { font-size: 16px; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-right { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; margin-inline-start: 16px; }
 
         .header-btn-group { display: flex; gap: 10px; align-items: center; }
         .btn { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; border: 1px solid transparent; }
@@ -617,7 +619,7 @@ a, button, .btn, .nav-item, input[type="checkbox"], .toggle-slider, .slider, .ta
             .header-title { display: none; }
             /* watashi v12.3.82dev: the header keeps the desktop control order on
                phones — one flex row, no grid re-ordering between the buttons */
-            .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+            .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; margin-inline-start: 0; }
             #wsModePill { margin: 0; width: auto; min-width: 0; padding: 6px 10px; flex: none; order: 0; }
             #wsModePill span { display: none; }
             .header-right > .star-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0; font-size: 0; width: 30px; height: 30px; padding: 0; margin: 0; order: 1; border-radius: 10px; }
@@ -860,8 +862,8 @@ a, button, .btn, .nav-item, input[type="checkbox"], .toggle-slider, .slider, .ta
         .upgrade-icon { font-size: 16px; color: var(--primary-green); width: 24px; text-align: center; flex-shrink: 0; transition: font-size 0.4s; }
         .sidebar.expanded .upgrade-icon { font-size: 18px; }
 
-        .upgrade-content { opacity: 0; white-space: nowrap; line-height: 1.4; transition: opacity 0.25s ease; } .upgrade-content:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { margin-left: 12px; } .upgrade-content:where(:root[dir="rtl"], :root[dir="rtl"] *) { margin-right: 12px; } /* watashi v12.3.44dev: right-to-left twin */
-        .sidebar.expanded .upgrade-content { opacity: 1; transition: opacity 0.3s ease 0.15s; }
+        .upgrade-content { opacity: 0; visibility: hidden; white-space: nowrap; line-height: 1.4; transition: opacity 0.25s ease, visibility 0.25s ease; } .upgrade-content:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { margin-left: 12px; } .upgrade-content:where(:root[dir="rtl"], :root[dir="rtl"] *) { margin-right: 12px; } /* watashi: visibility as well as opacity - hidden text otherwise stays in the accessibility tree and the layout audit counts it as clipped */
+        .sidebar.expanded .upgrade-content { opacity: 1; visibility: visible; transition: opacity 0.3s ease 0.15s, visibility 0.3s ease; }
         .upgrade-content h4 { font-size: 12px; color: var(--primary-green); margin: 0 0 2px 0; font-weight: 600; white-space: nowrap; }
         .upgrade-content p { font-size: 10px; color: var(--text-muted); margin: 0; }
 
@@ -1371,7 +1373,8 @@ a, button, .btn, .nav-item, input[type="checkbox"], .toggle-slider, .slider, .ta
         .ws-prof-item:hover { background: var(--bg-body); }
         .ws-prof-item.danger { color: var(--primary-red); }
         .ws-prof-item.danger i { color: var(--primary-red); }
-        .ws-prof-state { margin-inline-start: auto; font-size: 11px; color: var(--text-muted); }
+        .ws-prof-state { margin-inline-start: auto; flex: 0 0 auto; font-size: 11px; color: var(--text-muted); }
+        .ws-prof-item > span:not(.ws-prof-state) { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ws-prof-line { height: 1px; background: var(--border-color); margin: 6px 8px; }
         @media (max-width: 768px) { .ws-prof-name { display: none; } .ws-prof-menu { min-width: 210px; } }
 /* ---- was style#watashi-nav ---- */
@@ -1723,3 +1726,9 @@ html.ws-theme-anim, html.ws-theme-anim *, html.ws-theme-anim *::before, html.ws-
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-new(root) { animation-duration: .01s; }
 }
+
+/* watashi: the upgrade card's text was hidden with opacity only, so in the
+   collapsed rail its two lines still sat on top of each other and the audit
+   read them as overlapping. Opacity and visibility now travel together. */
+.sidebar:not(.expanded) .upgrade-content { opacity: 0 !important; visibility: hidden !important; }
+.sidebar.expanded .upgrade-content { opacity: 1 !important; visibility: visible !important; }

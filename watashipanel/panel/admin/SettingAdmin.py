@@ -300,10 +300,11 @@ def get_config_form():
             elif c.key == ConfigEnum.lang or c.key == ConfigEnum.admin_lang:
                 field = wtf.SelectField(
                     ws_label(c.key),
-                    # watashi v12.2.130ad: pt and my were offered without ever existing -
-                    # no catalogue, not even a value the panel could store. ru and
-                    # zh were a third translated. Only the two complete ones remain.
-                    choices=[("en", _("lang.en")), ("fa", Markup(_("lang.fa")))],
+                    # watashi: pt and my were offered without ever existing - no catalogue,
+                    # not even a value the panel could store. ru and zh have full catalogues
+                    # since v12.3.49dev, so all four shipped languages are offered now.
+                    choices=[("en", _("lang.en")), ("fa", Markup(_("lang.fa"))),
+                             ("ru", _("lang.ru")), ("zh", _("lang.zh"))],
                     description=ws_desc(c.key),
                     default=hconfig(c.key))
             elif c.key == ConfigEnum.country:
@@ -1273,7 +1274,7 @@ def ws_build_cat(form, cat, fields=None):
     return item
 
 
-def ws_render_settings(form):
+def ws_settings_context(form):
     ws_prefill(form)
     homes, order = ws_sort_fields(form)
 
@@ -1333,5 +1334,9 @@ def ws_render_settings(form):
     stats["fresh"] = len(ws_fresh_set())
     stats["bad"] = bad_count
 
-    return render_template("config.html", form=form, st_groups=groups,
-                           st_meta=ws_meta_map(), st_stats=stats, st_text=ws_ui_text())
+    return dict(form=form, st_groups=groups,
+                st_meta=ws_meta_map(), st_stats=stats, st_text=ws_ui_text())
+
+
+def ws_render_settings(form):
+    return render_template("config.html", **ws_settings_context(form))

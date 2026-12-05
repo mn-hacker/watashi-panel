@@ -59,7 +59,24 @@
     .cr-mod p { margin: 0 0 16px; font-size: 0.84rem; line-height: 1.9; color: var(--text-muted, #8b92a5); }
     .cr-mod input { width: 100%; padding: 10px 13px; margin-block-end: 16px; border-radius: 11px; font-size: 0.85rem; color: var(--text-main, #e5e7eb); border: 1px solid var(--border-color, #2d3748); background: rgba(11, 15, 25, 0.55); }
     .cr-mod-acts { display: flex; gap: 10px; justify-content: flex-end; }
-    @media (max-width: 640px) { table.cr-tbl th:nth-child(4), table.cr-tbl td:nth-child(4) { display: none; } }
+    .cr-svc-sm { display: none; }
+    @media (max-width: 640px) {
+        /* a phone cannot hold six columns: the newest release and the tested
+           version step aside, and the service line moves under the version */
+        .cr-scroll { overflow-x: visible; }
+        table.cr-tbl { table-layout: fixed; width: 100%; }
+        table.cr-tbl th, table.cr-tbl td { white-space: normal; overflow-wrap: anywhere; padding: 8px 6px; }
+        table.cr-tbl th:nth-child(3), table.cr-tbl td:nth-child(3),
+        table.cr-tbl th:nth-child(4), table.cr-tbl td:nth-child(4),
+        table.cr-tbl th:nth-child(5), table.cr-tbl td:nth-child(5) { display: none; }
+        table.cr-tbl th:nth-child(1), table.cr-tbl td:nth-child(1) { width: 38%; }
+        table.cr-tbl th:nth-child(2), table.cr-tbl td:nth-child(2) { width: 26%; }
+        table.cr-tbl th:nth-child(6), table.cr-tbl td:nth-child(6) { width: 36%; }
+        .cr-svc-sm { display: block; margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: var(--text-muted, #8b92a5); }
+        .cr-row-acts { flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+        .cr-mini { padding: 6px 7px; }
+        .cr-row-acts .cr-pill { white-space: normal; font-size: 10px; padding: 3px 6px; text-align: center; }
+    }
     /* watashi v12.2.81: five buttons in one cell wrapped into a ragged second
        line. now they are one row that never wraps, the labels step aside when
        the window is narrow, and the column keeps a width of its own. */
@@ -145,25 +162,25 @@
         </div>
         <div class="cr-stat">
             <div class="cr-stat-ic cr-c-all"><i class="fa-solid fa-microchip"></i></div>
-            <div><div class="cr-stat-n">{{ counts.total }}</div><div class="cr-stat-l">{{ _('Cores') }}</div></div>
+            <div><div class="cr-stat-n" id="crCntTotal">{{ counts.total }}</div><div class="cr-stat-l">{{ _('Cores') }}</div></div>
         </div>
         <div class="cr-stat">
             <div class="cr-stat-ic cr-c-on"><i class="fa-solid fa-circle-check"></i></div>
-            <div><div class="cr-stat-n">{{ counts.installed }}</div><div class="cr-stat-l">{{ _('Installed') }}</div></div>
+            <div><div class="cr-stat-n" id="crCntInstalled">{{ counts.installed }}</div><div class="cr-stat-l">{{ _('Installed') }}</div></div>
         </div>
         <div class="cr-stat">
             <div class="cr-stat-ic cr-c-off"><i class="fa-solid fa-circle-xmark"></i></div>
-            <div><div class="cr-stat-n">{{ counts.missing }}</div><div class="cr-stat-l">{{ _('Not installed') }}</div></div>
+            <div><div class="cr-stat-n" id="crCntMissing">{{ counts.missing }}</div><div class="cr-stat-l">{{ _('Not installed') }}</div></div>
         </div>
         {# watashi v12.2.83: a core that only arrives with its own feature is a
            third state, and counting it as missing made the page cry wolf. #}
         <div class="cr-stat">
             <div class="cr-stat-ic cr-c-warn"><i class="fa-solid fa-plug-circle-plus"></i></div>
-            <div><div class="cr-stat-n">{{ counts.optional_missing }}</div><div class="cr-stat-l">{{ _('Optional, not installed') }}</div></div>
+            <div><div class="cr-stat-n" id="crCntOptional">{{ counts.optional_missing }}</div><div class="cr-stat-l">{{ _('Optional, not installed') }}</div></div>
         </div>
         <div class="cr-stat">
             <div class="cr-stat-ic cr-c-warn"><i class="fa-solid fa-flask"></i></div>
-            <div><div class="cr-stat-n">{{ counts.off_tested }}</div><div class="cr-stat-l">{{ _('Off the tested version') }}</div></div>
+            <div><div class="cr-stat-n" id="crCntOff">{{ counts.off_tested }}</div><div class="cr-stat-l">{{ _('Off the tested version') }}</div></div>
         </div>
     </div>
 
@@ -218,6 +235,12 @@
                             {% else %}
                             <span class="cr-pill cr-p-off">{{ _('none') }}</span>
                             {% endif %}
+                            {# on a phone the service column is folded away; the unit and its
+                               state sit under the version instead, so the row still says
+                               whether the core is running #}
+                            <span class="cr-svc-sm">
+                                {% if c.unit %}<span class="cr-ltr">{{ c.unit }}</span> · {% if c.state == 'active' %}{{ _('running') }}{% elif c.state == 'starting' %}{{ _('starting') }}{% elif c.state in ('off', 'none') %}{{ _('off on purpose') }}{% else %}{{ _('down') }}{% endif %}{% endif %}
+                            </span>
                         </td>
                         <td class="cr-num">
                             <span class="cr-ltr">{{ c.tested or '-' }}</span>
@@ -397,7 +420,20 @@
         return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { return r.json(); });
     }
 
-    function crPaint(cores) {
+    function crPaint(cores, counts) {
+        if (counts) {
+            // the numbers at the top are painted with the table, so a page that
+            // refreshes itself cannot show one without the other
+            var stat = function (id, value) {
+                var el = document.getElementById(id);
+                if (el && value !== undefined && value !== null) { el.textContent = value; }
+            };
+            stat('crCntTotal', counts.total);
+            stat('crCntInstalled', counts.installed);
+            stat('crCntMissing', counts.missing);
+            stat('crCntOptional', counts.optional_missing);
+            stat('crCntOff', counts.off_tested);
+        }
         if (!cores) { return; }
         for (var i = 0; i < cores.length; i++) {
             var c = cores[i];
@@ -423,6 +459,16 @@
             if (badge) {
                 badge.style.display = c.pre ? '' : 'none';
             }
+            var tested = row.querySelector('.cr-num .cr-ltr');
+            if (tested) {
+                tested.textContent = c.tested || '-';
+            }
+            // the folded service line a phone reads instead of the column
+            var small = instCell ? instCell.querySelector('.cr-svc-sm') : null;
+            if (small) {
+                var stw = c.state || (c.active ? 'active' : 'stopped');
+                small.textContent = c.unit ? c.unit + ' · ' + crSvcSay(stw) : '';
+            }
             var unit = svcCell ? svcCell.querySelector('.cr-pill') : null;
             if (unit && c.unit) {
                 // watashi v12.2.95: four answers, not two, and the words beside
@@ -441,7 +487,7 @@
     function crRefresh(loud) {
         if (loud) { crStamp(crText.busy); }
         return crGet(crUrls.list).then(function (data) {
-            crPaint(data.cores);
+            crPaint(data.cores, data.counts);
             crStamp(loud ? crText.checked : '');
         }).catch(function () { crStamp(crText.unreachable); });
     }
@@ -457,6 +503,8 @@
     }
 
     function crCheckAll() {
+        // watashi v12.3.82dev: every core is in the registry now, so the check
+        // walks the whole table including the package cores
         var rows = document.querySelectorAll('tr[data-core]');
         var chain = Promise.resolve();
         for (var i = 0; i < rows.length; i++) {

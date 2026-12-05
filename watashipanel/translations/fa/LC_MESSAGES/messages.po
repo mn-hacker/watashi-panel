@@ -2749,7 +2749,7 @@ msgid "config.tls_trick.label"
 msgstr "ترفند TLS"
 
 msgid "config.too_advanced.description"
-msgstr "تغییر این موارد بدون آگاهی کامل می‌تواند پنل را از کار بیندازد.مسیر پروکسی ها را مشخص کنید. به ویژه اگه از HTTP و VMess استفاده می‌کنید"
+msgstr "تغییر این موارد بدون آگاهی کامل می‌تواند پنل را از کار بیندازد."
 
 msgid "config.too_advanced.label"
 msgstr "تنظیمات خیلی پیشرفته"
@@ -7631,7 +7631,7 @@ msgid "Good morning"
 msgstr "صبح بخیر"
 
 msgid "Good afternoon"
-msgstr "بعدازظهر بخیر"
+msgstr "عصر بخیر"
 
 msgid "Good evening"
 msgstr "عصر بخیر"
@@ -10302,7 +10302,7 @@ msgstr "هر کانفیگ روی همان هسته‌ای اجرا می‌شود
 
 #. watashi v12.2.130by
 msgid "Account"
-msgstr "اکانت"
+msgstr "حساب"
 
 #. watashi v12.2.130by
 msgid "finished"
@@ -12025,7 +12025,6 @@ msgid "Quick Setup"
 msgstr "راه‌اندازی سریع"
 
 # --- API book: matrix and subscription additions ---
-
 msgid "Parent API"
 msgstr "API والد"
 
@@ -12209,9 +12208,7 @@ msgid "The address of this part could not be built."
 msgstr "آدرس این بخش ساخته نشد."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
-msgid ""
-"The config is deleted and the tunnel stops for good. This cannot be "
-"undone."
+msgid "The config is deleted and the tunnel stops for good. This cannot be undone."
 msgstr "کانفیگ حذف و تانل برای همیشه خاموش می‌شود. این کار برگشت‌پذیر نیست."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
@@ -12323,6 +12320,7 @@ msgstr "نودهای وایرگارد"
 msgid "rule-set"
 msgstr "مجموعه‌قاعده"
 
+#, python-format
 msgid "%(n)s node(s)"
 msgstr "%(n)s نود"
 
@@ -12380,15 +12378,19 @@ msgstr "سایت‌های استریم"
 msgid "Streaming sites and music. Untick what you do not need behind Warp."
 msgstr "سایت‌های فیلم و موسیقی. آنچه را لازم نداری پشت وارپ باشد بردار."
 
+#, python-format
 msgid "The conf was read but something in it is not usable: %(n)s"
 msgstr "کانفیگ خوانده شد ولی چیزی در آن قابل استفاده نیست: %(n)s"
 
+#, python-format
 msgid "The node %(n)s was removed. Apply the configs to let the cores forget it."
 msgstr "نود %(n)s حذف شد. برای پاک شدنش از هسته‌ها، کانفیگ‌ها را اعمال کن."
 
+#, python-format
 msgid "The node %(n)s was saved. Apply the configs to put it to work."
 msgstr "نود %(n)s ذخیره شد. برای به کار افتادنش کانفیگ‌ها را اعمال کن."
 
+#, python-format
 msgid "The node %(n)s was switched %(w)s."
 msgstr "نود %(n)s %(w)s شد."
 
@@ -12404,6 +12406,7 @@ msgstr "نود پاسخ نداد."
 msgid "The node name is 1-32 latin letters, digits, - or _ and starts with a letter or a digit."
 msgstr "نام نود ۱ تا ۳۲ نویسهٔ لاتین، رقم، - یا _ است و با حرف یا رقم شروع می‌شود."
 
+#, python-format
 msgid "The routing of this node was saved: %(n)s rule(s) now hand their traffic to it."
 msgstr "مسیریابی این نود ذخیره شد: حالا %(n)s قاعده ترافیکشان را به آن می‌دهند."
 
@@ -12413,6 +12416,7 @@ msgstr "تست سرعت نتوانست عددهای خودش را بخواند."
 msgid "The speed test got no answer through this node. Is the node on?"
 msgstr "تست سرعت از این نود جوابی نگرفت. نود روشن است؟"
 
+#, python-format
 msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through this node."
 msgstr "پینگ %(ms)s میلی‌ثانیه، دانلود %(mb)s مگابیت بر ثانیه از این نود."
 
@@ -12693,18 +12697,21 @@ msgstr "این کانفیگ متعلق به این نود نیست."
 msgid "Pick a protocol from the list."
 msgstr "یک پروتکل از فهرست انتخاب کنید."
 
+#, python-format
 msgid "The config was not saved: %(n)s"
 msgstr "کانفیگ ذخیره نشد: %(n)s"
 
 msgid "The config could not be saved. The log has the reason."
 msgstr "کانفیگ ذخیره نشد. دلیلش در لاگ است."
 
+#, python-format
 msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
 msgstr "کانفیگ نود %(n)s ذخیره شد. برای فعال شدن، کانفیگ‌ها را اعمال کنید."
 
 msgid "The config was removed. Apply the configs to let the cores forget it."
 msgstr "کانفیگ حذف شد. برای اینکه هسته‌ها فراموشش کنند، کانفیگ‌ها را اعمال کنید."
 
+#, python-format
 msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
 msgstr "تنظیمات نود %(n)s ذخیره شد. برای اعمال، کانفیگ‌ها را اعمال کنید."
 
@@ -12714,9 +12721,11 @@ msgstr "این کانفیگ یک نود است. آن را در صفحهٔ نود
 msgid "This is a config of a node. Remove it on the Nodes page."
 msgstr "این کانفیگ یک نود است. آن را در صفحهٔ نودها حذف کنید."
 
+#, python-format
 msgid "The site %(s)s is not a domain name."
 msgstr "سایت %(s)s یک نام دامنه نیست."
 
+#, python-format
 msgid "Node %(n)s"
 msgstr "نود %(n)s"
 
@@ -12747,9 +12756,11 @@ msgstr "هر چند ثانیه یک‌بار، تا وقتی این پنجره �
 msgid "Live"
 msgstr "زنده"
 
+#, python-format
 msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
 msgstr "پینگ %(ms)s میلی‌ثانیه، دانلود %(mb)s مگابیت بر ثانیه از مسیر وارپ."
 
+#, python-format
 msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
 msgstr "پینگ %(ms)s میلی‌ثانیه از مسیر وارپ؛ نرخ دانلود خوانده نشد."
 
@@ -12789,6 +12800,7 @@ msgstr "افزودن کانفیگ دستی"
 msgid "No active inbound to copy from. Build one on the Inbounds page first."
 msgstr "هیچ اینباند فعالی برای کپی نیست. اول یکی در صفحهٔ اینباندها بساز."
 
+#, python-format
 msgid "%(n)s active inbounds of the Inbounds page."
 msgstr "%(n)s اینباند فعال در صفحهٔ اینباندها."
 
@@ -12809,3 +12821,166 @@ msgstr "یک نوع از فهرست انتخاب کن."
 
 msgid "No config type yet. Turn a proxy on in the panel, then come back here."
 msgstr "هنوز نوع کانفیگی نیست. اول یک پروکسی را در پنل روشن کن، بعد به اینجا برگرد."
+
+msgid "Page layout"
+msgstr "چیدمان صفحه"
+
+msgid "RTL layout"
+msgstr "راست‌چین"
+
+msgid "LTR layout"
+msgstr "چپ‌چین"
+
+msgid "Convert Backup"
+msgstr "تبدیل بیکاپ"
+
+msgid "Turn this backup into the format of another panel, and back. It is not ready yet."
+msgstr "این بیکاپ را به قالب یک پنل دیگر تبدیل کنید، و برعکس. هنوز آماده نیست."
+
+msgid "system package"
+msgstr "بسته سیستمی"
+
+msgid "Read a log file (form body)"
+msgstr "خواندن یک فایل لاگ (بدنهٔ فرم)"
+
+msgid "The same file as the row above, read from a form body instead of the query string. Both methods answer the same html."
+msgstr "همان فایلِ ردیف بالا، این بار از بدنهٔ فرم و نه از رشتهٔ پرس‌وجو. هر دو روش همان html را برمی‌گردانند."
+
+msgid "Clash (plain)"
+msgstr "Clash (ساده)"
+
+msgid "The yaml profile for plain Clash. clash/{type}.yml takes the same type names, and clash/meta/{type}.yml gives the Mihomo version."
+msgstr "پروفایل yaml برای Clash ساده. clash/{type}.yml همان نام‌های نوع را می‌گیرد و clash/meta/{type}.yml نسخهٔ Mihomo را می‌دهد."
+
+msgid "Mihomo by its own address"
+msgstr "Mihomo با آدرس خودش"
+
+msgid "The same yaml as clash/meta/all.yml, for clients that ask for a mihomo link directly."
+msgstr "همان yaml‌ی که clash/meta/all.yml می‌دهد، برای کلاینت‌هایی که مستقیم لینک mihomo می‌خواهند."
+
+msgid "Tunnel configs"
+msgstr "کانفیگ تانل‌ها"
+
+msgid "The wireguard, amnezia and mieru tunnels of the account in one answer, for the page that installs them."
+msgstr "تانل‌های wireguard، amnezia و mieru حساب در یک پاسخ، برای صفحه‌ای که آن‌ها را نصب می‌کند."
+
+msgid "The offline page"
+msgstr "صفحهٔ آفلاین"
+
+msgid "The page a customer is shown when this panel cannot reach the core or the network."
+msgstr "صفحه‌ای که به کاربر نشان داده می‌شود وقتی پنل به هسته یا شبکه دسترسی ندارد."
+
+msgid "Customer API with the uuid in the address"
+msgstr "API کاربر با uuid در آدرس"
+
+msgid "The customer API also answers under the customer uuid instead of the Watashi-API-Key header. Same rows as the Customer API group, no header."
+msgstr "API کاربر با uuid او هم پاسخ می‌دهد، به‌جای هدر Watashi-API-Key. همان ردیف‌های گروه «API کاربر»، بدون هدر."
+
+msgid "Add or change an admin"
+msgstr "افزودن یا تغییر ادمین"
+
+msgid "One call for both. uuid is required, so the caller decides it. mode is super_admin, admin or agent."
+msgstr "هر دو با یک فراخوانی. uuid الزامی است، پس خود فراخواننده آن را تعیین می‌کند. mode یکی از super_admin، admin یا agent است."
+
+msgid "The telegram webhook"
+msgstr "وب‌هوک تلگرام"
+
+msgid "Telegram posts every update here when the bot of this panel runs on a webhook instead of polling. Only reachable under the owner uuid in the address; the token is checked by the panel."
+msgstr "وقتی ربات این پنل روی وب‌هوک کار می‌کند و نه polling، تلگرام هر به‌روزرسانی را این‌جا می‌فرستد. فقط زیر uuid مالک در آدرس در دسترس است؛ توکن را خود پنل بررسی می‌کند."
+
+msgid "The screens behind the panel"
+msgstr "صفحه‌های پشت پنل"
+
+msgid "The json the panel’s own screens read. Not a public contract: it may change with any release, so write against the groups above."
+msgstr "json‌ی که صفحه‌های خود پنل می‌خوانند. قرارداد عمومی نیست: با هر نسخه می‌تواند تغییر کند، پس برای گروه‌های بالا کد بنویسید."
+
+msgid "Devices seen"
+msgstr "دستگاه‌های دیده‌شده"
+
+msgid "The devices and browsers the customers came in with, for the monitoring screen."
+msgstr "دستگاه‌ها و مرورگرهایی که کاربران با آن‌ها آمده‌اند، برای صفحهٔ مانیتورینگ."
+
+msgid "Who is online"
+msgstr "چه کسی آنلاین است"
+
+msgid "The customers connected at this moment, and how many of them."
+msgstr "کاربرانی که همین حالا وصل‌اند، و تعدادشان."
+
+msgid "The log of one customer"
+msgstr "لاگ یک کاربر"
+
+msgid "What this customer connected to, for the log panel of the monitoring screen."
+msgstr "این کاربر به چه چیزهایی وصل شده، برای پنل لاگ در صفحهٔ مانیتورینگ."
+
+msgid "Tunnel state"
+msgstr "وضعیت تانل"
+
+msgid "The tunnels of the panel and whether each one is up, for the tunnel screen."
+msgstr "تانل‌های پنل و اینکه هر کدام بالاست یا نه، برای صفحهٔ تانل."
+
+msgid "The spec file"
+msgstr "فایل مشخصات"
+
+msgid "The machine-readable list the panel has always drawn, plus the old page that shows it."
+msgstr "فهرست ماشین‌خوانی که پنل همیشه کشیده است، به‌همراه صفحهٔ قدیمی که همان را نشان می‌دهد."
+
+msgid "The OpenAPI file"
+msgstr "فایل OpenAPI"
+
+msgid "Every rest address with its fields, as json. A client generator or Postman can read it."
+msgstr "همهٔ آدرس‌های rest با فیلدهایشان، به‌صورت json. ابزار ساخت کلاینت یا Postman می‌تواند بخواندش."
+
+msgid "The raw OpenAPI page"
+msgstr "صفحهٔ خام OpenAPI"
+
+msgid "The old page in the browser: the same file, drawn with a try-it form."
+msgstr "صفحهٔ قدیمی در مرورگر: همان فایل، با فرم «امتحان کن»."
+
+msgid "Sends a message through the bot of the panel, then the usage text of that customer. id is a name, a uuid or a telegram id."
+msgstr "پیامی از طریق ربات پنل می‌فرستد و بعد متن مصرف همان کاربر را. id می‌تواند نام، uuid یا شناسهٔ تلگرام باشد."
+
+msgid "Home"
+msgstr "خانه"
+
+msgid "Guide"
+msgstr "راهنما"
+
+
+msgid "Apps"
+msgstr "برنامه‌ها"
+
+msgid "Recommended apps"
+msgstr "برنامه‌های پیشنهادی"
+
+msgid "Install the app"
+msgstr "نصب برنامه"
+
+msgid "Copy your config link"
+msgstr "کپی لینک کانفیگ"
+
+msgid "Paste it and connect"
+msgstr "چسباندن و اتصال"
+
+msgid "Install one of these apps, then paste your config link."
+msgstr "یکی از این برنامه‌ها را نصب کن و لینک کانفیگت را داخلش بچسبان."
+
+msgid "Pick one for your device below."
+msgstr "یکی از برنامه‌های زیر را برای دستگاهت انتخاب کن."
+
+msgid "Copy the subscription link from the Configs page."
+msgstr "لینک اشتراکت را از صفحهٔ کانفیگ‌ها کپی کن."
+
+msgid "Add it in the app, or use Auto Connect on the Account page."
+msgstr "در برنامه اضافه‌اش کن، یا از صفحهٔ حساب اتصال خودکار را بزن."
+
+msgid "One-tap import"
+msgstr "اتصال همین حالا"
+
+msgid "Download and add by hand"
+msgstr "دانلود و افزودن دستی"
+
+msgid "Fold"
+msgstr "جمع کردن"
+
+msgid "Pick your device, download the app and import with one tap."
+msgstr "دستگاهت را انتخاب کن، برنامه را دانلود کن و با یک لمس وصل شو."

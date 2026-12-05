@@ -78,6 +78,10 @@ WS_ENDPOINT_CAPS = (
     ('api_admin.AdminLogApi', 'actions'),
     # removing a node is server work, not dashboard work
     ('admin.Dashboard:remove_child', 'nodes'),    ('admin.Dashboard:', 'dashboard'),
+    # the SPA shell, its bundles and its page fragments: anybody who may open
+    # the dashboard may open the panel; the data behind each page keeps its own
+    # capability, so a fragment alone shows no user data.
+    ('spa_', 'dashboard'),
     # watashi v12.3.75dev: the users page reads its live online badges from the
     # monitoring heartbeat every 30s, so that one endpoint follows the users
     # capability instead of the whole monitoring page. Without it an agent,

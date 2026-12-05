@@ -53,7 +53,7 @@ APP_BOOK = [
      'deep': 'happ://add/@URL@', 'icon': ''},
     {'id': 'nekobox', 'os': 'android', 'name': 'NekoBox', 'on': False,
      'url': 'https://github.com/MatsuriDayo/NekoBoxForAndroid/releases/latest',
-     'deep': 'sn://subscription?url=@B64@', 'icon': 'apps-icon/nekobox.ico'},
+     'deep': 'sn://subscription?url=@B64@', 'icon': 'apps-icon/nekobox.png'},
     {'id': 'cmfa', 'os': 'android', 'name': 'Clash Meta', 'on': False,
      'url': 'https://github.com/MetaCubeX/ClashMetaForAndroid/releases/latest',
      'deep': 'clash://install-config?url=@ENC@&name=@NAME@', 'icon': 'apps-icon/cmfa.ico'},
@@ -68,7 +68,7 @@ APP_BOOK = [
      'deep': 'karing://install-config?url=@ENC@&name=@NAME@', 'icon': ''},
     {'id': 'streisand', 'os': 'ios', 'name': 'Streisand', 'on': True,
      'url': 'https://apps.apple.com/app/streisand/id6450534064',
-     'deep': 'streisand://import/@URL@', 'icon': 'apps-icon/streisand.ico'},
+     'deep': 'streisand://import/@URL@', 'icon': 'apps-icon/streisand.png'},
     {'id': 'v2box_ios', 'os': 'ios', 'name': 'V2Box', 'on': True,
      'url': 'https://apps.apple.com/app/v2box-v2ray-client/id6446814690',
      'deep': 'v2box://install-sub?url=@ENC@&name=@NAME@', 'icon': ''},
@@ -104,7 +104,7 @@ APP_BOOK = [
      'deep': 'clash://install-config?url=@ENC@&name=@NAME@', 'icon': 'apps-icon/clash_verge_rev.ico'},
     {'id': 'nekoray_win', 'os': 'windows', 'name': 'NekoRay', 'on': False,
      'url': 'https://github.com/MatsuriDayo/nekoray/releases/latest',
-     'deep': 'sn://subscription?url=@B64@', 'icon': 'apps-icon/nekobox.ico'},
+     'deep': 'sn://subscription?url=@B64@', 'icon': 'apps-icon/nekobox.png'},
     {'id': 'happ_win', 'os': 'windows', 'name': 'Happ', 'on': False,
      'url': 'https://happ.su/main/downloads',
      'deep': 'happ://add/@URL@', 'icon': ''},
@@ -131,7 +131,7 @@ APP_BOOK = [
      'deep': 'karing://install-config?url=@ENC@&name=@NAME@', 'icon': ''},
     {'id': 'nekoray_linux', 'os': 'linux', 'name': 'NekoRay', 'on': True,
      'url': 'https://github.com/MatsuriDayo/nekoray/releases/latest',
-     'deep': 'sn://subscription?url=@B64@', 'icon': 'apps-icon/nekobox.ico'},
+     'deep': 'sn://subscription?url=@B64@', 'icon': 'apps-icon/nekobox.png'},
     {'id': 'hiddify_linux', 'os': 'linux', 'name': 'Hiddify', 'on': True,
      'url': 'https://github.com/hiddify/hiddify-app/releases/latest',
      'deep': 'hiddify://install-sub?url=@ENC@&name=@NAME@', 'icon': 'apps-icon/hiddify_next.ico'},
@@ -144,7 +144,51 @@ APP_BOOK = [
     {'id': 'karing_linux', 'os': 'linux', 'name': 'Karing', 'on': False,
      'url': 'https://github.com/KaringX/karing/releases/latest',
      'deep': 'karing://install-config?url=@ENC@&name=@NAME@', 'icon': ''},
+    {'id': 'wireguard_and', 'os': 'android', 'name': 'WireGuard', 'on': True,
+     'url': 'https://play.google.com/store/apps/details?id=com.wireguard.android',
+     'deep': '', 'icon': ''},
+    {'id': 'amneziavpn_and', 'os': 'android', 'name': 'Amnezia VPN', 'on': True,
+     'url': 'https://play.google.com/store/apps/details?id=org.amnezia.vpn',
+     'deep': '', 'icon': ''},
+    {'id': 'wireguard_ios', 'os': 'ios', 'name': 'WireGuard', 'on': True,
+     'url': 'https://apps.apple.com/app/wireguard/id1441195209',
+     'deep': '', 'icon': ''},
+    {'id': 'amneziavpn_ios', 'os': 'ios', 'name': 'Amnezia VPN', 'on': True,
+     'url': 'https://apps.apple.com/app/amneziavpn/id1600529900',
+     'deep': '', 'icon': ''},
+    {'id': 'wireguard_win', 'os': 'windows', 'name': 'WireGuard', 'on': True,
+     'url': 'https://www.wireguard.com/install/',
+     'deep': '', 'icon': ''},
+    {'id': 'amneziavpn_win', 'os': 'windows', 'name': 'Amnezia VPN', 'on': True,
+     'url': 'https://github.com/amnezia-vpn/amnezia-client/releases/latest',
+     'deep': '', 'icon': ''},
+    {'id': 'wireguard_mac', 'os': 'mac', 'name': 'WireGuard', 'on': True,
+     'url': 'https://apps.apple.com/app/wireguard/id1451685025',
+     'deep': '', 'icon': ''},
+    {'id': 'amneziavpn_mac', 'os': 'mac', 'name': 'Amnezia VPN', 'on': True,
+     'url': 'https://github.com/amnezia-vpn/amnezia-client/releases/latest',
+     'deep': '', 'icon': ''},
+    {'id': 'wireguard_linux', 'os': 'linux', 'name': 'WireGuard', 'on': True,
+     'url': 'https://www.wireguard.com/install/',
+     'deep': '', 'icon': ''},
+    {'id': 'amneziavpn_linux', 'os': 'linux', 'name': 'Amnezia VPN', 'on': True,
+     'url': 'https://github.com/amnezia-vpn/amnezia-client/releases/latest',
+     'deep': '', 'icon': ''},
 ]
+
+# The store pages hand out no image, so the apps whose rows carried an empty
+# icon get their official logo here (the tiles in static/apps-icon).
+APP_ICONS = {
+    'v2box': 'apps-icon/v2box.png',
+    'happ': 'apps-icon/happ.png',
+    'flclash': 'apps-icon/flclash.png',
+    'karing': 'apps-icon/karing.png',
+    'wireguard': 'apps-icon/wireguard.png',
+    'amneziavpn': 'apps-icon/amneziavpn.png',
+}
+for _app in APP_BOOK:
+    if not _app['icon']:
+        _app['icon'] = APP_ICONS.get(_app['id'].split('_')[0], '')
 
 _guard = threading.Lock()
 _cache = {'when': None, 'body': None}

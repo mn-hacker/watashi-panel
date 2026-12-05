@@ -31,8 +31,11 @@
 	.ab-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
 	.ab-fact { padding: 15px 17px; border-radius: 14px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-detail, #0f131f); }
 	.ab-fact-l { font-size: 0.73rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, #8b92a5); margin-block-end: 9px; display: flex; align-items: center; gap: 7px; }
-	.ab-fact-v { display: flex; align-items: center; gap: 9px; }
+	.ab-fact-v { display: flex; align-items: center; gap: 12px; }
 	.ab-fact-v code { flex: 1; min-width: 0; font-size: 0.8rem; color: var(--text-main, #e5e7eb); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ab-fact-v:dir(rtl) code { text-align: right; }
+	.ab-fact-v:dir(ltr) code { text-align: left; }
+	.ab-fact-v code#ab-base, .ab-fact-v code#ab-ubase { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.6; }
 	.ab-ico { flex: 0 0 auto; width: 31px; height: 31px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; color: var(--text-muted, #8b92a5); border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); transition: all .25s ease; }
 	.ab-ico:hover { color: var(--primary-purple, rgb(var(--ws-a-600))); border-color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
 	.ab-ico.ok { color: var(--primary-green, #10b981); border-color: var(--primary-green, #10b981); }
@@ -41,9 +44,12 @@
 	.ab-warn i { font-size: 18px; color: var(--primary-orange, #f59e0b); }
 	.ab-warn p { margin: 0; font-size: 0.85rem; line-height: 1.95; color: var(--text-muted, #8b92a5); }
 
-	.ab-pre { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); font-size: 0.78rem; line-height: 1.85; color: var(--text-muted, #8b92a5); overflow-x: auto; white-space: pre; }
+	/* the value is always left-to-right code, so the line starts at the left padding
+	   edge in both layouts, and the copy button sits on the physical right — a logical
+	   side would put it on the left in a right-to-left panel and cover the first words */
+	.ab-pre { margin: 0; padding: 14px 52px 14px 16px; border-radius: 12px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); font-size: 0.78rem; line-height: 1.85; color: var(--text-muted, #8b92a5); overflow-x: auto; white-space: pre; direction: ltr; text-align: left; }
 	.ab-pre-wrap { position: relative; }
-	.ab-pre-wrap .ab-ico { position: absolute; inset-block-start: 9px; inset-inline-end: 9px; }
+	.ab-pre-wrap .ab-ico { position: absolute; inset-block-start: 9px; right: 9px; left: auto; }
 
 	.ab-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 	.ab-search { position: relative; flex: 1; min-width: 210px; }
@@ -53,8 +59,8 @@
 	.ab-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 13px; }
 	.ab-pill { padding: 6px 13px; border-radius: 999px; cursor: pointer; background: transparent; border: 1px solid var(--border-color, #2d3748); color: var(--text-muted, #8b92a5); font-size: 0.75rem; transition: all .25s ease; display: inline-flex; align-items: center; gap: 7px; }
 	.ab-pill:hover { color: var(--text-main, #e5e7eb); border-color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
-	.ab-pill.on { background: var(--primary-purple, rgb(var(--ws-a-600))); border-color: var(--primary-purple, rgb(var(--ws-a-600))); color: #fff; }
-	.ab-pill span { opacity: .7; }
+	.ab-pill.on { background: rgb(var(--ws-a-600) / .16); border-color: rgb(var(--ws-a-600)); color: var(--heading-color, #f5f7f9); }
+	.ab-pill span { font-weight: 600; font-variant-numeric: tabular-nums; }
 	.ab-mine { display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-muted, #8b92a5); cursor: pointer; }
 
 	.ab-row { border-block-end: 1px solid rgba(45, 55, 72, 0.55); }
@@ -93,6 +99,12 @@
 	.ab-scroll { overflow-x: auto; }
 	.ab-none { display: none; padding: 26px 20px; text-align: center; font-size: 0.85rem; color: var(--text-muted, #8b92a5); }
 	.ab-hide { display: none !important; }
+	@media (max-width: 640px) {
+		.ab-fact-v code, .ab-fact-v code#ab-base { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.6; }
+		.ab-pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 52px; }
+		.ab-path { white-space: normal; overflow-wrap: anywhere; }
+		.ab-tt { max-width: 100%; }
+	}
 </style>
 
 <div class="ab-wrap">
@@ -117,7 +129,7 @@
 					</div>
 				</div>
 				<div class="ab-fact">
-					<div class="ab-fact-l"><i class="fa-solid fa-key"></i>{{ _('Your API key') }} · {{ ap_facts.mode_word }}</div>
+					<div class="ab-fact-l"><i class="fa-solid fa-key"></i>{{ _('Your API key') }} · <span id="ab-mode">{{ ap_facts.mode_word }}</span></div>
 					<div class="ab-fact-v">
 						<code class="ab-mono" id="ab-key" data-real="{{ ap_facts.key }}">••••••••-••••-••••-••••-••••••••••••</code>
 						<button type="button" class="ab-ico" id="ab-eye" title="{{ _('Show the key') }}"><i class="fa-solid fa-eye"></i></button>
@@ -159,7 +171,7 @@
 					<i class="fa-solid fa-magnifying-glass"></i>
 					<input type="search" id="ab-q" autocomplete="off" placeholder="{{ _('Search an address') }}" />
 				</label>
-				<label class="ab-mine"><input type="checkbox" id="ab-only" /> {{ _('Only what my key can call') }} <b>({{ ap_mine }}/{{ ap_total }})</b></label>
+				<label class="ab-mine"><input type="checkbox" id="ab-only" /> {{ _('Only what my key can call') }} <b id="ab-mine-n">({{ ap_mine }}/{{ ap_total }})</b></label>
 			</div>
 			<div class="ab-pills" id="ab-pills">
 				<button type="button" class="ab-pill on" data-group="">{{ _('All') }} <span>{{ ap_total }}</span></button>
@@ -178,7 +190,7 @@
 		</div>
 		<div>
 			{% for row in gr.rows %}
-			<div class="ab-row" data-group="{{ gr.id }}" data-mine="{{ 1 if row.mine else 0 }}"
+			<div class="ab-row" data-group="{{ gr.id }}" data-key="{{ row.key }}" data-mine="{{ 1 if row.mine else 0 }}"
 				data-find="{{ (row.method ~ ' ' ~ row.path ~ ' ' ~ row.title)|lower }}">
 				<div class="ab-row-h">
 					<span class="ab-verb {{ row.tone }}">{{ row.method }}</span>

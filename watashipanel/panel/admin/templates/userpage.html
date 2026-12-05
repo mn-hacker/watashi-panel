@@ -138,7 +138,7 @@
 	.ud-side-h b { color: var(--text-main, #e5e7eb); font-size: 0.86rem; display: inline-flex; align-items: center; gap: 0.45rem; }
 	.ud-phone { --p1: #7c3aed; --p2: #a78bfa; --p3: #22d3ee; --pb: #0b0f19; --pc: #151a2a; --pt: #ffffff; --pm: #8b92a5; --pl: rgba(255, 255, 255, 0.08);
 		border-radius: 1.6rem; border: 6px solid #1f2433; background: var(--pb); color: var(--pt); overflow: hidden; box-shadow: 0 1.2rem 2.6rem rgba(0, 0, 0, 0.35);
-		max-height: min(46rem, calc(100vh - 9rem)); overflow-y: auto; scrollbar-width: thin; font-size: 12px; transition: background-color 0.3s ease, color 0.3s ease; }
+		max-height: min(48rem, calc(100vh - 6rem)); overflow-y: auto; scrollbar-width: thin; font-size: 12px; transition: background-color 0.3s ease, color 0.3s ease; }
 	.ud-phone[data-skin="light"] { --pb: #e6eaf0; --pc: #ffffff; --pt: #0f172a; --pm: #55606f; --pl: rgba(15, 23, 42, 0.14); border-color: #cbd5e1; }
 	@media (max-width: 1100px) { .ud-phone { max-height: 30rem; max-width: 26rem; width: 100%; margin-inline: auto; } }
 	.ud-phone .ph-glow { background: radial-gradient(120% 60% at 15% 0%, color-mix(in srgb, var(--p1) 22%, transparent), transparent 60%); }
@@ -181,7 +181,7 @@
 	.ud-phone .ph-foot { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding-block: 0.4rem 0.2rem; color: var(--pm); text-align: center; }
 	.ud-phone .ph-foot-l { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
 	.ud-phone .ph-foot-l span { padding: 0.35rem 0.7rem; border-radius: 0.6rem; background: var(--pc); border: 1px solid var(--pl); color: var(--pm); font-size: 11px; }
-	.ud-phone .ph-powered b { color: var(--pt); } .ud-phone .ph-powered b span { color: var(--p1); }
+	.ud-phone .ph-powered b { color: var(--pt); } .ud-phone .ph-powered > span { color: var(--p1); }
 	.ud-phone [hidden] { display: none !important; }
 	.ud-side-n { font-size: 0.72rem; line-height: 1.8; color: var(--text-muted, #8b92a5); }
 </style>
@@ -309,7 +309,7 @@
 						<div class="ph-foot">
 							<div id="pvFoot"></div>
 							<div class="ph-foot-l"><span id="pvBot"><i class="fa-brands fa-telegram"></i> {{ _('Telegram bot') }}</span><span id="pvSup"><i class="fa-solid fa-headset"></i> {{ _('Support') }}</span></div>
-							<div class="ph-powered" id="pvPowered">{{ _('Powered by') }} <b>Watashi <span>Manager</span></b></div>
+							<div class="ph-powered" id="pvPowered">{{ _('Powered by') }} <b>Watashi</b> <span>Manager</span></div>
 						</div>
 					</div>
 				</div>
@@ -360,6 +360,10 @@
 					bot: 'Telegram 机器人', sup: '支持', powered: '技术支持' }
 			}
 		};
+		// the SPA mounts this page with no server render: it hands in the saved
+		// design through window.wsUserpageBoot before the page draws itself;
+		// the panel has no such hook and boots at once
+		var boot = function () {
 		var $ = function (id) { return document.getElementById(id); };
 		var draft = JSON.parse(JSON.stringify(UP.mine || {}));
 		var last = '';
@@ -435,8 +439,9 @@
 			$('pvSup').lastChild && ($('pvSup').lastChild.textContent = ' ' + L.sup);
 			$('pvPowered').innerHTML = '';
 			$('pvPowered').appendChild(document.createTextNode(L.powered + ' '));
-			var pb = document.createElement('b'); pb.innerHTML = 'Watashi <span>Manager</span>';
-			$('pvPowered').appendChild(pb);
+			var pb = document.createElement('b'); pb.textContent = 'Watashi ';
+			var ps = document.createElement('span'); ps.textContent = 'Manager';
+			$('pvPowered').appendChild(pb); $('pvPowered').appendChild(ps);
 			$('pvG1').setAttribute('stop-color', row[1]); $('pvG2').setAttribute('stop-color', row[3]);
 			var brand = (pick('brand') || UP.words.brand).trim().split(/\s+/);
 			var tail = brand.length > 1 ? brand.pop() : '';
@@ -566,6 +571,8 @@
 
 		last = JSON.stringify(collect());
 		paint(); mark();
+		};
+		if (typeof window.wsUserpageBoot === 'function') { window.wsUserpageBoot(UP, boot); } else { boot(); }
 	});
 </script>
 {% endblock %}

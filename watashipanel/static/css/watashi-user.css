@@ -18,7 +18,7 @@
 	--primary-green: #10b981;
 	--primary-orange: #f59e0b;
 	--primary-red: #ef4444;
-	--glass-bg: rgba(21, 26, 42, 0.6);
+	--glass-bg: rgba(21, 26, 42, 0.92);
 	--glass-border: rgba(255, 255, 255, 0.1);
 }
 
@@ -53,7 +53,11 @@ body {
 }
 
 .np-mono { font-family: 'Courier New', monospace; direction: ltr; unicode-bidi: plaintext; }
-b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: plaintext; }
+/* Each element keeps its own text as an isolated run, but the base direction
+   comes from the page: a line that starts with a latin word used to flip its
+   order (plaintext), so wrapped mixed sentences read backwards and the card
+   text looked left-aligned while its neighbour was right-aligned. */
+b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: isolate; }
 
 /* --- Animated Gradient Background --- */
 .gradient-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -147,7 +151,7 @@ b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: plaintext; }
 .lang-btn.spin i { animation: ringSpin 0.8s linear infinite; }
 
 /* --- Main Container --- */
-.page-container { max-width: 900px; margin: 0 auto; padding: 34px 24px 60px; position: relative; z-index: 2; }
+.page-container { width: 100%; max-width: 900px; margin: 0 auto; padding: 20px 18px 100px; position: relative; z-index: 2; }
 
 /* --- Glass Card Base --- */
 .glass-card {
@@ -345,7 +349,7 @@ b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: plaintext; }
 .auto-connect-text .np-url {
 	display: block; margin-block-start: 6px;
 	font-size: 11px; color: var(--text-muted);
-	max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+	max-width: 340px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5;
 }
 /* watashi v12.2.130cl: four buttons in a row ran off the side of a phone
    and read as a wall. They are one small pad now: Connect is a tall tile,
@@ -417,6 +421,7 @@ b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: plaintext; }
 .protocol-card { padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: default; }
 .protocol-card:hover { transform: translateY(-4px); }
 .protocol-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.protocol-info > div { min-width: 0; }
 .protocol-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
 .protocol-icon.clash { background: rgba(59, 130, 246, 0.12); color: var(--primary-blue); }
 .protocol-icon.singbox { background: rgba(245, 158, 11, 0.12); color: var(--primary-orange); }
@@ -430,8 +435,8 @@ b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: plaintext; }
 .protocol-group-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-block-end: 10px; }
 .protocol-group-head .pg-name { font-size: 14px; font-weight: 600; }
 .protocol-group-head .pg-note { font-size: 12px; color: var(--text-muted); }
-.protocol-name { font-size: 14px; font-weight: 500; }
-.protocol-sub { font-size: 11px; color: var(--text-muted); transition: color 0.5s ease; }
+.protocol-name { font-size: 14px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; margin-block-end: 4px; }
+.protocol-sub { font-size: 11px; color: var(--text-muted); transition: color 0.5s ease; line-height: 1.45; overflow-wrap: anywhere; }
 .protocol-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .icon-btn {
 	width: 34px; height: 34px; border-radius: 8px;
@@ -731,11 +736,16 @@ b, small, strong, div, span, h1, h2, h3, p, td, th { unicode-bidi: plaintext; }
 	border-block-start: 1px solid var(--border-color);
 	margin-block-start: 20px;
 	transition: border-color 0.5s ease;
+	display: flex; flex-direction: column;
 }
+/* the support buttons come first and the wordmark closes the footer */
+.footer-note { order: 1; }
+.footer-links { order: 2; }
+.footer-brand { order: 3; }
 .footer-brand {
 	display: flex; align-items: center; justify-content: center; gap: 8px;
 	font-size: 13px; color: var(--text-muted);
-	margin-block-end: 16px; transition: color 0.5s ease;
+	margin-block-start: 18px; margin-block-end: 0; transition: color 0.5s ease;
 }
 .footer-brand .alive-icon { width: 22px; height: 22px; }
 .footer-brand .alive-icon .gl-hex.mid { display: none; }
@@ -837,3 +847,392 @@ html.ws-scrolled, html.ws-scrolled * { scrollbar-color: var(--ws-sb-thumb) trans
 @media (any-hover: none) and (any-pointer: coarse) {
 	a, button, .btn, .icon-btn, .lang-btn, .setup-tab, .footer-link, .modal-close { cursor: pointer !important; }
 }
+
+/* --- the bottom dock: one screen per part, all in the palette of the page --- */
+.np-dock {
+	position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+	display: flex; justify-content: center; pointer-events: none;
+	padding: 0 0.85rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+}
+.np-dock-bar {
+	pointer-events: auto; position: relative;
+	display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+	width: 100%; max-width: 23rem; padding: 0.35rem;
+	border-radius: 1.6rem; border: 1px solid var(--glass-border);
+	background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+	box-shadow: 0 18px 45px -14px rgba(0, 0, 0, 0.55);
+}
+.np-dock-ind {
+	position: absolute; top: 0; left: 0; width: 0; height: 0;
+	border-radius: 1.15rem;
+	background: linear-gradient(135deg, rgb(var(--ws-a-600) / 0.32), rgb(var(--ws-g) / 0.22));
+	box-shadow: inset 0 0 0 1px rgb(var(--ws-a-600) / 0.38), 0 8px 22px -10px rgb(var(--ws-a-600) / 0.7);
+	transition: transform 0.42s cubic-bezier(0.34, 1.3, 0.5, 1), width 0.28s ease;
+}
+.np-dock-btn {
+	position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.16rem;
+	padding: 0.5rem 0.2rem 0.42rem; border: 0; background: none;
+	color: var(--text-muted); font: inherit; font-size: 0.7rem; font-weight: 700;
+	border-radius: 1.15rem; cursor: pointer; transition: color 0.25s ease, transform 0.2s ease;
+}
+.np-dock-btn i { font-size: 1.05rem; transition: transform 0.35s cubic-bezier(0.34, 1.5, 0.5, 1), color 0.25s ease; }
+.np-dock-btn.is-center i { font-size: 1.22rem; }
+.np-dock-btn[aria-selected="true"] { color: var(--text-main); }
+.np-dock-btn[aria-selected="true"] i { color: rgb(var(--ws-a-600)); transform: translateY(-1px) scale(1.08); }
+.np-dock-btn:focus-visible { outline: 2px solid rgb(var(--ws-a-600) / 0.7); outline-offset: 2px; }
+.np-dock-btn:active { transform: scale(0.95); }
+[data-theme="light"] .np-dock-bar { box-shadow: 0 16px 40px -20px rgba(15, 23, 42, 0.4); }
+
+.np-pane { display: none; }
+.np-pane.is-active { display: block; animation: npPaneIn 0.35s ease both; }
+@keyframes npPaneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-container { padding-bottom: calc(2.6rem + env(safe-area-inset-bottom, 0px)); }
+
+@media (prefers-reduced-motion: reduce) {
+	.np-pane.is-active { animation: none; }
+	.np-dock-ind, .np-dock-btn, .np-dock-btn i { transition: none; }
+}
+
+/* the wordmark keeps two colours: "Watashi" in the page text colour and
+   "Manager" in the palette accent, so a palette switch repaints it too.
+   On the dark page the accent is the lighter step of the same palette,
+   which stays readable where the 600 step was flagged low. */
+[data-theme="dark"] .top-bar-logo .brand-text .highlight,
+[data-theme="dark"] .footer-brand .highlight { color: rgb(var(--ws-a-400)); }
+[data-theme="dark"] .step-text code { color: #efe9ff; }
+
+/* --- apps tab, compact account/configs, support card ---------------------- */
+.np-dock-bar { max-width: 21.5rem; padding: 0.3rem; }
+.np-pane .glass-card { border-radius: 1rem; }
+.np-pane .section-title { font-size: 0.88rem; margin-bottom: 0.55rem; }
+
+.np-hero { display: flex; align-items: center; gap: 0.8rem; margin: 0.1rem 0 0.75rem; }
+.np-hero-orb {
+	width: 2.9rem; height: 2.9rem; border-radius: 0.95rem; flex: 0 0 auto;
+	display: grid; place-items: center; font-size: 1.25rem; color: #fff;
+	background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-g)));
+	box-shadow: 0 10px 24px -12px rgb(var(--ws-a-600) / 0.9);
+}
+.np-hero-txt h2 { font-size: 1.05rem; font-weight: 800; }
+.np-hero-txt p { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; line-height: 1.6; }
+
+.np-steps {
+	list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem;
+	padding: 0.55rem 0.6rem; margin-bottom: 0.75rem;
+}
+.np-steps li { display: flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; color: var(--text-muted); line-height: 1.4; }
+.np-steps b {
+	display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 0.45rem; flex: 0 0 auto;
+	font-size: 0.66rem; color: var(--text-main); background: rgb(var(--ws-a-600) / 0.22);
+}
+
+.np-apps { padding: 0.65rem; }
+.np-apps .section-title { display: none; }
+.np-apps .setup-tabs { display: flex; gap: 0.35rem; margin-bottom: 0.55rem; overflow-x: auto; scrollbar-width: none; }
+.np-apps .setup-tabs::-webkit-scrollbar { display: none; }
+.np-apps .setup-tab {
+	padding: 0.4rem 0.7rem; border-radius: 0.7rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+	border: 1px solid var(--glass-border); background: rgb(255 255 255 / 0.04); color: var(--text-muted);
+}
+.np-apps .setup-tab.active { color: var(--text-main); background: rgb(var(--ws-a-600) / 0.24); border-color: rgb(var(--ws-a-600) / 0.5); }
+.np-apps .setup-card { padding: 0.6rem; border-radius: 0.85rem; box-shadow: none; }
+.np-apps .setup-app { gap: 0.55rem; }
+.np-apps .setup-app-icon { width: 2.4rem; height: 2.4rem; border-radius: 0.75rem; font-size: 1.1rem; }
+.np-apps .setup-app-name { font-size: 0.85rem; }
+.np-apps .setup-app-desc { font-size: 0.7rem; margin-top: 0.1rem; line-height: 1.5; }
+.np-apps .setup-steps { gap: 0.3rem; margin: 0.55rem 0; }
+.np-apps .setup-step { font-size: 0.71rem; line-height: 1.7; }
+.np-apps .step-number { width: 1.2rem; height: 1.2rem; font-size: 0.65rem; border-radius: 0.4rem; }
+.np-apps .btn-download { padding: 0.5rem 0.8rem; font-size: 0.75rem; border-radius: 0.7rem; }
+.np-apps .setup-more { margin-top: 0.4rem; gap: 0.4rem; }
+.np-apps .setup-more a { font-size: 0.7rem; padding: 0.25rem 0.55rem; }
+
+/* keep the account tab to roughly one screen */
+#pane-account .np-hello { padding: 0.85rem 0.9rem; }
+#pane-account .np-hello h1 { font-size: 1.25rem; }
+#pane-account .np-stats { margin-top: 0.6rem; }
+#pane-configs .connection-section { margin-top: 0.5rem; }
+
+@media (max-width: 420px) {
+	.np-hero-txt p { font-size: 0.72rem; }
+	.np-steps { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* compact the account card on phones: ring + a 2x2 grid instead of four rows */
+@media (max-width: 560px) {
+	.np-body { flex-direction: column; gap: 0.6rem; }
+	.np-ring-wrap { width: 118px; height: 118px; }
+	.np-ring-text b { font-size: 1.35rem; }
+	.np-boxes { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+	.np-box { padding: 0.55rem 0.6rem; border-radius: 0.8rem; }
+	.np-box b { font-size: 0.95rem; }
+	.np-box-h small { font-size: 0.68rem; }
+	.np-main { padding: 0.75rem; }
+	.np-main-h { gap: 0.6rem; }
+	.np-face { width: 2.4rem; height: 2.4rem; border-radius: 0.75rem; font-size: 1rem; }
+	.np-hello { padding: 0.7rem 0.8rem; }
+	.np-hello h1 { font-size: 1.15rem; }
+	.np-pane .section-title { margin-bottom: 0.45rem; }
+	#pane-configs .auto-connect-inner { flex-direction: column; align-items: stretch; }
+	#pane-configs .ac-visual { align-self: center; }
+}
+
+/* compact pass 2: ring fit, tighter account, smaller config tiles */
+@media (max-width: 560px) {
+	.np-ring-svg { width: 100%; height: 100%; }
+	.np-ring-wrap { width: 110px; height: 110px; }
+	.np-ring-text b { font-size: 1.25rem; }
+	.np-ring-text small { font-size: 0.6rem; }
+	#pane-account .np-hello p { display: none; }
+	#pane-account .np-hello { padding: 0.55rem 0.7rem; }
+	.np-rhythm { padding: 0.65rem 0.7rem; border-radius: 0.85rem; }
+	.np-wave { height: 30px; gap: 3px; }
+	.np-chips { gap: 0.3rem; }
+	.np-chip { font-size: 0.64rem; padding: 0.26rem 0.42rem; }
+	.np-box-h small { font-size: 0.64rem; }
+	.auto-connect-actions.has-go { grid-template-columns: 92px 1fr; grid-template-rows: 46px 46px; }
+	.auto-connect-actions { gap: 7px; }
+	.ac-tile { border-radius: 14px; font-size: 0.72rem; }
+	.ac-go { border-radius: 14px; gap: 0.2rem; }
+	.ac-all { padding-inline: 10px; }
+	.auto-connect-icon { width: 2.2rem; height: 2.2rem; font-size: 0.95rem; }
+	.short-card { padding: 0.7rem; }
+}
+
+/* compact pass 3: each tab fits one phone screen without a scrollbar */
+@media (max-width: 560px) {
+	/* account: greeting and state on one row, the three small cards in one row */
+	#pane-account .np-hello {
+		flex-direction: row; align-items: center; justify-content: space-between;
+		gap: 0.5rem; margin-bottom: 0.5rem; padding: 0.45rem 0.6rem;
+	}
+	#pane-account .np-hello h1 { font-size: 1rem; }
+	#pane-account .np-state { font-size: 0.62rem; padding: 0.22rem 0.48rem; gap: 0.3rem; }
+	#pane-account .np-state .live-dot { width: 6px; height: 6px; }
+	#pane-account .np-top { margin-bottom: 0.5rem; gap: 0.5rem; }
+	#pane-account .np-main { padding: 0.6rem; }
+	#pane-account .np-main-h { margin-bottom: 0.5rem; }
+	#pane-account .np-ring-wrap { width: 92px; height: 92px; }
+	#pane-account .np-ring-text b { font-size: 1.05rem; }
+	#pane-account .np-boxes { gap: 0.4rem; }
+	#pane-account .np-box { padding: 0.4rem 0.5rem; border-radius: 0.7rem; }
+	#pane-account .np-box b { font-size: 0.84rem; }
+	#pane-account .np-box-h small { font-size: 0.58rem; }
+	#pane-account .np-body { gap: 0.45rem; }
+	#pane-account .np-rhythm { padding: 0.5rem 0.55rem; margin-top: 0.45rem; border-radius: 0.8rem; }
+	#pane-account .np-rhythm-h { font-size: 0.64rem; margin-bottom: 0.4rem; }
+	#pane-account .np-wave { height: 22px; }
+	#pane-account .np-chips { margin-top: 0.4rem; gap: 0.22rem; }
+	#pane-account .np-chip { font-size: 0.58rem; padding: 0.18rem 0.34rem; }
+	#pane-account .np-side {
+		display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.35rem; margin-top: 0.45rem;
+	}
+	#pane-account .np-card { min-width: 0; padding: 0.42rem 0.45rem; border-radius: 0.7rem; }
+	#pane-account .np-card-h { font-size: 0.56rem; gap: 0.22rem; margin-bottom: 0; }
+	#pane-account .np-card-h i { font-size: 0.56rem; }
+	#pane-account .np-card-v { font-size: 0.7rem; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	#pane-account .np-card-n { font-size: 0.54rem; margin-top: 0.1rem; }
+	#pane-account .np-line { display: none; }
+	#pane-configs .connection-section { margin-top: 0.15rem; }
+	#pane-configs .section-title { font-size: 0.78rem; margin-bottom: 0.35rem; }
+	#pane-configs .protocol-group-head { margin-bottom: 0.3rem; gap: 0.3rem; }
+	#pane-configs .protocol-group-head .pg-name { font-size: 0.68rem; }
+	#pane-configs .protocol-group-head .pg-note { font-size: 0.6rem; }
+	#pane-configs .protocol-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+	#pane-configs .protocol-card {
+		flex-direction: column; align-items: center; justify-content: flex-start;
+		gap: 0.3rem; padding: 0.42rem 0.3rem;
+	}
+	#pane-configs .protocol-card:hover { transform: none; }
+	#pane-configs .protocol-info { flex-direction: column; align-items: center; gap: 0.25rem; text-align: center; }
+	#pane-configs .protocol-icon { width: 1.65rem; height: 1.65rem; border-radius: 0.55rem; font-size: 0.72rem; }
+	#pane-configs .protocol-name { font-size: 0.64rem; margin-block-end: 0; line-height: 1.35; }
+	#pane-configs .protocol-sub { display: none; }
+	#pane-configs .protocol-actions { gap: 0.22rem; }
+	#pane-configs .protocol-actions .icon-btn { width: 1.5rem; height: 1.5rem; font-size: 0.58rem; border-radius: 0.5rem; }
+	#pane-configs .auto-connect-card { padding: 0.65rem; }
+	#pane-configs .auto-connect-inner { gap: 0.5rem; }
+	#pane-configs .auto-connect-info { gap: 0.4rem; }
+	#pane-configs .auto-connect-icon { width: 1.8rem; height: 1.8rem; font-size: 0.8rem; }
+	#pane-configs .auto-connect-text h3 { font-size: 0.86rem; margin-block-end: 0.1rem; }
+	#pane-configs .auto-connect-text p { font-size: 0.63rem; line-height: 1.5; }
+	#pane-configs .auto-connect-text .np-url { font-size: 0.54rem; padding: 0.28rem 0.35rem; max-width: 100%; margin-top: 0.3rem; }
+	#pane-configs .auto-connect-actions.has-go { grid-template-rows: 40px 40px; }
+	#pane-configs .short-card { padding: 0.6rem; }
+	#pane-configs .short-inner { gap: 0.4rem; }
+	#pane-configs .short-info { gap: 0.4rem; }
+	#pane-configs .short-icon { width: 1.7rem; height: 1.7rem; font-size: 0.72rem; }
+	#pane-configs .short-text h3 { font-size: 0.82rem; margin-block-end: 0.1rem; }
+	#pane-configs .short-text p { font-size: 0.62rem; line-height: 1.5; }
+	#pane-configs .short-actions .btn { padding: 0.4rem 0.6rem; font-size: 0.68rem; }
+}
+
+/* narrow phones (360px): one more notch smaller so no tab needs a scroll */
+@media (max-width: 380px) {
+	#pane-account .np-hello { margin-bottom: 0.35rem; }
+	#pane-account .np-ring-wrap { width: 84px; height: 84px; }
+	#pane-account .np-ring-text b { font-size: 0.96rem; }
+	#pane-account .np-box { padding: 0.34rem 0.42rem; }
+	#pane-account .np-box b { font-size: 0.78rem; }
+	#pane-account .np-wave { height: 20px; }
+
+	#pane-apps .np-hero { padding: 0.5rem 0.6rem; gap: 0.5rem; }
+	#pane-apps .np-hero-txt p { font-size: 0.64rem; line-height: 1.5; }
+	#pane-apps .np-steps { padding: 0.34rem 0.3rem; gap: 0.12rem; font-size: 0.56rem; }
+	#pane-apps .np-steps b { font-size: 0.62rem; }
+	#pane-apps .setup-card { padding: 0.55rem; }
+	#pane-apps .setup-app-icon { width: 2rem; height: 2rem; font-size: 0.9rem; }
+	#pane-apps .setup-app-desc { display: none; }
+	#pane-apps .setup-steps { gap: 0.3rem; }
+	#pane-apps .setup-step { gap: 0.35rem; }
+	#pane-apps .setup-step .step-text { font-size: 0.66rem; line-height: 1.45; }
+	#pane-apps .setup-step .step-number { width: 1.5rem; height: 1.5rem; font-size: 0.66rem; }
+	#pane-apps .btn-download { padding: 0.5rem 0.7rem; font-size: 0.76rem; }
+	#pane-apps .setup-more { height: 30px; }
+	#pane-apps .setup-more .chip { font-size: 0.62rem; padding: 0.2rem 0.4rem; }
+}
+
+/* --- the apps page, rebuilt on the reference layout ---------------------- */
+.np-pane .np-steps-rich {
+	display: grid; grid-template-columns: 1fr; gap: 0.5rem;
+	padding: 0.75rem 0.8rem; margin-bottom: 0.7rem;
+}
+.np-pane .np-steps-rich li { display: flex; align-items: flex-start; gap: 0.55rem; line-height: 1.5; }
+.np-pane .np-steps-rich b {
+	width: 1.6rem; height: 1.6rem; border-radius: 50%; margin-top: 0.05rem;
+	background: rgb(var(--ws-a-600) / 0.18); color: rgb(var(--ws-a-600));
+	font-size: 0.72rem; font-weight: 800;
+}
+.np-pane .np-steps-rich span { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+.np-pane .np-steps-rich strong { font-size: 0.8rem; font-weight: 700; color: var(--text-main); }
+.np-pane .np-steps-rich small { font-size: 0.7rem; color: var(--text-muted); }
+
+.np-hero { position: relative; }
+.np-hero-glyph {
+	position: absolute; inset-inline-end: 0.1rem; inset-block-start: -0.1rem;
+	font-size: 2.2rem; color: rgb(var(--ws-a-600) / 0.07); pointer-events: none;
+}
+.np-hero-orb {
+	background: linear-gradient(150deg, rgb(var(--ws-a-600) / 0.4), rgb(var(--ws-g) / 0.22));
+	color: #f4f0ff;
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 12px 26px -14px rgb(var(--ws-a-600) / 0.9);
+}
+.np-hero-txt h2 { font-size: 1.12rem; letter-spacing: -0.01em; }
+
+.np-apps-card { padding: 0.75rem 0.75rem 0.65rem; }
+.np-apps-head { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.55rem; }
+.np-apps-head > i { color: rgb(var(--ws-a-600)); font-size: 0.88rem; }
+.np-apps-head b { font-size: 0.85rem; font-weight: 800; }
+.np-apps-fold {
+	margin-inline-start: auto; width: 1.7rem; height: 1.7rem; border-radius: 0.55rem;
+	display: grid; place-items: center; cursor: pointer;
+	border: 1px solid var(--glass-border); background: rgb(255 255 255 / 0.04); color: var(--text-muted);
+}
+.np-apps-fold i { font-size: 0.68rem; transition: transform 0.3s ease; }
+.np-apps-card.is-folded .np-apps-fold i { transform: rotate(180deg); }
+.np-apps-card.is-folded .np-os-tabs,
+.np-apps-card.is-folded .np-app-list { display: none; }
+
+.np-os-tabs {
+	display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none;
+	padding: 0.22rem; margin-bottom: 0.5rem;
+	border-radius: 0.85rem; border: 1px solid var(--glass-border); background: rgb(255 255 255 / 0.04);
+}
+.np-os-tabs::-webkit-scrollbar { display: none; }
+.np-os-tab {
+	display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.65rem;
+	border: 0; border-radius: 0.65rem; background: none; color: var(--text-muted);
+	font: inherit; font-size: 0.68rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.np-os-tab i { font-size: 0.76rem; }
+.np-os-tab.is-on {
+	background: rgb(var(--ws-a-600) / 0.22); color: var(--text-main);
+	box-shadow: inset 0 0 0 1px rgb(var(--ws-a-600) / 0.32);
+}
+
+.np-app-list { display: flex; flex-direction: column; gap: 0.32rem; }
+.np-app {
+	display: flex; align-items: center; gap: 0.5rem; padding: 0.42rem 0.48rem;
+	border-radius: 0.8rem; border: 1px solid rgb(255 255 255 / 0.05); background: rgb(255 255 255 / 0.035);
+}
+.np-app[hidden] { display: none; }
+.np-app-face {
+	width: 2rem; height: 2rem; border-radius: 0.6rem; flex: 0 0 auto; overflow: hidden;
+	display: grid; place-items: center;
+	background: rgb(var(--ws-a-600) / 0.18); color: #efe9ff; font-size: 0.82rem; font-weight: 800;
+}
+.np-app-face img { width: 100%; height: 100%; object-fit: cover; }
+.np-app-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.np-app-txt b { font-size: 0.76rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-app-txt span { font-size: 0.62rem; color: var(--text-muted); margin-top: 0.06rem; }
+.np-app-add {
+	padding: 0.32rem 0.62rem; border: 0; border-radius: 0.55rem; cursor: pointer;
+	background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-g)));
+	color: #fff; font: inherit; font-size: 0.66rem; font-weight: 800;
+}
+.np-app-add:active { transform: scale(0.96); }
+.np-app-get {
+	width: 1.8rem; height: 1.8rem; border-radius: 0.55rem; flex: 0 0 auto;
+	display: grid; place-items: center; text-decoration: none; font-size: 0.68rem;
+	border: 1px solid var(--glass-border); background: rgb(255 255 255 / 0.05); color: var(--text-main);
+}
+.np-app-get:hover { color: rgb(var(--ws-a-600)); }
+
+/* leave room for the fixed dock, so no content hides behind it */
+.page-container { padding-bottom: calc(6.6rem + env(safe-area-inset-bottom, 0px)); }
+
+/* a livelier aurora, still in the palette of the page */
+.gradient-bg::before {
+	background:
+		radial-gradient(48% 38% at 18% 18%, rgb(var(--ws-a-600) / 0.30) 0%, transparent 70%),
+		radial-gradient(42% 34% at 82% 12%, rgb(var(--ws-g) / 0.20) 0%, transparent 70%),
+		radial-gradient(55% 45% at 62% 78%, rgb(var(--ws-a-600) / 0.16) 0%, transparent 72%),
+		radial-gradient(40% 30% at 24% 88%, rgb(var(--ws-g) / 0.12) 0%, transparent 70%);
+	animation: gradientShift 26s ease-in-out infinite alternate;
+}
+[data-theme="light"] .gradient-bg::before {
+	background:
+		radial-gradient(48% 38% at 18% 18%, rgb(var(--ws-a-600) / 0.16) 0%, transparent 70%),
+		radial-gradient(42% 34% at 82% 12%, rgb(var(--ws-g) / 0.12) 0%, transparent 70%),
+		radial-gradient(55% 45% at 62% 78%, rgb(var(--ws-a-600) / 0.09) 0%, transparent 72%);
+}
+.gradient-bg::after {
+	content: ''; position: absolute; inset: 0;
+	background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+	background-size: 22px 22px;
+	-webkit-mask-image: radial-gradient(70% 55% at 50% 30%, #000 0%, transparent 75%);
+	mask-image: radial-gradient(70% 55% at 50% 30%, #000 0%, transparent 75%);
+	opacity: 0.5;
+}
+[data-theme="light"] .gradient-bg::after { background-image: radial-gradient(rgb(15 23 42 / 0.06) 1px, transparent 1px); }
+
+@media (min-width: 780px) {
+	.np-pane .np-steps-rich { grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+	.np-app-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+	.np-apps-card { padding: 0.9rem; }
+	.page-container { padding-bottom: 5.9rem; }
+}
+
+/* the same page a notch bigger, closer to the reference proportions */
+@media (max-width: 779px) {
+	.np-hero-glyph { display: none; }
+}
+.np-hero { padding: 0.7rem 0.75rem; gap: 0.7rem; }
+.np-hero-orb { width: 2.9rem; height: 2.9rem; border-radius: 0.95rem; font-size: 1.15rem; }
+.np-hero-txt h2 { font-size: 1.4rem; font-weight: 800; }
+.np-hero-txt p { font-size: 0.78rem; line-height: 1.65; margin-top: 0.2rem; }
+.np-pane .np-steps-rich { padding: 0.9rem 0.95rem; gap: 0.6rem; }
+.np-pane .np-steps-rich strong { font-size: 0.86rem; }
+.np-pane .np-steps-rich small { font-size: 0.74rem; line-height: 1.6; }
+.np-pane .np-steps-rich b { width: 1.75rem; height: 1.75rem; font-size: 0.76rem; }
+.np-apps-card { padding: 0.85rem 0.85rem 0.75rem; }
+.np-apps-head b { font-size: 0.92rem; }
+.np-app-list { gap: 0.4rem; }
+.np-app { padding: 0.5rem 0.55rem; gap: 0.55rem; }
+.np-app-txt b, .np-app-txt span { unicode-bidi: isolate; }
+.np-app-face { width: 2.3rem; height: 2.3rem; border-radius: 0.7rem; font-size: 0.95rem; }
+.np-app-txt b { font-size: 0.82rem; }
+.np-app-txt span { font-size: 0.66rem; margin-top: 0.1rem; }
+.np-app-add { padding: 0.38rem 0.75rem; font-size: 0.72rem; border-radius: 0.6rem; }
+.np-app-get { width: 2rem; height: 2rem; font-size: 0.74rem; }

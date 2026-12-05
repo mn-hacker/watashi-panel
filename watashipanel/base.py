@@ -46,6 +46,7 @@ def create_app(*args, app_mode="web", **config):
             "watashipanel.panel.common:init_app",
             "watashipanel.panel.common_bp:init_app",
             "watashipanel.panel.admin:init_app",
+            "watashipanel.panel.spa:init_app",
             "watashipanel.panel.user:init_app",
             "watashipanel.panel.commercial:init_app",
             "watashipanel.panel.node:init_app",

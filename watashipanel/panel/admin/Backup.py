@@ -33,6 +33,12 @@ class Backup(FlaskView):
                                bk_csrf=ws_backup_csrf(),
                                bk_log_file='0-install.log')
 
+    # the SPA page is a static file: it asks for the five counts when it opens,
+    # because a number baked at build time belongs to another machine
+    @route('stats')
+    def stats(self):
+        return jsonify(ws_backup_stats())
+
     # @route("/backupfile")
     def backupfile(self):
         # watashi v12.2.130: the database was never the whole panel. When the

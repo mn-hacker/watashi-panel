@@ -4,11 +4,8 @@
 {% block title %}Settings - Watashi Manager{% endblock %}
 
 {% block header_actions %}
-<div class="st-hsearch">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="search" id="stSearch" autocomplete="off" placeholder="{{ _('Search in settings') }}">
-    <button type="button" id="stSearchX" class="st-hide" onclick="stClearSearch()" title="{{ _('Clear') }}"><i class="fa-solid fa-xmark"></i></button>
-</div>
+{# the search moved into the first card (st-lead-search): the page header only
+   exists in the panel's own layout, so in the SPA it would never be drawn #}
 {% endblock %}
 
 {% block body %}
@@ -18,20 +15,43 @@
 
     .st-hsearch { position: relative; display: flex; align-items: center; }
     .st-hsearch i.fa-magnifying-glass { position: absolute; inset-inline-start: 14px; font-size: 12px; color: var(--text-muted, #8b92a5); pointer-events: none; }
-    .st-hsearch input { width: 260px; max-width: 40vw; background: var(--bg-card, #151a2a); border: 1px solid var(--border-color, #2d3748); border-radius: 10px; color: var(--text-main, #fff); font-size: 13px; padding: 9px 14px; padding-inline-start: 36px; padding-inline-end: 32px; transition: border-color .25s ease, box-shadow .25s ease, width .25s ease; }
-    .st-hsearch input:focus { border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / .14); width: 320px; }{# watashi v12.3.44dev: palette colour #}
+    /* the field has to read as an input on top of a card of the same family of
+       colours: a darker well, a visible outline and a lighter placeholder */
+    .st-hsearch input { width: 260px; max-width: 40vw; background: rgba(5, 9, 18, .78); border: 1px solid rgba(148, 163, 184, .38); border-radius: 10px; color: var(--text-main, #fff); font-size: 13px; padding: 9px 14px; padding-inline-start: 36px; padding-inline-end: 32px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); transition: border-color .25s ease, box-shadow .25s ease, width .25s ease; }
+    .st-hsearch input::placeholder { color: rgba(203, 213, 225, .62); }
+    .st-hsearch input:hover { border-color: rgba(148, 163, 184, .6); }
+    .st-hsearch input:focus { border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / .18); width: 320px; background: rgba(5, 9, 18, .92); }{# watashi v12.3.44dev: palette colour #}
     .st-hsearch input::-webkit-search-cancel-button { display: none; }
     .st-hsearch button { position: absolute; inset-inline-end: 8px; background: none; border: none; color: var(--text-muted, #8b92a5); cursor: pointer; font-size: 12px; padding: 4px; border-radius: 6px; }
     .st-hsearch button:hover { color: var(--primary-red, #ef4444); }
-
-    .st-wrap { display: flex; flex-direction: column; gap: 18px; padding-bottom: 96px; }
+    /* mobile: the search leaves the first card and sits between it and the
+       sections card, full width, exactly where it was before */
+    .st-msearch { display: none; }
+    @media (max-width: 900px) {
+        .st-lead-side { width: 100%; justify-content: flex-start; gap: 12px; margin-top: 4px; }
+        .st-lead-search { display: none; }
+        .st-msearch { display: flex; width: 100%; }
+        .st-msearch input, .st-msearch input:focus { width: 100%; max-width: none; }
+    }
+    /* the save bar sits in the flow now, so the last card needs no reserved gap */
+    .st-wrap { display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; }
 
     .st-lead { background: var(--bg-card, #151a2a); border: 1px solid var(--border-color, #2d3748); border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; gap: 16px; box-shadow: var(--card-shadow, 0 4px 20px rgba(0,0,0,.25)); }
     .st-lead-ic { width: 44px; height: 44px; min-width: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; background: linear-gradient(135deg, rgb(var(--ws-a-600)) 0%, #4f46e5 100%); box-shadow: 0 4px 14px rgb(var(--ws-a-600) / .32); }{# watashi v12.3.44dev: palette colour #}
-    .st-lead-tx { flex: 1; min-width: 0; }
+    .st-lead-tx { flex: 1 1 auto; min-width: 220px; max-width: 62ch; margin-inline-end: auto; }
     .st-lead-tx b { display: block; font-size: 14px; font-weight: 600; color: var(--text-main, #fff); margin-bottom: 4px; }
     .st-lead-tx span { font-size: 12px; color: var(--text-muted, #8b92a5); line-height: 1.7; }
-    .st-lead-facts { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* the chips and the search are one group pinned to the far end of the card,
+       flush with its edge; inside the group the chips come first and the search
+       last, so in Persian the field ends up on the left of the chips */
+    /* the group follows the page direction, so the search always lands on the
+       flow-start side of the chips (left of them in LTR, right of them in
+       RTL); it is pinned to the end of the card by the growing text block */
+    .st-lead-side { display: flex; align-items: center; gap: 22px; flex-wrap: nowrap; justify-content: flex-end; }
+    .st-lead-search { order: 1; flex: 0 0 auto; }
+    .st-lead-facts { order: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+    .st-lead-search input { width: 230px; max-width: 230px; }
+    .st-lead-search input:focus { width: 230px; }
     .st-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); color: var(--text-muted, #8b92a5); }
     .st-chip b { color: var(--text-main, #fff); font-weight: 700; }
     .st-chip.st-chip-on { color: #10b981; border-color: rgba(16, 185, 129, .35); background: rgba(16, 185, 129, .10); }
@@ -50,8 +70,9 @@
     .st-tab i { font-size: 15px; width: 20px; text-align: center; }
     .st-tab .st-tab-n { margin-inline-start: auto; font-size: 11px; font-weight: 700; color: var(--text-muted, #8b92a5); background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 999px; padding: 2px 8px; direction: ltr; }
     .st-tab:hover { background: var(--bg-detail, #0f131f); color: var(--text-main, #fff); }
-    .st-tab.st-on { background: rgb(var(--ws-a-600) / .12); color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
-    .st-tab.st-on .st-tab-n { background: rgb(var(--ws-a-600) / .18); border-color: rgb(var(--ws-a-600) / .35); color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .st-tab.st-on { background: rgb(var(--ws-a-600) / .12); color: var(--text-main, #f8fafc); }{# watashi v12.3.44dev: palette colour #}
+    .st-tab.st-on i { color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .st-tab.st-on .st-tab-n { background: rgb(var(--ws-a-600) / .18); border-color: rgb(var(--ws-a-600) / .35); color: var(--text-main, #f8fafc); }
     .st-tab.st-dirty::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--primary-orange, #f59e0b); box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); }
 
     .st-nav-sep { height: 1px; background: var(--border-color, #2d3748); margin: 8px 4px; }
@@ -70,13 +91,18 @@
     .st-head-tx b { display: block; font-size: 14px; font-weight: 600; color: var(--text-main, #fff); }
     .st-head-tx span { font-size: 12px; color: var(--text-muted, #8b92a5); }
     .st-head-n { font-size: 11px; font-weight: 700; color: var(--text-muted, #8b92a5); background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 999px; padding: 3px 9px; direction: ltr; }
+    .st-head > .st-tag { margin-inline-start: auto; }
+    .st-head > .st-tag + .st-head-n { margin-inline-start: 8px; }
     .st-head-ar { color: var(--text-muted, #8b92a5); font-size: 13px; transition: transform .3s ease; }
     .st-card.st-open .st-head-ar { transform: rotate(180deg); }
 
     .st-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s cubic-bezier(.4, 0, .2, 1); }
     .st-card.st-open .st-body { grid-template-rows: 1fr; }
     .st-body-in { overflow: hidden; min-height: 0; }
-    .st-card.st-open .st-body-in { overflow: visible; }
+    /* the rows keep their overflow clipped until the open animation has
+       finished; unclipping it straight away let the content hang over the
+       card above while the row was still growing */
+    .st-card.st-open.st-settled .st-body-in { overflow: visible; }
 
     .st-row { display: flex; align-items: flex-start; gap: 20px; padding: 16px 20px; border-top: 1px solid var(--border-color, #2d3748); transition: background .2s ease; }
     .st-row:hover { background: rgb(var(--ws-a-600) / .04); }{# watashi v12.3.44dev: palette colour #}
@@ -91,7 +117,8 @@
     .st-ds a:hover { text-decoration: underline; }
     .st-key { font-size: 10.5px; font-family: monospace; color: var(--text-muted, #8b92a5); opacity: .55; direction: ltr; }
 
-    .st-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .2px; }
+    .st-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .2px; flex: 0 0 auto; max-width: 100%; }
+    .st-lb { min-width: 0; }
     .st-tag-apply { color: #3b82f6; background: rgba(59, 130, 246, .12); border: 1px solid rgba(59, 130, 246, .3); }
     .st-tag-inst { color: #f59e0b; background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .3); }
     .st-tag-new { color: #10b981; background: rgba(16, 185, 129, .12); border: 1px solid rgba(16, 185, 129, .3); }
@@ -107,9 +134,14 @@
     textarea.st-in { min-height: 96px; resize: vertical; line-height: 1.8; font-family: monospace; }
     .st-row.st-bad .st-in { border-color: var(--primary-red, #ef4444); }
 
-    .st-inwrap { position: relative; width: 100%; display: flex; align-items: center; }
-    .st-inwrap .st-in { padding-inline-end: 40px; }
-    .st-mini { position: absolute; inset-inline-end: 6px; width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted, #8b92a5); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: background .2s ease, color .2s ease; }
+    /* the frame sits on the wrapper and the value and its action buttons are
+       one flex row, so nothing overlaps in either page direction */
+    .st-inwrap { width: 100%; display: flex; align-items: center; gap: 4px; padding-inline: 6px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 10px; transition: border-color .25s ease, box-shadow .25s ease; }
+    .st-inwrap:focus-within { border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / .13); }{# watashi v12.3.44dev: palette colour #}
+    .st-row.st-bad .st-inwrap { border-color: var(--primary-red, #ef4444); }
+    .st-inwrap .st-in { flex: 1 1 auto; width: auto; min-width: 0; padding: 10px 8px; border: 0; background: transparent; box-shadow: none; }
+    html[dir="rtl"] .st-inwrap .st-in { text-align: right; }
+    .st-mini { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted, #8b92a5); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: background .2s ease, color .2s ease; }
     .st-mini:hover { background: rgb(var(--ws-a-600) / .14); color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
 
     .st-err { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; font-weight: 600; color: var(--primary-red, #ef4444); margin-top: 8px; line-height: 1.7; }
@@ -135,9 +167,11 @@
     .st-box i { font-size: 11px; }
     .st-empty { font-size: 12px; color: var(--text-muted, #8b92a5); padding: 4px 0; }
 
-    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .97); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
-    [data-theme="light"] .st-bar { background: rgba(255, 255, 255, .88); }
-    .st-bar.st-show { transform: translateY(0); }
+    /* the bar slides in over the bottom edge as soon as something changes and
+       slides out once the form is clean again */
+    .st-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .97); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), visibility .4s ease; }
+    [data-theme="light"] .st-bar { background: rgba(255, 255, 255, .96); }
+    .st-bar.st-show { transform: translateY(0); visibility: visible; }
     .st-bar-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
     .st-bar-tx { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-main, #fff); }
     .st-bar-tx i { color: var(--primary-orange, #f59e0b); }
@@ -172,12 +206,26 @@
         .st-row { flex-direction: column; align-items: stretch; gap: 12px; }
         .st-ctl { flex: 1 1 auto; max-width: none; justify-content: flex-start; }
         .st-bar { padding: 12px 16px; }
+        .st-bar-in { flex-wrap: wrap; gap: 8px; }
+        .st-bar-tx { flex: 1 1 100%; font-size: 12px; }
         .st-bar-tx small { display: none; }
+        .st-bar-in .st-btn { flex: 1 1 0; min-width: 0; padding: 9px 10px; font-size: 12px; }
         .st-lead { flex-direction: column; align-items: flex-start; }
+        /* grid rows: icon, title, count and chevron always share the first row
+           whatever their widths, the tag takes a full row of its own below */
+        .st-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: start; gap: 6px 8px; padding: 14px 16px; }
+        .st-head-ic { grid-row: 1; grid-column: 1; align-self: start; }
+        .st-head-tx { grid-row: 1; grid-column: 2; min-width: 0; }
+        .st-head-tx b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-head-tx span { overflow-wrap: anywhere; }
+        .st-head-n,
+        .st-head > .st-tag + .st-head-n { grid-row: 1; grid-column: 3; margin-inline-start: 0; justify-self: end; align-self: start; }
+        .st-head-ar { grid-row: 1; grid-column: 4; margin-inline-start: 0; align-self: start; }
+        .st-head > .st-tag { grid-row: 2; grid-column: 1 / -1; margin-inline-start: 0; justify-self: stretch; }
     }
 </style>
 
-{% macro st_field(sub, meta) %}
+{% macro st_field(sub, meta, cardmode='') %}
 {% set kind = meta.get('kind', 'text') %}
 {% set wide = kind in ['long', 'list', 'rich'] %}
 <div class="st-row {% if sub.errors %} st-bad {% endif %} {% if wide %} st-wide {% endif %}"
@@ -186,8 +234,8 @@
     <div class="st-info">
         <div class="st-lb">
             <span>{{ sub.label.text }}</span>
-            {% if meta.get('mode') == 'reinstall' %}<span class="st-tag st-tag-inst"><i class="fa-solid fa-rotate"></i> {{ _('Needs a full reinstall') }}</span>
-            {% elif meta.get('mode') == 'apply' %}<span class="st-tag st-tag-apply"><i class="fa-solid fa-bolt"></i> {{ _('Needs Apply Changes') }}</span>{% endif %}
+            {% if meta.get('mode') == 'reinstall' and cardmode != 'reinstall' %}<span class="st-tag st-tag-inst"><i class="fa-solid fa-rotate"></i> {{ _('Needs a full reinstall') }}</span>
+            {% elif meta.get('mode') == 'apply' and cardmode != 'apply' %}<span class="st-tag st-tag-apply"><i class="fa-solid fa-bolt"></i> {{ _('Needs Apply Changes') }}</span>{% endif %}
             {% if meta.get('fresh') %}<span class="st-tag st-tag-new"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ _('We filled this in for you') }}</span>{% endif %}
             {% if meta.get('expert') %}<span class="st-tag st-tag-exp"><i class="fa-solid fa-user-gear"></i> {{ _('Advanced mode') }}</span>{% endif %}{# watashi v12.3.41dev #}
         </div>
@@ -263,12 +311,27 @@
             <b>{{ _('Panel settings') }}</b>
             <span>{{ _('Everything the panel runs on lives here. Pick a section on the side, change what you need, then press Save changes at the bottom. Nothing is written until you save.') }}</span>
         </div>
-        <div class="st-lead-facts">
-            <span class="st-chip"><i class="fa-solid fa-layer-group"></i>{{ _('Sections') }} <b>{{ st_stats.groups }}</b></span>
-            <span class="st-chip"><i class="fa-solid fa-list-check"></i>{{ _('Settings') }} <b>{{ st_stats.fields }}</b></span>
-            {% if st_stats.fresh %}<span class="st-chip st-chip-warn"><i class="fa-solid fa-wand-magic-sparkles"></i>{{ _('Filled in for you') }} <b>{{ st_stats.fresh }}</b></span>{% endif %}
-            {% if st_stats.bad %}<span class="st-chip st-chip-warn"><i class="fa-solid fa-triangle-exclamation"></i>{{ _('Needs a look') }} <b>{{ st_stats.bad }}</b></span>{% endif %}
+        <div class="st-lead-side">
+            <div class="st-lead-facts">
+                <span class="st-chip"><i class="fa-solid fa-layer-group"></i>{{ _('Sections') }} <b>{{ st_stats.groups }}</b></span>
+                <span class="st-chip"><i class="fa-solid fa-list-check"></i>{{ _('Settings') }} <b>{{ st_stats.fields }}</b></span>
+                {% if st_stats.fresh %}<span class="st-chip st-chip-warn"><i class="fa-solid fa-wand-magic-sparkles"></i>{{ _('Filled in for you') }} <b>{{ st_stats.fresh }}</b></span>{% endif %}
+                {% if st_stats.bad %}<span class="st-chip st-chip-warn"><i class="fa-solid fa-triangle-exclamation"></i>{{ _('Needs a look') }} <b>{{ st_stats.bad }}</b></span>{% endif %}
+            </div>
+            {# the search used to sit in the page header, which only exists while the
+               panel's own layout surrounds it; in the SPA this card is the header #}
+            <div class="st-hsearch st-lead-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" class="st-search-in" autocomplete="off" placeholder="{{ _('Search in settings') }}">
+                <button type="button" class="st-search-x st-hide" onclick="stClearSearch()" title="{{ _('Clear') }}"><i class="fa-solid fa-xmark"></i></button>
+            </div>
         </div>
+    </div>
+
+    <div class="st-hsearch st-msearch">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" class="st-search-in" autocomplete="off" placeholder="{{ _('Search in settings') }}">
+        <button type="button" class="st-search-x st-hide" onclick="stClearSearch()" title="{{ _('Clear') }}"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
     <div class="st-found st-hide" id="stFound">
@@ -295,6 +358,9 @@
             {% for g in st_groups %}
             <div class="st-pane {% if loop.first %} st-on {% endif %}" id="pane-{{ g.id }}">
                 {% for c in g.cats %}
+                {% set cm = namespace(inst=0, apply=0, other=0) %}
+                {% for sub in c.fields %}{% if sub.short_name != 'description_for_fieldset' %}{% set md = st_meta.get(sub.short_name, {}).get('mode', '') %}{% if md == 'reinstall' %}{% set cm.inst = cm.inst + 1 %}{% elif md == 'apply' %}{% set cm.apply = cm.apply + 1 %}{% else %}{% set cm.other = cm.other + 1 %}{% endif %}{% endif %}{% endfor %}
+                {% set cardmode = 'reinstall' if cm.inst and not cm.apply else ('apply' if cm.apply and not cm.inst else '') %}
                 <div class="st-card" id="card-{{ c.id }}">
                     <div class="st-head" onclick="stCard(this)">
                         <div class="st-head-ic"><i class="fa-solid {{ c.icon }}"></i></div>
@@ -302,6 +368,8 @@
                             <b>{{ c.name }}</b>
                             {% if c.desc %}<span>{{ c.desc }}</span>{% endif %}
                         </div>
+                        {% if cardmode == 'reinstall' %}<span class="st-tag st-tag-inst"><i class="fa-solid fa-rotate"></i> {{ _('Needs a full reinstall') }}</span>
+                        {% elif cardmode == 'apply' %}<span class="st-tag st-tag-apply"><i class="fa-solid fa-bolt"></i> {{ _('Needs Apply Changes') }}</span>{% endif %}
                         <span class="st-head-n">{{ c.n }}</span>
                         <i class="fa-solid fa-chevron-down st-head-ar"></i>
                     </div>
@@ -309,7 +377,7 @@
                         <div class="st-body-in">
                             {% for sub in c.fields %}
                             {% if sub.short_name != 'description_for_fieldset' %}
-                            {{ st_field(sub, st_meta.get(sub.short_name, {})) }}
+                            {{ st_field(sub, st_meta.get(sub.short_name, {}), cardmode) }}
                             {% endif %}
                             {% endfor %}
                         </div>
@@ -397,7 +465,14 @@
 
         /* ---------- cards ---------- */
         window.stCard = function (head) {
-            head.parentElement.classList.toggle('st-open');
+            var card = head.parentElement;
+            var open = card.classList.toggle('st-open');
+            clearTimeout(card._settle);
+            if (open) {
+                card._settle = setTimeout(function () { card.classList.add('st-settled'); }, 400);
+            } else {
+                card.classList.remove('st-settled');
+            }
         };
 
         /* ---------- the many boxes field ---------- */
@@ -564,12 +639,12 @@
         };
 
         /* ---------- searching ---------- */
-        var searchBox = document.getElementById('stSearch');
+        var searchBoxes = Array.prototype.slice.call(document.querySelectorAll('.st-search-in'));
+        var clearBtns = Array.prototype.slice.call(document.querySelectorAll('.st-search-x'));
         var foundBar = document.getElementById('stFound');
         var foundTx = document.getElementById('stFoundTx');
         var noneBox = document.getElementById('stNone');
         var layout = document.getElementById('stLayout');
-        var clearBtn = document.getElementById('stSearchX');
 
         function runSearch(q) {
             q = (q || '').trim().toLowerCase();
@@ -583,12 +658,12 @@
                 stTab(last, true);
                 foundBar.classList.add('st-hide');
                 noneBox.classList.add('st-hide');
-                clearBtn.classList.add('st-hide');
+                clearBtns.forEach(function (b) { b.classList.add('st-hide'); });
                 document.querySelector('.st-nav').classList.remove('st-hide');
                 if (layout) layout.classList.remove('st-searching');  /* watashi v12.2.84 */
                 return;
             }
-            clearBtn.classList.remove('st-hide');
+            clearBtns.forEach(function (b) { b.classList.remove('st-hide'); });
             document.querySelector('.st-nav').classList.add('st-hide');
             if (layout) layout.classList.add('st-searching');  /* watashi v12.2.84 */
             var hits = 0;
@@ -616,19 +691,21 @@
         }
 
         var timer = null;
-        if (searchBox) {
-            searchBox.addEventListener('input', function () {
+        searchBoxes.forEach(function (box) {
+            box.addEventListener('input', function () {
                 clearTimeout(timer);
                 var v = this.value;
+                var self = this;
+                searchBoxes.forEach(function (other) { if (other !== self) other.value = v; });
                 timer = setTimeout(function () { runSearch(v); }, 160);
             });
-            searchBox.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') { this.value = ''; runSearch(''); this.blur(); }
+            box.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { searchBoxes.forEach(function (b) { b.value = ''; }); runSearch(''); this.blur(); }
             });
-        }
+        });
 
         window.stClearSearch = function () {
-            if (searchBox) searchBox.value = '';
+            searchBoxes.forEach(function (b) { b.value = ''; });
             runSearch('');
         };
 

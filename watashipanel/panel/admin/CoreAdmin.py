@@ -29,12 +29,18 @@ WS_MANAGER_DIR = os.environ.get('WATASHI_CONFIG_PATH', '/opt/watashi-manager')
 WS_CORE_MANAGER = os.path.join(WS_MANAGER_DIR, 'common/core_manager.sh')
 WS_CORE_REGISTRY = os.path.join(WS_MANAGER_DIR, 'common/core_registry.conf')
 WS_NAME_RE = re.compile(r'^[a-z0-9][a-z0-9._-]{0,39}$')
-WS_VERSION_RE = re.compile(r'^[0-9][0-9A-Za-z.+_-]{0,39}$')
+# watashi v12.3.82dev: a package version carries an epoch and a build tail
+# (1:1.0.20241112-0~24.04), so : and ~ are part of a real version here.
+WS_VERSION_RE = re.compile(r'^[0-9][0-9A-Za-z.+_~:-]{0,59}$')
 WS_WRITE_ACTIONS = ('install', 'upgrade', 'downgrade', 'rollback', 'prune')
 WS_READ_TIMEOUT = 25
 # watashi v12.2.95: every answer systemd can give about a unit. off and
 # absent mean the unit is meant to be down, which is not a fault.
 WS_UNIT_STATES = ('active', 'starting', 'failed', 'stopped', 'off', 'absent', 'none')
+# watashi v12.3.82dev: amneziawg used to be listed here as a read only system
+# package, because the core manager could only move binaries. It is a registry
+# row with kind apt now, so it gets the same five buttons as every other core
+# and nothing on this page needs a second road for it.
 # watashi v12.2.88: the live proxy dashboard moved out of this file into
 # panel/admin/ProxyStatsAdmin.py. it was only here because this view was
 # already registered, and the address that produced, cores/proxy-stats,
@@ -143,6 +149,25 @@ def ws_csrf():
         return ''
 
 
+def ws_counts(cores):
+    """The six numbers at the top of the page."""
+    # watashi v12.2.83: a binary that will not name its version is still
+    # installed, and a core that only arrives with its own feature is not
+    # missing in the sense of something being wrong. counting both of those
+    # as "not installed" is what put three cores in the red card while all
+    # of them were either running or simply never asked for.
+    def ws_here(c):
+        return bool(c.get('installed')) or bool(c.get('present'))
+
+    return {
+        'total': len(cores),
+        'installed': sum(1 for c in cores if ws_here(c)),
+        'missing': sum(1 for c in cores if not ws_here(c) and not c.get('optional')),
+        'optional_missing': sum(1 for c in cores if not ws_here(c) and c.get('optional')),
+        'off_tested': sum(1 for c in cores if c.get('off_tested')),
+    }
+
+
 def ws_cores():
     """The table this page draws."""
     rows, error = ws_core_json()
@@ -152,7 +177,13 @@ def ws_cores():
         row['repo'] = extra.get('repo', '')
         row['tested_min'] = extra.get('tested_min', '')
         row['tested_max'] = extra.get('tested_max', row.get('tested', ''))
-        row['off_tested'] = bool(row.get('installed')) and row.get('installed') != row.get('tested')
+        # watashi v12.3.82dev: a core with no tested number (a package core
+        # reads its versions from apt) is not off anything, so it is not
+        # counted against the page. this also stops a false amber badge.
+        row['off_tested'] = (
+            bool(row.get('installed')) and bool(row.get('tested'))
+            and row.get('installed') != row.get('tested')
+        )
         # watashi v12.2.82: the stable line and the channel belong to the core,
         # not to the panel. the core manager on disk may still be an older one,
         # so every field it may not send is worked out here as well.
@@ -211,21 +242,7 @@ class CoreAdmin(FlaskView):
 
     def index(self):
         cores, error = ws_cores()
-        # watashi v12.2.83: a binary that will not name its version is still
-        # installed, and a core that only arrives with its own feature is not
-        # missing in the sense of something being wrong. counting both of those
-        # as "not installed" is what put three cores in the red card while all
-        # of them were either running or simply never asked for.
-        def ws_here(c):
-            return bool(c.get('installed')) or bool(c.get('present'))
-
-        counts = {
-            'total': len(cores),
-            'installed': sum(1 for c in cores if ws_here(c)),
-            'missing': sum(1 for c in cores if not ws_here(c) and not c.get('optional')),
-            'optional_missing': sum(1 for c in cores if not ws_here(c) and c.get('optional')),
-            'off_tested': sum(1 for c in cores if c.get('off_tested')),
-        }
+        counts = ws_counts(cores)
         return render_template('cores.html', cores=cores, counts=counts, core_error=error,
                                cr_csrf=ws_csrf())
 
@@ -236,7 +253,8 @@ class CoreAdmin(FlaskView):
     def list_cores(self):
         """The same table, for the page to refresh itself without a reload."""
         cores, error = ws_cores()
-        return self._json({'ok': not error, 'cores': cores, 'error': error})
+        return self._json({'ok': not error, 'cores': cores, 'counts': ws_counts(cores),
+                           'error': error})
 
     @route('latest/<name>')
     def latest(self, name):

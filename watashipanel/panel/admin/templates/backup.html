@@ -30,6 +30,11 @@
     .bk-card h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; color: var(--text-main, #fff); }
     .bk-card h3 i { font-size: 18px; }
     .bk-card > p { font-size: 13px; color: var(--text-muted, #8b92a5); line-height: 1.7; margin: 0 0 20px; }
+    .bk-stack { display: flex; flex-direction: column; gap: 16px; }
+    .bk-card.bk-soon { border-style: dashed; opacity: .72; }
+    .bk-card.bk-soon h3 i { color: var(--text-muted, #8b92a5); }
+    .bk-soon-tag { margin-inline-start: auto; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgb(var(--ws-a-600) / 0.16); color: var(--primary-purple, rgb(var(--ws-a-600))); border: 1px solid rgb(var(--ws-a-600) / 0.35); }
+    .bk-btn-off { background: var(--bg-detail, #0f131f); color: var(--text-muted, #8b92a5); border-color: var(--border-color, #2d3748); cursor: not-allowed; pointer-events: none; }
 
     .bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease, color .25s ease; }
     .bk-btn i { font-size: 13px; }
@@ -139,6 +144,8 @@
 
     <div class="bk-grid animated-item delay-2">
 
+        <div class="bk-stack">
+
         <div class="bk-card">
             <h3><i class="fa-solid fa-download" style="color: var(--primary-green, #10b981);"></i> {{ _('Download Backup') }}</h3>
             <p>{{ _('Everything on this panel is written into one json file that you keep somewhere safe.') }}</p>
@@ -166,6 +173,17 @@
                 <i class="fa-solid fa-lock"></i>
                 <span>{{ _('The file carries the keys of every user, so keep it as private as a password.') }}</span>
             </div>
+        </div>
+
+        <div class="bk-card bk-soon" aria-disabled="true">
+            <h3><i class="fa-solid fa-right-left"></i> {{ _('Convert Backup') }}<span class="bk-soon-tag">{{ _('Coming soon') }}</span></h3>
+            <p>{{ _('Turn this backup into the format of another panel, and back. It is not ready yet.') }}</p>
+            <span class="bk-btn bk-btn-off" role="button" aria-disabled="true">
+                <i class="fa-solid fa-clock"></i>
+                <span>{{ _('Convert Backup') }}</span>
+            </span>
+        </div>
+
         </div>
 
         <div class="bk-card">

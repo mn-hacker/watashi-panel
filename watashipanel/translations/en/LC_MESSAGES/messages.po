@@ -8263,3 +8263,72 @@ msgstr "No WireGuard node yet. Add one and each node gets its own card."
 
 msgid "Node live log"
 msgstr "Node live log"
+
+msgid "Check the AmneziaWG tunnel"
+msgstr "Check the AmneziaWG tunnel"
+
+msgid "Check the AmneziaWG tunnel now?"
+msgstr "Check the AmneziaWG tunnel now?"
+
+msgid "Reads the unit, the interface, the listening port, the firewall rule and every peer's last handshake, then says where the packets stop."
+msgstr "Reads the unit, the interface, the listening port, the firewall rule and every peer's last handshake, then says where the packets stop."
+
+msgid "The real state of the AmneziaWG tunnel is being read. The table below fills in as soon as the file lands."
+msgstr "The real state of the AmneziaWG tunnel is being read. The table below fills in as soon as the file lands."
+
+msgid "The real state of the tunnel is written to the log screen."
+msgstr "The real state of the tunnel is written to the log screen."
+
+msgid "Bring back the admins"
+msgstr "Bring back the admins"
+
+msgid "Admins with their keys and their share of the users."
+msgstr "Admins with their keys and their share of the users."
+
+msgid "Convert Backup"
+msgstr "Convert Backup"
+
+msgid "Turn this backup into the format of another panel, and back. It is not ready yet."
+msgstr "Turn this backup into the format of another panel, and back. It is not ready yet."
+
+msgid "system package"
+msgstr "system package"
+
+msgid "running"
+msgstr "running"
+
+msgid "starting"
+msgstr "starting"
+
+msgid "down"
+msgstr "down"
+
+msgid "none"
+msgstr "none"
+
+msgid "off on purpose"
+msgstr "off on purpose"
+
+msgid "This is not the version this panel was tested with."
+msgstr "This is not the version this panel was tested with."
+
+msgid "Pick one for your device below."
+msgstr "Pick one for your device below."
+
+msgid "Copy the subscription link from the Configs page."
+msgstr "Copy the subscription link from the Configs page."
+
+msgid "Add it in the app, or use Auto Connect on the Account page."
+msgstr "Add it in the app, or use Auto Connect on the Account page."
+
+msgid "One-tap import"
+msgstr "One-tap import"
+
+msgid "Download and add by hand"
+msgstr "Download and add by hand"
+
+msgid "Fold"
+msgstr "Fold"
+
+msgid "Pick your device, download the app and import with one tap."
+msgstr "Pick your device, download the app and import with one tap."

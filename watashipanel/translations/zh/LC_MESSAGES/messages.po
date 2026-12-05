@@ -6922,7 +6922,6 @@ msgid "config.custom_inbounds_keep.description"
 msgstr "开启后，高级模式下创建的 inbounds 会在简单模式下继续服务。关闭则暂停它们。"
 
 # --- API book: matrix and subscription additions ---
-
 msgid "Parent API"
 msgstr "父面板 API"
 
@@ -7077,9 +7076,7 @@ msgid "A port is needed."
 msgstr "需要填写端口。"
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
-msgid ""
-"After Iran setup, create a Kharej tunnel below using the same port and "
-"token."
+msgid "After Iran setup, create a Kharej tunnel below using the same port and token."
 msgstr "配置好伊朗端后，请用相同的端口和令牌在下方创建境外端隧道。"
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
@@ -7147,9 +7144,7 @@ msgid "The address of this part could not be built."
 msgstr "无法生成这一部分的地址。"
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
-msgid ""
-"The config is deleted and the tunnel stops for good. This cannot be "
-"undone."
+msgid "The config is deleted and the tunnel stops for good. This cannot be undone."
 msgstr "配置会被删除，隧道将永久停止，且无法撤销。"
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
@@ -7545,9 +7540,11 @@ msgstr "WARP+ 密钥"
 msgid "WARP+ working"
 msgstr "WARP+ 运行中"
 
+#, python-format
 msgid "%(n)s groups"
 msgstr "%(n)s 组"
 
+#, python-format
 msgid "%(n)s node(s)"
 msgstr "%(n)s 个节点"
 
@@ -7629,6 +7626,7 @@ msgstr "引擎没有这种 IP 版本。"
 msgid "The DNS of a node has to be an IP address."
 msgstr "节点的 DNS 必须是 IP 地址。"
 
+#, python-format
 msgid "The conf was read but something in it is not usable: %(n)s"
 msgstr "配置已读取，但其中有些内容不可用：%(n)s"
 
@@ -7638,12 +7636,15 @@ msgstr "端点扫描只能开或关。"
 msgid "The engine cannot use that country."
 msgstr "引擎无法使用该国家。"
 
+#, python-format
 msgid "The node %(n)s was removed. Apply the configs to let the cores forget it."
 msgstr "节点 %(n)s 已删除。应用配置让内核忘掉它。"
 
+#, python-format
 msgid "The node %(n)s was saved. Apply the configs to put it to work."
 msgstr "节点 %(n)s 已保存。应用配置让它开始工作。"
 
+#, python-format
 msgid "The node %(n)s was switched %(w)s."
 msgstr "节点 %(n)s 已切换为 %(w)s。"
 
@@ -7677,6 +7678,7 @@ msgstr "就绪检测地址必须是普通 http 地址，例如 http://1.1.1.1"
 msgid "The routing of this node was saved."
 msgstr "该节点的路由已保存。"
 
+#, python-format
 msgid "The routing of this node was saved: %(n)s rule(s) now hand their traffic to it."
 msgstr "该节点路由已保存：现在有 %(n)s 条规则把流量交给它。"
 
@@ -7686,15 +7688,18 @@ msgstr "测速无法读取自己的数字。"
 msgid "The speed test got no answer through this node. Is the node on?"
 msgstr "测速未能通过该节点获得响应。节点开着吗？"
 
+#, python-format
 msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through this node."
 msgstr "通过该节点：延迟 %(ms)s 毫秒，下载 %(mb)s Mbit/s。"
 
+#, python-format
 msgid "This does not look like a domain: %(n)s"
 msgstr "这不像一个域名：%(n)s"
 
 msgid "This form was not sent by this page."
 msgstr "此表单不是本页发送的。"
 
+#, python-format
 msgid "This group does not exist: %(n)s"
 msgstr "没有这个分组：%(n)s"
 
@@ -7996,18 +8001,21 @@ msgstr "此配置不属于该节点。"
 msgid "Pick a protocol from the list."
 msgstr "请从列表中选择协议。"
 
+#, python-format
 msgid "The config was not saved: %(n)s"
 msgstr "配置未保存：%(n)s"
 
 msgid "The config could not be saved. The log has the reason."
 msgstr "无法保存配置。原因见日志。"
 
+#, python-format
 msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
 msgstr "节点 %(n)s 的配置已保存。应用配置后生效。"
 
 msgid "The config was removed. Apply the configs to let the cores forget it."
 msgstr "配置已删除。应用配置让内核忘记它。"
 
+#, python-format
 msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
 msgstr "节点 %(n)s 的设置已保存。应用配置后生效。"
 
@@ -8017,9 +8025,11 @@ msgstr "这是节点的配置。请在节点页面修改。"
 msgid "This is a config of a node. Remove it on the Nodes page."
 msgstr "这是节点的配置。请在节点页面删除。"
 
+#, python-format
 msgid "The site %(s)s is not a domain name."
 msgstr "站点 %(s)s 不是域名。"
 
+#, python-format
 msgid "Node %(n)s"
 msgstr "节点 %(n)s"
 
@@ -8050,9 +8060,11 @@ msgstr "窗口打开时每隔几秒自动刷新"
 msgid "Live"
 msgstr "实时"
 
+#, python-format
 msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
 msgstr "WARP 链路延迟 %(ms)s 毫秒，下载 %(mb)s Mbit/s。"
 
+#, python-format
 msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
 msgstr "WARP 链路延迟 %(ms)s 毫秒；未能读取下载速度。"
 
@@ -8092,6 +8104,7 @@ msgstr "手动添加配置"
 msgid "No active inbound to copy from. Build one on the Inbounds page first."
 msgstr "没有可复制的启用入站。请先在入站页面创建一个。"
 
+#, python-format
 msgid "%(n)s active inbounds of the Inbounds page."
 msgstr "入站页面中有 %(n)s 个启用中的入站。"
 
@@ -8112,3 +8125,604 @@ msgstr "请从列表中选择一个类型。"
 
 msgid "No config type yet. Turn a proxy on in the panel, then come back here."
 msgstr "还没有可用的配置类型。请先在面板中启用一个代理，然后再回到这里。"
+
+msgid "Page layout"
+msgstr "页面布局"
+
+msgid "RTL layout"
+msgstr "从右到左"
+
+msgid "LTR layout"
+msgstr "从左到右"
+
+msgid "Check the AmneziaWG tunnel"
+msgstr "检查 AmneziaWG 隧道"
+
+msgid "Check the AmneziaWG tunnel now?"
+msgstr "现在就检查 AmneziaWG 隧道？"
+
+msgid "Reads the unit, the interface, the listening port, the firewall rule and every peer's last handshake, then says where the packets stop."
+msgstr "读取服务单元、接口、监听端口、防火墙规则以及每个 peer 的最后一次握手，并指出数据包在哪里停住。"
+
+msgid "The real state of the AmneziaWG tunnel is being read. The table below fills in as soon as the file lands."
+msgstr "正在读取 AmneziaWG 隧道的真实状态。文件一到，下面的表格就会填好。"
+
+msgid "The real state of the tunnel is written to the log screen."
+msgstr "隧道的真实状态会写入日志界面。"
+
+msgid "Bring back the admins"
+msgstr "恢复管理员"
+
+msgid "Admins with their keys and their share of the users."
+msgstr "管理员及其密钥和各自的用户份额。"
+
+msgid "Convert Backup"
+msgstr "转换备份"
+
+msgid "Turn this backup into the format of another panel, and back. It is not ready yet."
+msgstr "把这份备份转换成其他面板的格式，也可反向转换。尚未就绪。"
+
+msgid "system package"
+msgstr "系统软件包"
+
+msgid "running"
+msgstr "运行中"
+
+msgid "starting"
+msgstr "正在启动"
+
+msgid "down"
+msgstr "已停止"
+
+msgid "none"
+msgstr "无"
+
+msgid "off on purpose"
+msgstr "已主动关闭"
+
+msgid "This is not the version this panel was tested with."
+msgstr "这不是面板测试所用的版本。"
+
+msgid "Read a log file (form body)"
+msgstr "读取日志文件（表单提交）"
+
+msgid "The same file as the row above, read from a form body instead of the query string. Both methods answer the same html."
+msgstr "与上一行相同的文件，但参数来自表单正文而非查询字符串。两种方式返回相同的 html。"
+
+msgid "Clash (plain)"
+msgstr "Clash（普通）"
+
+msgid "The yaml profile for plain Clash. clash/{type}.yml takes the same type names, and clash/meta/{type}.yml gives the Mihomo version."
+msgstr "普通 Clash 的 yaml 配置。clash/{type}.yml 使用相同的类型名，clash/meta/{type}.yml 给出 Mihomo 版本。"
+
+msgid "Mihomo by its own address"
+msgstr "按独立地址取 Mihomo"
+
+msgid "The same yaml as clash/meta/all.yml, for clients that ask for a mihomo link directly."
+msgstr "与 clash/meta/all.yml 相同的 yaml，给直接请求 mihomo 链接的客户端。"
+
+msgid "Tunnel configs"
+msgstr "隧道配置"
+
+msgid "The wireguard, amnezia and mieru tunnels of the account in one answer, for the page that installs them."
+msgstr "账户的 wireguard、amnezia 和 mieru 隧道一次返回，供安装页面使用。"
+
+msgid "The offline page"
+msgstr "离线页面"
+
+msgid "The page a customer is shown when this panel cannot reach the core or the network."
+msgstr "当面板无法连接内核或网络时向客户显示的页面。"
+
+msgid "Customer API with the uuid in the address"
+msgstr "地址里带 uuid 的客户 API"
+
+msgid "The customer API also answers under the customer uuid instead of the Watashi-API-Key header. Same rows as the Customer API group, no header."
+msgstr "客户 API 也可用客户 uuid 代替 Watashi-API-Key 头来调用。行与“客户 API”分组相同，无需请求头。"
+
+msgid "Add or change an admin"
+msgstr "新增或修改管理员"
+
+msgid "One call for both. uuid is required, so the caller decides it. mode is super_admin, admin or agent."
+msgstr "两种操作共用一次调用。uuid 必填，由调用方决定。mode 为 super_admin、admin 或 agent。"
+
+msgid "Remove an admin"
+msgstr "删除管理员"
+
+msgid "The uuid goes in the query string."
+msgstr "uuid 放在查询字符串里。"
+
+msgid "The telegram webhook"
+msgstr "Telegram webhook"
+
+msgid "Telegram posts every update here when the bot of this panel runs on a webhook instead of polling. Only reachable under the owner uuid in the address; the token is checked by the panel."
+msgstr "当面板的机器人使用 webhook 而不是轮询时，Telegram 会把每次更新发送到这里。仅在地址中带有所有者 uuid 时可访问；令牌由面板校验。"
+
+msgid "The screens behind the panel"
+msgstr "面板自身的页面接口"
+
+msgid "The json the panel’s own screens read. Not a public contract: it may change with any release, so write against the groups above."
+msgstr "面板自身页面读取的 json。不是公开契约：任何版本都可能变化，请按上面的分组写代码。"
+
+msgid "Devices seen"
+msgstr "出现过的设备"
+
+msgid "The devices and browsers the customers came in with, for the monitoring screen."
+msgstr "客户使用的设备和浏览器，供监控页面使用。"
+
+msgid "Who is online"
+msgstr "谁在线"
+
+msgid "The customers connected at this moment, and how many of them."
+msgstr "此刻已连接的客户，以及数量。"
+
+msgid "The log of one customer"
+msgstr "单个客户的日志"
+
+msgid "What this customer connected to, for the log panel of the monitoring screen."
+msgstr "该客户连接过什么，供监控页面的日志面板使用。"
+
+msgid "Tunnel state"
+msgstr "隧道状态"
+
+msgid "The tunnels of the panel and whether each one is up, for the tunnel screen."
+msgstr "面板的隧道以及各自是否在线，供隧道页面使用。"
+
+msgid "The spec file"
+msgstr "规范文件"
+
+msgid "The machine-readable list the panel has always drawn, plus the old page that shows it."
+msgstr "面板一直提供的机器可读列表，以及展示它的旧页面。"
+
+msgid "The OpenAPI file"
+msgstr "OpenAPI 文件"
+
+msgid "Every rest address with its fields, as json. A client generator or Postman can read it."
+msgstr "所有 rest 地址及其字段，json 格式。客户端生成器或 Postman 可读取。"
+
+msgid "The raw OpenAPI page"
+msgstr "原始 OpenAPI 页面"
+
+msgid "The old page in the browser: the same file, drawn with a try-it form."
+msgstr "浏览器里的旧页面：同一个文件，带“试一试”表单。"
+
+msgid "Sends a message through the bot of the panel, then the usage text of that customer. id is a name, a uuid or a telegram id."
+msgstr "通过面板机器人发送消息，随后发送该客户的使用量文本。id 可以是名称、uuid 或 Telegram id。"
+
+msgid "Personalization"
+msgstr "个性化"
+
+msgid "Saved automatically"
+msgstr "自动保存"
+
+msgid "Reset to defaults"
+msgstr "恢复默认"
+
+msgid "Make the panel yours"
+msgstr "让面板成为你的样子"
+
+msgid "Every change shows at once and is kept on your account, so every browser you sign in with opens the same way. Nobody else's panel changes."
+msgstr "每项更改立即生效并保存在你的账户里，因此你在任何浏览器登录都会看到同样的外观。其他人的面板不受影响。"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "The light or dark of the whole panel. The switch in the header changes it too."
+msgstr "整个面板的浅色或深色主题。顶部的开关也能切换。"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Easy on the eyes at night"
+msgstr "夜间更护眼"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Bright and clear in daylight"
+msgstr "白天明亮清晰"
+
+msgid "Follow the device"
+msgstr "跟随设备"
+
+msgid "Changes with the setting of your system"
+msgstr "随系统设置变化"
+
+msgid "Colour palette"
+msgstr "配色方案"
+
+msgid "The colours of the buttons, links, charts and highlights. Light and dark both follow it."
+msgstr "按钮、链接、图表和高亮的颜色。浅色与深色主题都会跟随。"
+
+msgid "Watashi Violet"
+msgstr "Watashi 紫"
+
+msgid "The colours the panel always had"
+msgstr "面板一直以来的配色"
+
+msgid "Neon Nights"
+msgstr "霓虹之夜"
+
+msgid "Fuchsia and cyan on a deep night"
+msgstr "深夜里品红与青色"
+
+msgid "Neon Mint"
+msgstr "霓虹薄荷"
+
+msgid "Teal and lime, fresh and calm"
+msgstr "青绿与柠檬绿，清新平静"
+
+msgid "Aqua"
+msgstr "水青"
+
+msgid "Clear cyan with a touch of violet"
+msgstr "清透的青色带一点紫"
+
+msgid "Rose Quartz"
+msgstr "玫瑰石英"
+
+msgid "Soft pink with lavender"
+msgstr "柔和粉色配薰衣草"
+
+msgid "Sunset"
+msgstr "日落"
+
+msgid "Warm orange fading into pink"
+msgstr "温暖的橙色渐变为粉色"
+
+msgid "Royal Gold"
+msgstr "皇家金"
+
+msgid "Amber and gold, rich and warm"
+msgstr "琥珀与金色，浓郁温暖"
+
+msgid "Graphite"
+msgstr "石墨"
+
+msgid "Quiet greys, no colour at all"
+msgstr "安静的灰色，完全没有彩色"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "The side the menu stands on and the way the pages read."
+msgstr "菜单所在的方位以及页面的阅读方向。"
+
+msgid "By language"
+msgstr "按语言"
+
+msgid "Persian from the right, English from the left"
+msgstr "波斯语从右，英语从左"
+
+msgid "Right to left"
+msgstr "从右到左"
+
+msgid "The menu on the right, in every language"
+msgstr "任何语言下菜单都在右侧"
+
+msgid "Left to right"
+msgstr "从左到右"
+
+msgid "The menu on the left, in every language"
+msgstr "任何语言下菜单都在左侧"
+
+msgid "Mouse pointer"
+msgstr "鼠标指针"
+
+msgid "Hover a tile to try it. The pointer is drawn by your system, so it never lags; touch screens keep their own."
+msgstr "把鼠标移到方块上即可试用。指针由系统绘制，所以不会卡顿；触屏设备保留自带指针。"
+
+msgid "System"
+msgstr "系统"
+
+msgid "The pointer of your computer"
+msgstr "你电脑的指针"
+
+msgid "Neon"
+msgstr "霓虹"
+
+msgid "A glowing violet arrow"
+msgstr "发光的紫色箭头"
+
+msgid "Orbit"
+msgstr "轨道"
+
+msgid "A dot with a ring that follows it"
+msgstr "一个点，后面跟着一圈光环"
+
+msgid "Dot"
+msgstr "圆点"
+
+msgid "A small soft dot"
+msgstr "小而柔和的点"
+
+msgid "Reticle"
+msgstr "准星"
+
+msgid "A precise crosshair"
+msgstr "精确的十字准星"
+
+msgid "Stardust"
+msgstr "星尘"
+
+msgid "The neon arrow with a trail of sparks"
+msgstr "带火花尾迹的霓虹箭头"
+
+msgid "Scrollbars"
+msgstr "滚动条"
+
+msgid "The browser's own scrollbars, in the colours of the panel."
+msgstr "浏览器自带的滚动条，采用面板的颜色。"
+
+msgid "Shows up when needed"
+msgstr "需要时出现"
+
+msgid "Hidden until you scroll or reach the edge"
+msgstr "滚动或到达边缘时才显示"
+
+msgid "Always visible"
+msgstr "始终可见"
+
+msgid "Thin bars that are always there"
+msgstr "一直在的细条"
+
+msgid "Wide"
+msgstr "宽"
+
+msgid "Full width bars, the easiest to grab"
+msgstr "全宽滚动条，最容易抓取"
+
+msgid "Motion"
+msgstr "动效"
+
+msgid "How much moves on screen. Calm is the lightest for a slow computer."
+msgstr "屏幕上有多少动态。电脑较慢时选择“平静”最省资源。"
+
+msgid "Calm when your system asks for less motion"
+msgstr "系统要求减少动态时自动变平静"
+
+msgid "Full"
+msgstr "完整"
+
+msgid "Every animation and every blur"
+msgstr "所有动画和所有模糊"
+
+msgid "Calm"
+msgstr "平静"
+
+msgid "Changes at once, without blur"
+msgstr "立即变化，没有模糊"
+
+msgid "The page of your users"
+msgstr "你的用户页面"
+
+msgid "Its name, logo, colours and words have a page of their own."
+msgstr "它的名称、标志、颜色和文字都有独立的页面。"
+
+msgid "Design the user page"
+msgstr "设计用户页面"
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "The change is shown, but it could not be saved."
+msgstr "更改已显示，但未能保存。"
+
+msgid "A Telegram username (@name), a t.me link, a web address or an email address."
+msgstr "Telegram 用户名（@name）、t.me 链接、网址或邮箱地址。"
+
+msgid "A short line at the very bottom."
+msgstr "页面最底部的一行短句。"
+
+msgid "A sketch of the page with your words and colours. The real page also shows the links and the apps of each user."
+msgstr "用你的文字和颜色绘出的页面草图。真实页面还会显示每位用户的链接和应用。"
+
+msgid "A square picture looks best. It is made small in your browser before it is saved."
+msgstr "正方形图片效果最好。保存前会在你的浏览器中缩小。"
+
+msgid "Address and user name"
+msgstr "地址与用户名"
+
+msgid "Also the title of the browser tab. The last word wears the accent colour."
+msgstr "也是浏览器标签页的标题。最后一个词会使用强调色。"
+
+msgid "Changes show here at once"
+msgstr "修改会立即显示在这里"
+
+msgid "Choose a picture"
+msgstr "选择图片"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Empty follows @NAME@"
+msgstr "留空则跟随 @NAME@"
+
+msgid "Empty greets by the time of day."
+msgstr "留空则按时段问候。"
+
+msgid "Follow the admin above"
+msgstr "跟随上级管理员"
+
+msgid "Footer line"
+msgstr "页脚文字"
+
+msgid "Greeting"
+msgstr "问候语"
+
+msgid "How the page opens; every user can still switch it."
+msgstr "页面打开时的外观；每位用户仍可切换。"
+
+msgid "Left"
+msgstr "剩余"
+
+msgid "Light or dark"
+msgstr "浅色或深色"
+
+msgid "Line under the greeting"
+msgstr "问候语下的一行"
+
+msgid "Logo"
+msgstr "标志"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Name and logo"
+msgstr "名称与标志"
+
+msgid "Name and user name"
+msgstr "名称与用户名"
+
+msgid "Name in the apps"
+msgstr "应用中的名称"
+
+msgid "Name on the page"
+msgstr "页面上的名称"
+
+msgid "Notice box"
+msgstr "公告框"
+
+msgid "Notice title"
+msgstr "公告标题"
+
+msgid "Open a user page"
+msgstr "打开用户页面"
+
+msgid "Open the page of one of your users"
+msgstr "打开你某位用户的页面"
+
+msgid "Page language"
+msgstr "页面语言"
+
+msgid "Parts of the page"
+msgstr "页面板块"
+
+msgid "Powered by line"
+msgstr "「由…提供」一行"
+
+msgid "Short link"
+msgstr "短链接"
+
+msgid "Shown in the notice box on top of the page. Plain text; line breaks are kept."
+msgstr "显示在页面顶部的公告框中。纯文本；保留换行。"
+
+msgid "Subscription links"
+msgstr "订阅链接"
+
+msgid "Support link"
+msgstr "支持链接"
+
+msgid "Support text"
+msgstr "支持文字"
+
+msgid "Switch off what your users do not need."
+msgstr "关闭用户不需要的内容。"
+
+msgid "The accent colours of the page. The admin panel keeps its own palette."
+msgstr "页面的强调色。管理面板保留自己的配色。"
+
+msgid "The bot your users talk to, as @name or a t.me link."
+msgstr "用户对话的机器人，填 @name 或 t.me 链接。"
+
+msgid "The changes are not saved yet."
+msgstr "修改尚未保存。"
+
+msgid "The colours, light or dark, and the language the page opens in."
+msgstr "配色、浅色或深色，以及页面打开时的语言。"
+
+msgid "The greeting and the last line of the page."
+msgstr "问候语和页面的最后一行。"
+
+msgid "The heading of the notice box."
+msgstr "公告框的标题。"
+
+msgid "The language the page opens in, until a user picks another one."
+msgstr "页面打开时的语言，直到用户选择其他语言。"
+
+msgid "The profile name a VPN app shows for this subscription."
+msgstr "VPN 应用为此订阅显示的名称。"
+
+msgid "The rhythm of the package"
+msgstr "套餐节奏"
+
+msgid "This is the page your users open from their link. What you pick here is the starting point of every admin under you; whatever they leave empty comes from here. The name, the support link and the support text are the branding settings of the Settings page."
+msgstr "这是用户通过自己的链接打开的页面。你在这里的选择是下级每位管理员的起点；他们留空的内容都来自这里。名称、支持链接和支持文字来自设置页面的品牌设置。"
+
+msgid "This is the page your users open from their link. Whatever you leave empty is taken from @NAME@, the admin above you, so you only change what you want."
+msgstr "这是用户通过自己的链接打开的页面。你留空的内容都取自 @NAME@（你的上级管理员），所以你只需修改想改的部分。"
+
+msgid "This one cannot be used."
+msgstr "这一项无法使用。"
+
+msgid "This picture could not be used."
+msgstr "无法使用这张图片。"
+
+msgid "Unlimited"
+msgstr "无限"
+
+msgid "Usage and days"
+msgstr "用量与天数"
+
+msgid "User page"
+msgstr "用户页面"
+
+msgid "What your users see on top of the page."
+msgstr "用户在页面顶部看到的内容。"
+
+msgid "Where your users find you."
+msgstr "用户在哪里找到你。"
+
+msgid "Words"
+msgstr "文字"
+
+msgid "the owner"
+msgstr "所有者"
+
+msgid "Home"
+msgstr "首页"
+
+msgid "Links"
+msgstr "链接"
+
+msgid "Guide"
+msgstr "指南"
+
+
+msgid "Apps"
+msgstr "应用"
+
+msgid "Recommended apps"
+msgstr "推荐应用"
+
+msgid "Install the app"
+msgstr "安装应用"
+
+msgid "Copy your config link"
+msgstr "复制配置链接"
+
+msgid "Paste it and connect"
+msgstr "粘贴并连接"
+
+msgid "Install one of these apps, then paste your config link."
+msgstr "安装其中任意一个应用，然后粘贴你的配置链接。"
+
+msgid "Pick one for your device below."
+msgstr "在你的设备上选择一个下面的应用。"
+
+msgid "Copy the subscription link from the Configs page."
+msgstr "从配置页面复制你的订阅链接。"
+
+msgid "Add it in the app, or use Auto Connect on the Account page."
+msgstr "在应用中添加，或在账户页面使用自动连接。"
+
+msgid "One-tap import"
+msgstr "一键连接"
+
+msgid "Download and add by hand"
+msgstr "下载并手动添加"
+
+msgid "Fold"
+msgstr "折叠"
+
+msgid "Pick your device, download the app and import with one tap."
+msgstr "选择你的设备，下载应用，一键导入。"

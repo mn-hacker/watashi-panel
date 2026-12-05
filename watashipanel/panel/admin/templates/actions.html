@@ -4,21 +4,12 @@
 
 {% block title %}{{ ac_text.title }} - Watashi Manager{% endblock %}
 
-{% block header_actions %}
-<a class="ac-top" href="#ac-logs" onclick="acJump(); return false;">
-    <i class="fa-solid fa-file-lines"></i>
-    <span class="ac-top-t">{{ ac_text.logs_short }}</span>
-</a>
-{% endblock %}
-
 {% block body %}
 <style>
     .ac-wrap { display: flex; flex-direction: column; gap: 22px; }
     .ac-hide { display: none !important; }
     .ac-ltr { direction: ltr; text-align: left; unicode-bidi: isolate; }
-
-    .ac-top { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid var(--border-color, #2d3748); color: var(--text-muted, #8b92a5); background: var(--bg-card, #151a2a); transition: transform .25s ease, border-color .25s ease, color .25s ease; }
-    .ac-top:hover { transform: translateY(-2px); border-color: var(--primary-purple, rgb(var(--ws-a-600))); color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
+    html[dir="rtl"] .ac-flip { transform: scaleX(-1); }
 
     .ac-lead { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
     .ac-lead-tx h1 { font-size: 20px; font-weight: 700; margin: 0 0 6px; color: var(--text-main, #fff); }
@@ -26,10 +17,19 @@
     .ac-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .ac-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); color: var(--text-muted, #8b92a5); }
     .ac-chip i { font-size: 11px; }
-    .ac-chip b { color: var(--text-main, #fff); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+    .ac-chip b { color: var(--text-main, #fff); font-weight: 700; unicode-bidi: isolate; }
+    .ac-chip-t { unicode-bidi: isolate; }
+    /* Persian keeps its own right-to-left flow even when the panel is laid out
+       left to right: a layout switch must not reorder the words. */
+    html[data-lang-dir="rtl"] .ac-chip { direction: rtl; }
+    html[data-lang-dir="rtl"] .ac-mb p { direction: rtl; text-align: right; }
+    html[data-lang-dir="rtl"] .ac-what li { direction: rtl; text-align: right; }
+    html[data-lang-dir="rtl"] .ac-fv { text-align: right; }
     .ac-chip-ok { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.28); color: #10b981; }
     .ac-chip-new { background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.28); color: #3b82f6; }
     .ac-chip-warn { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.28); color: #f59e0b; }
+    .ac-chip-go { font-family: inherit; cursor: pointer; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+    .ac-chip-go:hover { border-color: rgba(56, 189, 248, 0.45); color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
 
     .ac-card { background: var(--bg-card, #151a2a); border: 1px solid var(--border-color, #2d3748); border-radius: 16px; box-shadow: var(--card-shadow, 0 4px 20px rgba(0, 0, 0, 0.25)); }
 
@@ -49,7 +49,8 @@
     .ac-fact { display: flex; flex-direction: column; gap: 7px; padding: 15px 16px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 12px; transition: border-color .3s ease, transform .3s ease; }
     .ac-fact:hover { border-color: rgb(var(--ws-a-600) / 0.35); transform: translateY(-2px); }{# watashi v12.3.44dev: palette colour #}
     .ac-fk { font-size: 11px; font-weight: 700; color: var(--text-muted, #8b92a5); letter-spacing: .3px; }
-    .ac-fv { font-size: 14px; font-weight: 700; color: var(--text-main, #fff); direction: ltr; unicode-bidi: isolate; }
+    .ac-fv { font-size: 14px; font-weight: 700; color: var(--text-main, #fff); direction: ltr; unicode-bidi: isolate; text-align: left; }
+    html[dir="rtl"] .ac-fv { text-align: right; }
     .ac-fv.ac-g { color: var(--primary-green, #10b981); }
     .ac-fv.ac-b { color: var(--primary-blue, #3b82f6); }
     .ac-fv.ac-p { color: var(--primary-purple, rgb(var(--ws-a-600))); }{# watashi v12.3.44dev: palette colour #}
@@ -57,7 +58,7 @@
 
     .ac-sec { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; color: var(--text-main, #fff); margin-top: 6px; }
     .ac-sec i { color: var(--primary-purple, rgb(var(--ws-a-600))); font-size: 15px; }{# watashi v12.3.44dev: palette colour #}
-    .ac-sec span.ac-sec-n { font-size: 11px; font-weight: 600; color: var(--text-muted, #8b92a5); background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 999px; padding: 2px 9px; }
+    .ac-sec span.ac-sec-n { font-size: 11px; font-weight: 600; color: var(--text-muted, #8b92a5); background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 999px; padding: 2px 9px; direction: ltr; unicode-bidi: isolate; }
     .ac-sec-d { font-size: 12px; color: var(--text-muted, #8b92a5); margin: -12px 0 0; line-height: 1.7; }
 
     .ac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -81,12 +82,13 @@
     .ac-note i { color: var(--primary-orange, #f59e0b); font-size: 11px; }
 
     {# watashi v12.2.130co: the telegram card, in the clothes this page already wears #}
-    .ac-tg { padding: 22px; display: flex; flex-direction: column; gap: 13px; }
+    .ac-tg { padding: 20px 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+    .ac-tg-tx { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .ac-tg h3 { font-size: 15px; font-weight: 700; margin: 0; color: var(--text-main, #fff); }
     .ac-tg p { font-size: 12.5px; color: var(--text-muted, #8b92a5); line-height: 1.8; margin: 0; }
-    .ac-tg-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ac-tg-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
     .ac-tg-row .ac-btn { align-self: auto; }
-    .ac-tg-hook { word-break: break-all; }
+    .ac-tg-hook { word-break: normal; overflow-wrap: anywhere; line-height: 1.85; display: block; }
     .ac-tg-hook i { color: var(--primary-blue, #3b82f6); }
 
     .ac-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; align-self: flex-start; transition: transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease, color .25s ease; }
@@ -151,15 +153,18 @@
     .ac-ov.ac-show { opacity: 1; visibility: visible; }
     .ac-box { width: 100%; max-width: 470px; background: var(--bg-modal, #1a2035); border: 1px solid var(--border-color, #2d3748); border-radius: 18px; box-shadow: 0 25px 55px rgba(0, 0, 0, 0.5); transform: scale(.94) translateY(18px); opacity: 0; transition: transform .38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .3s ease; overflow: hidden; }
     .ac-ov.ac-show .ac-box { transform: scale(1) translateY(0); opacity: 1; }
-    .ac-mb { padding: 28px 26px 22px; text-align: center; }
-    .ac-mic { width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 26px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+    .ac-mb { padding: 24px 24px 20px; }
+    .ac-head { display: flex; align-items: flex-start; gap: 14px; }
+    .ac-mic { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
     .ac-ov.ac-hot .ac-mic { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
-    .ac-mb h3 { font-size: 17px; font-weight: 700; margin: 0 0 9px; color: var(--text-main, #fff); }
-    .ac-mb p { font-size: 12.5px; color: var(--text-muted, #8b92a5); line-height: 1.8; margin: 0; }
-    .ac-what { margin: 18px 0 0; padding: 14px 16px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 12px; text-align: start; }
-    .ac-what-t { font-size: 11px; font-weight: 700; color: var(--text-muted, #8b92a5); margin-bottom: 9px; }
-    .ac-what ul { margin: 0; padding-inline-start: 18px; }
-    .ac-what li { font-size: 12px; color: var(--text-main, #fff); line-height: 1.9; }
+    .ac-head-tx { flex: 1; min-width: 0; }
+    .ac-mb h3 { font-size: 16px; font-weight: 700; margin: 2px 0 6px; color: var(--text-main, #fff); line-height: 1.6; }
+    .ac-mb p { font-size: 12.5px; color: var(--text-muted, #8b92a5); line-height: 1.85; margin: 0; text-align: start; }
+    .ac-what { margin: 16px 0 0; padding: 13px 15px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); border-radius: 12px; }
+    .ac-what-t { font-size: 11px; font-weight: 700; color: var(--text-muted, #8b92a5); margin-bottom: 8px; }
+    .ac-what ul { margin: 0; padding-inline-start: 17px; }
+    .ac-what li { font-size: 12px; color: var(--text-main, #fff); line-height: 1.9; text-align: start; padding-inline-start: 3px; }
+    .ac-what li::marker { color: var(--primary-purple, rgb(var(--ws-a-500))); }
     .ac-mf { display: flex; justify-content: flex-end; gap: 11px; padding: 15px 22px; border-top: 1px solid var(--border-color, #2d3748); flex-wrap: wrap; }
 
     .ac-box.ac-wide { max-width: 720px; }
@@ -168,6 +173,7 @@
     .ac-res th { text-align: start; padding: 9px 10px; font-size: 11px; font-weight: 700; color: var(--text-muted, #8b92a5); border-bottom: 1px solid var(--border-color, #2d3748); white-space: nowrap; }
     .ac-res td { padding: 8px 10px; color: var(--text-main, #fff); border-bottom: 1px solid var(--border-color, #2d3748); white-space: nowrap; }
     .ac-res tr:hover td { background: rgb(var(--ws-a-600) / 0.07); }{# watashi v12.3.44dev: palette colour #}
+    .ac-btn.ac-said { color: var(--primary-green, #34d399); border-color: rgb(var(--ws-a-500) / 0.4); }
     .ac-busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 30px; font-size: 13px; color: var(--text-muted, #8b92a5); }
     .ac-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-color, #2d3748); border-top-color: var(--primary-purple, rgb(var(--ws-a-600))); animation: acTurn .8s linear infinite; }{# watashi v12.3.44dev: palette colour #}
     @keyframes acTurn {
@@ -177,10 +183,16 @@
     @media (max-width: 1100px) {
         .ac-grid { grid-template-columns: repeat(2, 1fr); }
         .ac-facts { grid-template-columns: repeat(2, 1fr); }
+        .ac-tg { grid-template-columns: auto minmax(0, 1fr); }
+        .ac-tg-row { grid-column: 1 / -1; justify-content: flex-start; }
     }
     @media (max-width: 780px) {
         .ac-grid { grid-template-columns: 1fr; }
         .ac-facts { grid-template-columns: 1fr; }
+        .ac-tg { grid-template-columns: 1fr; gap: 13px; }
+        .ac-tg-row { justify-content: flex-start; }
+        .ac-tg-row .ac-btn { flex: 1 1 calc(50% - 5px); max-width: calc(50% - 5px); justify-content: center; }
+        .ac-tg-row .ac-btn:last-child { flex-basis: 100%; max-width: 100%; }
         .ac-log-h { flex-direction: column; align-items: flex-start; }
         .ac-log-c { width: 100%; }
         .ac-pickbtn { min-width: 0; width: 100%; }
@@ -196,13 +208,16 @@
             <p>{{ ac_text.lead }}</p>
         </div>
         <div class="ac-chips">
-            <span class="ac-chip"><i class="fa-solid fa-code-branch"></i> <b>{{ ac_state.version }}</b> {{ ac_text.panel_version }}</span>
+            <span class="ac-chip"><i class="fa-solid fa-code-branch"></i> <span class="ac-chip-t">{{ ac_text.panel_version }}</span> <b>{{ ac_state.version }}</b></span>
             {% if ac_state.fresh_ready %}
-            <span class="ac-chip ac-chip-new"><i class="fa-solid fa-cloud-arrow-down"></i> <b>{{ ac_state.newest }}</b> {{ ac_text.newer_out }}</span>
+            <span class="ac-chip ac-chip-new"><i class="fa-solid fa-cloud-arrow-down"></i> <span class="ac-chip-t">{{ ac_text.newer_out }}</span> <b>{{ ac_state.newest }}</b></span>
             {% else %}
             <span class="ac-chip ac-chip-ok"><i class="fa-solid fa-circle-check"></i> {{ ac_text.up_to_date }}</span>
             {% endif %}
-            <span class="ac-chip ac-chip-warn"><i class="fa-solid fa-diagram-project"></i> <b>{{ ac_state.role }}</b> {{ ac_text.panel_role }}</span>
+            <span class="ac-chip ac-chip-warn"><i class="fa-solid fa-diagram-project"></i> <span class="ac-chip-t">{{ ac_text.panel_role }}</span> <b>{{ ac_state.role }}</b></span>
+            <button type="button" class="ac-chip ac-chip-go" onclick="acJump()">
+                <i class="fa-solid fa-file-lines"></i> {{ ac_text.logs_short }}
+            </button>
         </div>
     </div>
 
@@ -232,13 +247,15 @@
     <p class="ac-sec-d">{{ _('Press the button on the device where you use Telegram. The bot links that chat to your admin account, and only then can it answer you.') }}</p>
     <div class="ac-card ac-tg">
         <div class="ac-ic ac-i-blue"><i class="fa-brands fa-telegram"></i></div>
-        <h3>{{ _('Start the bot as this admin') }}</h3>
+        <div class="ac-tg-tx">
+            <h3>{{ _('Start the bot as this admin') }}</h3>
+            <div class="ac-note ac-tg-hook"><i class="fa-solid fa-circle-info"></i> {{ _('Telegram is told to deliver every message to @DOMAIN@. If the bot stays silent on this server, run watashi-panel-cli tgbot-doctor.').replace('@DOMAIN@', ac_tgbot.domain or '-') }}</div>
+        </div>
         <div class="ac-tg-row">
             <a class="ac-btn ac-btn-blue" href="{{ ac_tgbot.deep }}"><i class="fa-solid fa-bolt"></i> <span>{{ _('Open in Telegram') }}</span></a>
             <a class="ac-btn ac-btn-ghost" href="{{ ac_tgbot.web }}" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> <span>{{ _('Open in a browser') }}</span></a>
             <button type="button" class="ac-btn ac-btn-ghost ac-tg-cp" data-link="{{ ac_tgbot.web }}"><i class="fa-regular fa-copy"></i> <span>{{ _('Copy link') }}</span></button>
         </div>
-        <div class="ac-note ac-tg-hook"><i class="fa-solid fa-circle-info"></i> {{ _('Telegram is told to deliver every message to @DOMAIN@. If the bot stays silent on this server, run watashi-panel-cli tgbot-doctor.').replace('@DOMAIN@', ac_tgbot.domain or '-') }}</div>
     </div>
     {% endif %}
 
@@ -309,7 +326,7 @@
                 <button type="button" class="ac-mini" onclick="acReload()">
                     <i class="fa-solid fa-rotate"></i> <span>{{ ac_text.refresh }}</span>
                 </button>
-                <button type="button" class="ac-mini" onclick="acCopyLog()">
+                <button type="button" class="ac-mini" onclick="acCopyLog(this)">
                     <i class="fa-regular fa-copy"></i> <span>{{ ac_text['copy'] }}</span>
                 </button>
             </div>
@@ -328,8 +345,12 @@
 <div class="ac-ov" id="ac-res" onclick="acShutRes(event)">
     <div class="ac-box ac-wide" role="dialog" aria-modal="true">
         <div class="ac-mb" style="padding-bottom: 8px;">
-            <div class="ac-mic"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-            <h3>{{ ac_text.result_head }}</h3>
+            <div class="ac-head">
+                <div class="ac-mic"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <div class="ac-head-tx">
+                    <h3>{{ ac_text.result_head }}</h3>
+                </div>
+            </div>
         </div>
         <div class="ac-res" id="ac-res-b"></div>
         <div class="ac-mf">
@@ -343,9 +364,13 @@
 <div class="ac-ov" id="ac-ask" onclick="acShut(event)">
     <div class="ac-box" role="dialog" aria-modal="true">
         <div class="ac-mb">
-            <div class="ac-mic" id="ac-mic"><i class="fa-solid fa-triangle-exclamation"></i></div>
-            <h3 id="ac-ask-t"></h3>
-            <p id="ac-ask-d"></p>
+            <div class="ac-head">
+                <div class="ac-mic" id="ac-mic"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="ac-head-tx">
+                    <h3 id="ac-ask-t"></h3>
+                    <p id="ac-ask-d"></p>
+                </div>
+            </div>
             <div class="ac-what ac-hide" id="ac-what">
                 <div class="ac-what-t">{{ ac_text.what_happens }}</div>
                 <ul id="ac-what-l"></ul>
@@ -374,6 +399,21 @@
 
         function el(id) {
             return document.getElementById(id);
+        }
+
+        /* say the result inside the button that was pressed: a floating toast
+           sits over the cards and hides the very controls the page is about */
+        function flash(btn, text) {
+            if (!btn || !text) return;
+            var span = btn.querySelector('span');
+            if (!span) return;
+            var old = span.textContent;
+            span.textContent = text;
+            btn.classList.add('ac-said');
+            window.setTimeout(function () {
+                span.textContent = old;
+                btn.classList.remove('ac-said');
+            }, 2200);
         }
 
         window.acJump = function () {
@@ -415,6 +455,7 @@
             var over = el('ac-ask');
             over.classList.toggle('ac-hot', !!job.danger);
             over.classList.add('ac-show');
+            veil(true);
             window.setTimeout(function () {
                 yes.focus();
             }, 60);
@@ -423,6 +464,7 @@
         window.acClose = function () {
             el('ac-ask').classList.remove('ac-show');
             waiting = null;
+            veil(false);
         };
 
         window.acShut = function (ev) {
@@ -437,7 +479,7 @@
                 window.acJump();
                 return;
             }
-            if (job.method === 'probe') {
+            if (job.method === 'probe' || (window.wsJobUrl && job.method === 'get')) {
                 window.acClose();
                 probe(job);
                 return;
@@ -448,12 +490,20 @@
             if (job.method === 'post') {
                 var form = el('ac-f-' + waiting);
                 if (form) {
-                    form.submit();
+                    /* requestSubmit() still fires the submit event, so a host
+                       page (the SPA) can take the post over instead of
+                       navigating; a plain submit() would skip that event */
+                    if (form.requestSubmit) form.requestSubmit();
+                    else form.submit();
                     return;
                 }
             }
-            if (job.url) {
-                window.location.href = job.url;
+            var href = window.wsJobUrl ? window.wsJobUrl(job.key) : job.url;
+            if (href) {
+                /* a job that opens the panel's own page: under the SPA it opens
+                   in its own tab, so the dashboard keeps its state */
+                if (window.wsJobUrl) window.open(href, '_blank', 'noopener');
+                else window.location.href = href;
                 return;
             }
             yes.removeAttribute('disabled');
@@ -474,7 +524,8 @@
             wait.appendChild(say);
             body.appendChild(wait);
             over.classList.add('ac-show');
-            fetch(job.url, { credentials: 'same-origin' }).then(function (res) {
+            veil(true);
+            fetch(window.wsJobUrl ? window.wsJobUrl(job.key) : job.url, { credentials: 'same-origin' }).then(function (res) {
                 if (!res.ok) throw new Error('no');
                 return res.text();
             }).then(function (html) {
@@ -500,24 +551,45 @@
 
         window.acCloseRes = function () {
             el('ac-res').classList.remove('ac-show');
+            veil(false);
         };
 
+        /* a dialog takes the screen: the page under it stays where it is, dimmed
+           and blurred by the backdrop like every other dialog in the panel, but
+           is out of reach for a keyboard and a screen reader */
+        function veil(on) {
+            var wrap = document.querySelector('.ac-wrap');
+            if (!wrap) return;
+            if (on) {
+                wrap.setAttribute('inert', '');
+                wrap.setAttribute('aria-hidden', 'true');
+            } else {
+                wrap.removeAttribute('inert');
+                wrap.removeAttribute('aria-hidden');
+            }
+        }
         window.acShutRes = function (ev) {
             if (ev && ev.target === el('ac-res')) window.acCloseRes();
         };
 
         function place(btn, pop) {
             var box = btn.getBoundingClientRect();
+            var rtl = window.getComputedStyle(pop).direction === 'rtl';
             pop.style.minWidth = Math.max(210, box.width) + 'px';
             pop.style.visibility = 'hidden';
             pop.classList.add('ac-show');
             var tall = pop.offsetHeight;
             var room = window.innerHeight - box.bottom;
             var top = room > tall + 14 || box.top < tall + 14 ? box.bottom + 6 : box.top - tall - 6;
-            var side = box.left;
-            if (side + pop.offsetWidth > window.innerWidth - 10) side = window.innerWidth - pop.offsetWidth - 10;
+            var span = window.innerWidth - pop.offsetWidth - 8;
             pop.style.top = Math.max(8, top) + 'px';
-            pop.style.left = Math.max(8, side) + 'px';
+            if (rtl) {
+                pop.style.left = 'auto';
+                pop.style.right = Math.max(8, Math.min(window.innerWidth - box.right, span)) + 'px';
+            } else {
+                pop.style.right = 'auto';
+                pop.style.left = Math.max(8, Math.min(box.left, span)) + 'px';
+            }
             pop.style.visibility = '';
         }
 
@@ -641,7 +713,7 @@
         }
 
         function read() {
-            if (!LOG.url || !picked) {
+            if (!(window.wsLogUrl || LOG.url) || !picked) {
                 beat(false);
                 sorry(TXT.noFiles);
                 return;
@@ -650,11 +722,11 @@
             busy = true;
             var load = new FormData();
             load.append('file', picked);
-            fetch(LOG.url + '?r=' + Math.random(), {
+            fetch((window.wsLogUrl || LOG.url) + '?r=' + Math.random(), {
                 method: 'POST',
                 body: load,
                 credentials: 'same-origin',
-                headers: { 'Watashi-API-Key': LOG.key || '' }
+                headers: { 'Watashi-API-Key': LOG.key || window.wsLogKey || '' }
             }).then(function (res) {
                 if (!res.ok) throw new Error('no');
                 return res.text();
@@ -683,20 +755,20 @@
             }
         };
 
-        window.acCopyLog = function () {
+        window.acCopyLog = function (btn) {
             var rows = document.querySelectorAll('#ac-log-b .ac-lt');
             if (!rows.length) {
-                if (window.wsToast) window.wsToast(TXT.nothingToCopy, 'info', 2600);
+                flash(btn, TXT.nothingToCopy);
                 return;
             }
             var lines = [];
             for (var i = 0; i < rows.length; i++) lines.push(rows[i].textContent);
             var text = lines.join('\n');
             var done = function () {
-                if (window.wsToast) window.wsToast(TXT.copied, 'success', 2200);
+                flash(btn, TXT.copied);
             };
             var fail = function () {
-                if (window.wsToast) window.wsToast(TXT.copyFail, 'error', 2600);
+                flash(btn, TXT.copyFail);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(done).catch(fail);
@@ -726,10 +798,10 @@
             var link = hit.getAttribute('data-link') || '';
             if (!link) return;
             var done = function () {
-                if (window.wsToast) window.wsToast(TXT.tgCopied, 'success', 2200);
+                flash(hit, TXT.tgCopied);
             };
             var fail = function () {
-                if (window.wsToast) window.wsToast(TXT.tgCopyFail, 'error', 2600);
+                flash(hit, TXT.tgCopyFail);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(link).then(done).catch(fail);
@@ -750,19 +822,6 @@
             }
             document.body.removeChild(pad);
         });
-
-        (function () {
-            var rtl = false;
-            try {
-                rtl = window.getComputedStyle(document.body).direction === 'rtl';
-            } catch (err) {
-                rtl = false;
-            }
-            if (!rtl) return;
-            var arrows = document.querySelectorAll('.ac-flip');
-            var i;
-            for (i = 0; i < arrows.length; i++) arrows[i].style.transform = 'scaleX(-1)';
-        })();
 
         if (picked) {
             var first = document.querySelector('#ac-pop .ac-opt');

@@ -419,4 +419,36 @@ document.querySelectorAll('.setup-tab').forEach(function (tab) {
 	paint();
 })();
 
+/* the apps page: device tabs, the fold button and the one-tap add links */
+(function () {
+	var card = document.querySelector('.np-apps-card');
+	if (!card) { return; }
+	var tabs = Array.prototype.slice.call(card.querySelectorAll('.np-os-tab'));
+	var rows = Array.prototype.slice.call(card.querySelectorAll('.np-app'));
+	function pick(os) {
+		tabs.forEach(function (t) { t.classList.toggle('is-on', t.getAttribute('data-os') === os); });
+		rows.forEach(function (r) { r.hidden = r.getAttribute('data-os') !== os; });
+	}
+	tabs.forEach(function (t) {
+		t.addEventListener('click', function () { pick(t.getAttribute('data-os')); });
+	});
+	if (tabs.length) { pick(tabs[0].getAttribute('data-os')); }
+
+	var fold = card.querySelector('.np-apps-fold');
+	if (fold) {
+		fold.addEventListener('click', function () {
+			var shut = card.classList.toggle('is-folded');
+			fold.setAttribute('aria-expanded', shut ? 'false' : 'true');
+		});
+	}
+
+	card.addEventListener('click', function (ev) {
+		var btn = ev.target.closest ? ev.target.closest('.np-app-add') : null;
+		if (!btn) { return; }
+		var deep = btn.getAttribute('data-deep');
+		if (!deep) { return; }
+		window.location.href = deep;
+	});
+})();
+
 })();

@@ -30,9 +30,11 @@
 
 <div class="page-container">
 
+<section class="np-pane is-active" id="pane-account" data-pane="account" role="tabpanel" aria-labelledby="np-tab-account">
+
 	<div class="np-hello animated-item delay-2">
 		<div>
-			<h1>{{ up_hi }}, <span>{{ up_name }}</span></h1>
+			<h1>{{ up_hi }}{{ '،' if up_lang == 'fa' else ',' }} <span>{{ up_name }}</span></h1>
 			<p>{{ up_sub_hi }}</p>
 		</div>
 		<div class="np-state {{ up_tone }}"><span class="live-dot"></span>{{ up_state }}</div>
@@ -130,12 +132,30 @@
 			</div>
 			<div class="glass-card np-card">
 				<div class="np-card-h"><small>{{ _('Your connection') }}</small><i class="fa-solid fa-globe"></i></div>
-				<div class="np-card-v np-mono">{{ up_country }}</div>
-				<div class="np-card-n np-mono">{{ up_net }}</div>
+				<div class="np-card-v np-mono">{{ up_country if up_country and up_country|lower != 'unknown' else '—' }}</div>
+				<div class="np-card-n np-mono">{{ up_net if up_net and up_net|lower != 'unknown' else '' }}</div>
 			</div>
 		</div>
 	</div>
 {% endif %}
+
+	<footer class="footer animated-item delay-6">
+{% if up_foot %}		<div class="footer-note">{{ up_foot }}</div>
+{% endif %}
+{% if up_show.get('powered', true) %}		<div class="footer-brand">{{ _('Powered by') }} <div class="alive-icon"><svg class="gl" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon class="gl-hex out" points="50,6 88,28 88,72 50,94 12,72 12,28"></polygon><polygon class="gl-hex mid" points="50,16 79,33 79,67 50,84 21,67 21,33"></polygon><polygon class="gl-core" points="50,24 72,37 72,63 50,76 28,63 28,37"></polygon><g class="gl-w"><path class="c" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="m" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="w" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path></g><rect class="gl-bar b1" x="30" y="42" width="40" height="3"></rect><rect class="gl-bar b2" x="30" y="57" width="40" height="3"></rect></svg></div> <strong>Watashi <span class="highlight">Manager</span></strong></div>
+{% endif %}
+{% if up_bot_url or up_support_url %}		<div class="footer-links">
+{% if up_bot_url %}			<a href="{{ up_bot_url }}" class="footer-link" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> {{_('Telegram bot')}}</a>
+{% endif %}
+{% if up_support_url %}			<a href="{{ up_support_url }}" class="footer-link" target="_blank" rel="noopener"><i class="fa-solid fa-headset"></i> {{_('Support')}}</a>
+{% endif %}
+		</div>
+{% endif %}
+	</footer>
+
+</section>
+
+<section class="np-pane" id="pane-configs" data-pane="configs" role="tabpanel" aria-labelledby="np-tab-configs">
 
 {% if up_show['links'] %}
 	<section class="connection-section animated-item delay-4">
@@ -239,61 +259,66 @@
 	</section>
 {% endif %}
 
-{% if up_show['guide'] and up_guide %}
-	<section class="setup-section animated-item delay-5">
-		<div class="section-title">
-			<i class="fa-solid fa-book-open"></i>
-			{{ _('Setup guide') }}
-		</div>
+</section>
 
-		<div class="setup-tabs" role="tablist">
-{% for pack in up_guide %}			<button class="setup-tab {% if loop.first %}active{% endif %}" type="button" data-tab="{{ pack.id }}" role="tab"><i class="{{ pack.icon }}"></i> {{ pack.os_name }}</button>
+<section class="np-pane" id="pane-apps" data-pane="apps" role="tabpanel" aria-labelledby="np-tab-apps">
+
+	<div class="np-hero animated-item delay-2">
+		<div class="np-hero-orb"><i class="fa-solid fa-mobile-screen-button"></i></div>
+		<div class="np-hero-txt">
+			<h2>{{ _('Apps') }}</h2>
+			<p>{{ _('Pick your device, download the app and import with one tap.') }}</p>
+		</div>
+		<span class="np-hero-glyph" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></span>
+	</div>
+
+	<ol class="np-steps glass-card np-steps-rich animated-item delay-2">
+		<li><b>1</b><span><strong>{{ _('Install the app') }}</strong><small>{{ _('Pick one for your device below.') }}</small></span></li>
+		<li><b>2</b><span><strong>{{ _('Copy your config link') }}</strong><small>{{ _('Copy the subscription link from the Configs page.') }}</small></span></li>
+		<li><b>3</b><span><strong>{{ _('Paste it and connect') }}</strong><small>{{ _('Add it in the app, or use Auto Connect on the Account page.') }}</small></span></li>
+	</ol>
+
+{% if up_catalog %}
+	<section class="np-apps-card glass-card animated-item delay-3">
+		<div class="np-apps-head">
+			<i class="fa-solid fa-table-cells-large"></i>
+			<b>{{ _('Recommended apps') }}</b>
+			<button class="np-apps-fold" type="button" aria-expanded="true" aria-label="{{ _('Fold') }}"><i class="fa-solid fa-chevron-down"></i></button>
+		</div>
+		<div class="np-os-tabs" role="tablist">
+{% for pack in up_catalog %}			<button class="np-os-tab {% if loop.first %}is-on{% endif %}" type="button" role="tab" data-os="{{ pack.id }}"><i class="{{ pack.icon }}"></i>{{ pack.os_short }}</button>
 {% endfor %}		</div>
-
-{% for pack in up_guide %}
-		<div class="setup-content {% if loop.first %}active{% endif %}" id="tab-{{ pack.id }}">
-			<div class="glass-card setup-card">
-				<div class="setup-app">
-					<div class="setup-app-icon"><i class="{{ pack.icon }}"></i></div>
-					<div>
-						<div class="setup-app-name">{{ pack.app_name }}</div>
-						<div class="setup-app-desc">{{ pack.app_note }}</div>
-					</div>
+		<div class="np-app-list">
+{% for pack in up_catalog %}{% for app in pack.apps %}			<div class="np-app" data-os="{{ pack.id }}">
+				<span class="np-app-face">{% if app.icon %}<img src="{{ static_url_for(filename=app.icon) }}" alt="" loading="lazy">{% else %}{{ app.letter }}{% endif %}</span>
+				<div class="np-app-txt">
+					<b>{{ app.name }}</b>
+					<span>{% if app.deep %}{{ _('One-tap import') }}{% else %}{{ _('Download and add by hand') }}{% endif %}</span>
 				</div>
-				<ol class="setup-steps">
-{% for step in pack.steps %}					<li class="setup-step">
-						<div class="step-number">{{ loop.index }}</div>
-						<div class="step-text">{{ step|safe }}</div>
-					</li>
-{% endfor %}				</ol>
-				<a href="{{ pack.app_url }}" class="btn btn-download" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> {{ pack.get_word }}</a>
-{% if pack.more %}
-				<div class="setup-more">
-{% for one in pack.more %}					<a href="{{ one.url }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-down"></i>{{ one.name }}</a>
-{% endfor %}				</div>
-{% endif %}
+{% if app.deep %}				<button class="np-app-add" type="button" data-deep="{{ app.deep }}" data-name="{{ app.name }}">{{ _('Add') }}</button>
+{% endif %}				<a class="np-app-get" href="{{ app.store }}" target="_blank" rel="noopener" title="{{ _('Download @APP@').replace('@APP@', app.name) }}"><i class="fa-solid fa-download"></i></a>
 			</div>
-		</div>
-{% endfor %}
+{% endfor %}{% endfor %}		</div>
 	</section>
 {% endif %}
 
-	<footer class="footer animated-item delay-6">
-{% if up_foot %}		<div class="footer-note">{{ up_foot }}</div>
-{% endif %}
-{% if up_show.get('powered', true) %}{# watashi v12.3.44dev: the designer can leave this line out #}
-		<div class="footer-brand">{{ _('Powered by') }} <div class="alive-icon"><svg class="gl" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon class="gl-hex out" points="50,6 88,28 88,72 50,94 12,72 12,28"></polygon><polygon class="gl-hex mid" points="50,16 79,33 79,67 50,84 21,67 21,33"></polygon><polygon class="gl-core" points="50,24 72,37 72,63 50,76 28,63 28,37"></polygon><g class="gl-w"><path class="c" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="m" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="w" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path></g><rect class="gl-bar b1" x="30" y="42" width="40" height="3"></rect><rect class="gl-bar b2" x="30" y="57" width="40" height="3"></rect></svg></div> <strong>Watashi <span class="highlight">Manager</span></strong></div>
-{% endif %}
-{% if up_bot_url or up_support_url %}
-		<div class="footer-links">
-{% if up_bot_url %}			<a href="{{ up_bot_url }}" class="footer-link" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> {{_('Telegram bot')}}</a>
-{% endif %}
-{% if up_support_url %}			<a href="{{ up_support_url }}" class="footer-link" target="_blank" rel="noopener"><i class="fa-solid fa-headset"></i> {{_('Support')}}</a>
-{% endif %}
-		</div>
-{% endif %}
-	</footer>
+</section>
 </div>
+
+<nav class="np-dock" aria-label="{{ _('Sections') }}">
+	<div class="np-dock-bar" role="tablist" dir="ltr">
+		<span class="np-dock-ind" aria-hidden="true"></span>
+		<button class="np-dock-btn" id="np-tab-apps" type="button" role="tab" data-go="apps" aria-controls="pane-apps" aria-selected="false">
+			<i class="fa-solid fa-layer-group"></i><span>{{ _('Apps') }}</span>
+		</button>
+		<button class="np-dock-btn is-center" id="np-tab-account" type="button" role="tab" data-go="account" aria-controls="pane-account" aria-selected="true">
+			<i class="fa-solid fa-user"></i><span>{{ _('Account') }}</span>
+		</button>
+		<button class="np-dock-btn" id="np-tab-configs" type="button" role="tab" data-go="configs" aria-controls="pane-configs" aria-selected="false">
+			<i class="fa-solid fa-sliders"></i><span>{{ _('Configs') }}</span>
+		</button>
+	</div>
+</nav>
 
 <div class="modal-overlay" id="np-veil">
 	<div class="modal-box">
@@ -348,6 +373,54 @@
 
 <div class="np-toasts" id="np-toasts"></div>
 <script src="{{ static_url_for(filename='js/qrcode.js') }}"></script>
+<script>
+/* the bottom dock: the page opens as one app-like screen per part */
+(function () {
+	var dock = document.querySelector('.np-dock');
+	if (!dock) { return; }
+	var bar = dock.querySelector('.np-dock-bar');
+	var ind = dock.querySelector('.np-dock-ind');
+	var btns = Array.prototype.slice.call(dock.querySelectorAll('.np-dock-btn'));
+	var panes = Array.prototype.slice.call(document.querySelectorAll('.np-pane'));
+	if (!btns.length || !panes.length) { return; }
+	var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+	function place(btn) {
+		if (!btn) { return; }
+		var r = btn.getBoundingClientRect(), b = bar.getBoundingClientRect();
+		ind.style.width = r.width + 'px';
+		ind.style.height = r.height + 'px';
+		ind.style.transform = 'translate(' + (r.left - b.left) + 'px,' + (r.top - b.top) + 'px)';
+	}
+	function show(id, remember) {
+		var pane = document.getElementById('pane-' + id);
+		if (!pane) { id = 'account'; pane = document.getElementById('pane-account'); }
+		panes.forEach(function (p) { p.classList.toggle('is-active', p === pane); });
+		btns.forEach(function (b) {
+			var on = b.getAttribute('data-go') === id;
+			b.setAttribute('aria-selected', on ? 'true' : 'false');
+			b.tabIndex = on ? 0 : -1;
+			if (on) { place(b); }
+		});
+		if (remember) {
+			if (location.hash !== '#' + id) { history.replaceState(null, '', '#' + id); }
+			window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+		}
+	}
+	btns.forEach(function (b) {
+		b.addEventListener('click', function () { show(b.getAttribute('data-go'), true); });
+		b.addEventListener('keydown', function (e) {
+			var step = (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0);
+			if (!step) { return; }
+			e.preventDefault();
+			var i = btns.indexOf(b), next = btns[(i + step + btns.length) % btns.length];
+			next.focus(); show(next.getAttribute('data-go'), true);
+		});
+	});
+	show((location.hash || '').replace('#', '') || 'account', false);
+	window.addEventListener('load', function () { place(bar.querySelector('[aria-selected="true"]')); });
+	window.addEventListener('resize', function () { place(bar.querySelector('[aria-selected="true"]')); });
+})();
+</script>
 <script>
 window.WS_USER_DATA = {TXT: {{ up_words|tojson }}, CARDS: {{ (up_cards or [])|tojson }}};  // watashi v12.3.49dev
 </script>

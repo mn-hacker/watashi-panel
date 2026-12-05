@@ -62,7 +62,7 @@ METHOD_TONE = {
 }
 
 
-def _row(key, method, path, title, note, roles, params=(), body=(), gives=''):
+def _row(key, method, path, title, note, roles, params=(), body=(), gives='', base=''):
     return {
         'key': key,
         'method': method,
@@ -73,6 +73,7 @@ def _row(key, method, path, title, note, roles, params=(), body=(), gives=''):
         'params': [dict(p) for p in params],
         'body': list(body),
         'gives': gives,
+        'base': base,
     }
 
 
@@ -162,6 +163,10 @@ def raw_book():
                      OWNER,
                      params=[{'name': 'file', 'kind': 'query', 'note': 'The file name. Required.'},
                              {'name': 'domain', 'kind': 'query', 'note': 'Only the lines of one domain.'}]),
+                _row('log-post', 'POST', 'api/v2/admin/log/',
+                     'Read a log file (form body)',
+                     'The same file as the row above, read from a form body instead of the query string. Both methods answer the same html.',
+                     OWNER, body=['file', 'domain']),
                 _row('usage-update', 'GET', 'api/v2/admin/update_user_usage/',
                      'Refresh the usage',
                      'Reads the usage off the cores right now instead of waiting for the timer.',
@@ -246,6 +251,14 @@ def raw_book():
                      'Only the proxies',
                      'Just the proxies block, for a profile of their own. clash/meta/proxies.yml for Mihomo.',
                      CUSTOMER),
+                _row('sub-clash-plain', 'GET', 'clash/all.yml',
+                     'Clash (plain)',
+                     'The yaml profile for plain Clash. clash/{type}.yml takes the same type names, and clash/meta/{type}.yml gives the Mihomo version.',
+                     CUSTOMER),
+                _row('sub-clashmeta', 'GET', 'clashmeta/',
+                     'Mihomo by its own address',
+                     'The same yaml as clash/meta/all.yml, for clients that ask for a mihomo link directly.',
+                     CUSTOMER),
                 _row('sub-singbox', 'GET', 'full-singbox.json',
                      'Sing-Box', 'The whole profile as sing-box json. singbox/ is the same file under a shorter name.', CUSTOMER),
                 _row('sub-singbox-ssh', 'GET', 'singbox-ssh/',
@@ -264,6 +277,18 @@ def raw_book():
                      'Mieru file', 'The whole account as the json the Mieru client reads.', CUSTOMER),
                 _row('sub-configs', 'GET', 'configs',
                      'The configs page', 'The page a customer opens to take one config at a time.', CUSTOMER),
+                _row('sub-tunnels', 'GET', 'tunnels/',
+                     'Tunnel configs',
+                     'The wireguard, amnezia and mieru tunnels of the account in one answer, for the page that installs them.',
+                     CUSTOMER),
+                _row('sub-offline', 'GET', 'offline.html',
+                     'The offline page',
+                     'The page a customer is shown when this panel cannot reach the core or the network.',
+                     CUSTOMER),
+                _row('sub-uuid-api', 'GET', 'api/v2/user/me/',
+                     'Customer API with the uuid in the address',
+                     'The customer API also answers under the customer uuid instead of the Watashi-API-Key header. Same rows as the Customer API group, no header.',
+                     CUSTOMER),
             ],
         },
         {
@@ -351,8 +376,62 @@ def raw_book():
                 _row('v1-admins', 'GET', 'api/v1/admin/',
                      'Admins', 'Every admin, or one of them when uuid is given.', OWNER,
                      params=[{'name': 'uuid', 'kind': 'query', 'note': 'One admin instead of all.'}]),
+                _row('v1-admin-add', 'POST', 'api/v1/admin/',
+                     'Add or change an admin',
+                     'One call for both. uuid is required, so the caller decides it. mode is super_admin, admin or agent.',
+                     OWNER, body=['uuid', 'name', 'mode', 'can_add_admin', 'max_users', 'data_limit']),
+                _row('v1-admin-del', 'DELETE', 'api/v1/admin/',
+                     'Remove an admin', 'The uuid goes in the query string.', OWNER,
+                     params=[{'name': 'uuid', 'kind': 'query', 'note': 'Required.'}]),
                 _row('v1-msg', 'POST', 'api/v1/send_msg/',
-                     'Send a telegram message', 'Sends a message through the bot of the panel.', OWNER),
+                     'Send a telegram message', 'Sends a message through the bot of the panel, then the usage text of that customer. id is a name, a uuid or a telegram id.',
+                     OWNER, body=['id', 'text']),
+                _row('v1-tgbot', 'POST', 'api/v1/tgbot/',
+                     'The telegram webhook',
+                     'Telegram posts every update here when the bot of this panel runs on a webhook instead of polling. Only reachable under the owner uuid in the address; the token is checked by the panel.',
+                     OWNER, body=['update_id', 'message'], base='sub'),
+            ],
+        },
+        {
+            'id': 'pages',
+            'name': 'The screens behind the panel',
+            'note': 'The json the panel\u2019s own screens read. Not a public contract: it may change with any release, so write against the groups above.',
+            'icon': 'fa-solid fa-window-maximize',
+            'base': 'admin',
+            'rows': [
+                _row('page-devices', 'GET', 'monitoring-admin/api/devices',
+                     'Devices seen',
+                     'The devices and browsers the customers came in with, for the monitoring screen.',
+                     EVERY_ADMIN),
+                _row('page-online', 'GET', 'monitoring-admin/api/online-status',
+                     'Who is online',
+                     'The customers connected at this moment, and how many of them.',
+                     EVERY_ADMIN),
+                _row('page-logs', 'GET', 'monitoring-admin/api/user/{uuid}/logs',
+                     'The log of one customer',
+                     'What this customer connected to, for the log panel of the monitoring screen.',
+                     EVERY_ADMIN),
+                _row('page-tunnels', 'GET', 'tunnel/api/tunnels',
+                     'Tunnel state',
+                     'The tunnels of the panel and whether each one is up, for the tunnel screen.',
+                     EVERY_ADMIN),
+            ],
+        },
+        {
+            'id': 'openapi',
+            'name': 'The spec file',
+            'note': 'The machine-readable list the panel has always drawn, plus the old page that shows it.',
+            'icon': 'fa-solid fa-file-code',
+            'base': 'panel',
+            'rows': [
+                _row('openapi-json', 'GET', 'api/openapi.json',
+                     'The OpenAPI file',
+                     'Every rest address with its fields, as json. A client generator or Postman can read it.',
+                     EVERY_ADMIN),
+                _row('openapi-docs', 'GET', 'api/docs',
+                     'The raw OpenAPI page',
+                     'The old page in the browser: the same file, drawn with a try-it form.',
+                     EVERY_ADMIN),
             ],
         },
     ]
@@ -442,9 +521,19 @@ def api_facts():
     }
 
 
+def base_of(base, facts):
+    """The address a row hangs from: the admin area, a customer uuid, or the
+    panel root itself (the OpenAPI file and the page endpoints live there)."""
+    if base == 'sub':
+        return facts['user_base']
+    if base == 'panel':
+        return (facts['root'] + '/') if facts['root'] else ''
+    return facts['admin_base']
+
+
 def curl_of(row, facts):
     """The exact command this row is called with, ready to paste."""
-    base = facts['user_base'] if row.get('base') == 'sub' else facts['admin_base']
+    base = base_of(row.get('base'), facts)
     url = base + row['path']
     bits = ['curl -X ' + row['method'], "'" + url + "'"]
     if row.get('base') != 'sub':
@@ -476,7 +565,7 @@ def api_groups():
         rows = []
         for row in group['rows']:
             row = dict(row)
-            row['base'] = group['base']
+            row['base'] = row.get('base') or group['base']
             row['title'] = word(row['title'])
             row['note'] = word(row['note'])
             row['gives'] = word(row.get('gives'))
@@ -484,8 +573,7 @@ def api_groups():
             row['who'] = [word(MODE_WORDS.get(one, one)) for one in row['roles']]
             row['mine'] = can_call(row, facts['mode'])
             row['curl'] = curl_of(row, facts)
-            row['url'] = (facts['user_base'] if group['base'] == 'sub'
-                          else facts['admin_base']) + row['path']
+            row['url'] = base_of(row['base'], facts) + row['path']
             for one in row['params']:
                 one['note'] = word(one['note'])
             rows.append(row)

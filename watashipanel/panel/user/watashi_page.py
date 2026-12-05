@@ -425,12 +425,15 @@ def guide_rows(settings):
     return packs
 
 
-def auto_rows(settings, auto, title):
+def auto_rows(settings, auto, title, keep_downloads=False):
     '''Every app that can swallow the Auto Connect link, per kind of device.
 
     watashi v12.2.130cj: the card used to only show the address. Now the panel
     also builds, for each app the owner keeps, the private address that makes
     that app open itself and add the link, so the person taps once and is done.
+
+    keep_downloads: the apps page lists every app of a device, even the ones
+    that have no link scheme, so each row can still offer its download address.
     '''
     link = str(auto or '')
     if not link:
@@ -443,7 +446,7 @@ def auto_rows(settings, auto, title):
         rows = []
         for app in watashi_settings.apps_of(settings, shape['id']):
             deep = str(app.get('deep') or '')
-            if not deep:
+            if not deep and not keep_downloads:
                 continue
             deep = deep.replace('@ENC@', enc).replace('@B64@', b64)
             deep = deep.replace('@URL@', link).replace('@NAME@', name)
@@ -788,6 +791,7 @@ def page_data(common, lang, tunnels=None):  # watashi v12.2.130ao
         # page can ask for one without knowing how the panel is mounted.
         'up_short_api': urllib.parse.urljoin(home, 'api/v2/user/short/') if home else '',
         'up_apps': auto_rows(settings, auto, whole_brand),  # watashi v12.2.130cj
+        'up_catalog': auto_rows(settings, auto, whole_brand, keep_downloads=True),
         'up_cards': cards,  # watashi v12.2.130ao
         'up_card_groups': card_groups(cards),
         'up_guide': guide_rows(settings) if (design.get('show') or {}).get('guide', True) else [],  # watashi v12.3.44dev

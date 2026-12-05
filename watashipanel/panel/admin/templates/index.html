@@ -919,11 +919,18 @@
         smoothSet("in-speed-val", recvRate, 2, " MB/s");
         smoothSet("out-speed-val", sendRate, 2, " MB/s");
         
-        document.getElementById("mem-usage-val").innerHTML = Number(stats.system.ram_used || 0).toFixed(2) + ' GB <span class="total">/ ' + Number(stats.system.ram_total || 0).toFixed(2) + ' GB</span>';
-        document.getElementById("disk-usage-val").innerHTML = Number(stats.system.disk_used || 0).toFixed(2) + ' GB <span class="total">/ ' + Number(stats.system.disk_total || 0).toFixed(2) + ' GB</span>';
+        var memVal = document.getElementById("mem-usage-val");
+        if (memVal) {
+            memVal.innerHTML = Number(stats.system.ram_used || 0).toFixed(2) + ' GB <span class="total">/ ' + Number(stats.system.ram_total || 0).toFixed(2) + ' GB</span>';
+        }
+        var diskVal = document.getElementById("disk-usage-val");
+        if (diskVal) {
+            diskVal.innerHTML = Number(stats.system.disk_used || 0).toFixed(2) + ' GB <span class="total">/ ' + Number(stats.system.disk_total || 0).toFixed(2) + ' GB</span>';
+        }
         
-        if (stats.system.swap_used !== undefined) {
-            document.getElementById("swap-usage-val").innerHTML = Math.round(stats.system.swap_used) + ' MB <span class="total">/ ' + Math.round(stats.system.swap_total) + ' MB</span>';
+        var swapVal = document.getElementById("swap-usage-val");
+        if (swapVal && stats.system.swap_used !== undefined) {
+            swapVal.innerHTML = Math.round(stats.system.swap_used) + ' MB <span class="total">/ ' + Math.round(stats.system.swap_total) + ' MB</span>';
         }
         
         smoothSet("threads-val", stats.system.total_connections, 0, "");

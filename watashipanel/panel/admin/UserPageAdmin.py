@@ -62,6 +62,32 @@ class UserPageAdmin(FlaskView):
                                up_logo_room=ws_page_design.LOGO_ROOM,
                                up_sections=ws_page_design.SECTIONS)
 
+    @route('design')
+    def design(self):
+        """The same values index() renders, for the SPA port of this page."""
+        admin = g.account
+        above, origin = ws_page_design.inherited(admin)
+        owner = ws_page_design.is_owner(admin)
+        parent = ws_parent_name(admin)
+        if owner:
+            hero = _('This is the page your users open from their link. What you pick here is the starting point of every admin under you; whatever they leave empty comes from here. The name, the support link and the support text are the branding settings of the Settings page.')
+        else:
+            hero = str(_('This is the page your users open from their link. Whatever you leave empty is taken from @NAME@, the admin above you, so you only change what you want.')).replace('@NAME@', parent or _('the owner'))
+        return {
+            'ok': True,
+            'mine': ws_page_design.own(admin),
+            'above': above,
+            'origin': origin,
+            'owner': owner,
+            'parent': parent,
+            'sample': ws_sample_link(admin),
+            'words': {
+                'default': str(_('Default') if owner else _('Follow the admin above')),
+                'hero': str(hero),
+                'from': str(_('Empty follows @NAME@')),
+            },
+        }
+
     @route('save', methods=['POST'])
     def save(self):
         if not ws_signed():

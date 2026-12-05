@@ -6941,7 +6941,6 @@ msgid "config.custom_inbounds_keep.description"
 msgstr "Включено: inbounds, созданные в расширенном режиме, продолжают работать в простом. Выключено — приостанавливает их."
 
 # --- API book: matrix and subscription additions ---
-
 msgid "Parent API"
 msgstr "API родительской панели"
 
@@ -7096,12 +7095,8 @@ msgid "A port is needed."
 msgstr "Нужен порт."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
-msgid ""
-"After Iran setup, create a Kharej tunnel below using the same port and "
-"token."
-msgstr ""
-"После настройки иранской стороны создайте ниже туннель зарубежной "
-"стороны с тем же портом и токеном."
+msgid "After Iran setup, create a Kharej tunnel below using the same port and token."
+msgstr "После настройки иранской стороны создайте ниже туннель зарубежной стороны с тем же портом и токеном."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
 msgid "At least one config port is needed."
@@ -7141,9 +7136,7 @@ msgstr "Все туннели на этом сервере останавлив�
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
 msgid "Make sure both servers use the same tunnel port, config ports, and token."
-msgstr ""
-"Убедитесь, что на обоих серверах одинаковые порт туннеля, порты "
-"конфигурации и токен."
+msgstr "Убедитесь, что на обоих серверах одинаковые порт туннеля, порты конфигурации и токен."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
 msgid "Nothing to do: no tunnel has been built yet."
@@ -7170,12 +7163,8 @@ msgid "The address of this part could not be built."
 msgstr "Не удалось построить адрес этого раздела."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
-msgid ""
-"The config is deleted and the tunnel stops for good. This cannot be "
-"undone."
-msgstr ""
-"Конфигурация удаляется, туннель останавливается навсегда. Отменить это "
-"нельзя."
+msgid "The config is deleted and the tunnel stops for good. This cannot be undone."
+msgstr "Конфигурация удаляется, туннель останавливается навсегда. Отменить это нельзя."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
 msgid "The copy failed."
@@ -7187,9 +7176,7 @@ msgstr "Порт должен быть числом от 1 до 65535."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
 msgid "The tunnel stops for a moment and starts again. Open connections drop."
-msgstr ""
-"Туннель на мгновение останавливается и снова запускается. Открытые "
-"соединения обрываются."
+msgstr "Туннель на мгновение останавливается и снова запускается. Открытые соединения обрываются."
 
 #: ../watashipanel/panel/admin/templates/tunnel_management.html
 msgid "This server is the Iran side: it waits for the Kharej server to connect."
@@ -7572,9 +7559,11 @@ msgstr "Ключ WARP+"
 msgid "WARP+ working"
 msgstr "WARP+ работает"
 
+#, python-format
 msgid "%(n)s groups"
 msgstr "%(n)s групп"
 
+#, python-format
 msgid "%(n)s node(s)"
 msgstr "%(n)s узел(ов)"
 
@@ -7656,6 +7645,7 @@ msgstr "У движка нет такой версии IP."
 msgid "The DNS of a node has to be an IP address."
 msgstr "DNS узла должен быть IP-адресом."
 
+#, python-format
 msgid "The conf was read but something in it is not usable: %(n)s"
 msgstr "Конфиг прочитан, но кое-что в нём непригодно: %(n)s"
 
@@ -7665,12 +7655,15 @@ msgstr "Сканирование эндпоинта либо включено, �
 msgid "The engine cannot use that country."
 msgstr "Движок не может использовать эту страну."
 
+#, python-format
 msgid "The node %(n)s was removed. Apply the configs to let the cores forget it."
 msgstr "Узел %(n)s удалён. Примените конфиги, чтобы ядра о нём забыли."
 
+#, python-format
 msgid "The node %(n)s was saved. Apply the configs to put it to work."
 msgstr "Узел %(n)s сохранён. Примените конфиги, чтобы он заработал."
 
+#, python-format
 msgid "The node %(n)s was switched %(w)s."
 msgstr "Узел %(n)s переключён: %(w)s."
 
@@ -7704,6 +7697,7 @@ msgstr "Адрес проверки готовности должен быть �
 msgid "The routing of this node was saved."
 msgstr "Маршрутизация этого узла сохранена."
 
+#, python-format
 msgid "The routing of this node was saved: %(n)s rule(s) now hand their traffic to it."
 msgstr "Маршрутизация узла сохранена: %(n)s правило(а) передают ему свой трафик."
 
@@ -7713,15 +7707,18 @@ msgstr "Тест скорости не смог прочитать свои чи
 msgid "The speed test got no answer through this node. Is the node on?"
 msgstr "Тест скорости не получил ответа через этот узел. Узел включён?"
 
+#, python-format
 msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through this node."
 msgstr "Пинг %(ms)s мс, загрузка %(mb)s Мбит/с через этот узел."
 
+#, python-format
 msgid "This does not look like a domain: %(n)s"
 msgstr "Это не похоже на домен: %(n)s"
 
 msgid "This form was not sent by this page."
 msgstr "Эта форма отправлена не с этой страницы."
 
+#, python-format
 msgid "This group does not exist: %(n)s"
 msgstr "Такой группы нет: %(n)s"
 
@@ -8023,18 +8020,21 @@ msgstr "Этот конфиг не принадлежит этому узлу."
 msgid "Pick a protocol from the list."
 msgstr "Выберите протокол из списка."
 
+#, python-format
 msgid "The config was not saved: %(n)s"
 msgstr "Конфиг не сохранён: %(n)s"
 
 msgid "The config could not be saved. The log has the reason."
 msgstr "Не удалось сохранить конфиг. Причина в журнале."
 
+#, python-format
 msgid "The config of the node %(n)s was saved. Apply the configs to put it to work."
 msgstr "Конфиг узла %(n)s сохранён. Примените конфиги, чтобы он заработал."
 
 msgid "The config was removed. Apply the configs to let the cores forget it."
 msgstr "Конфиг удалён. Примените конфиги, чтобы ядра его забыли."
 
+#, python-format
 msgid "The settings of the node %(n)s were saved. Apply the configs to put them to work."
 msgstr "Настройки узла %(n)s сохранены. Примените конфиги, чтобы они заработали."
 
@@ -8044,9 +8044,11 @@ msgstr "Это конфиг узла. Измените его на страни�
 msgid "This is a config of a node. Remove it on the Nodes page."
 msgstr "Это конфиг узла. Удалите его на странице узлов."
 
+#, python-format
 msgid "The site %(s)s is not a domain name."
 msgstr "Сайт %(s)s не является доменным именем."
 
+#, python-format
 msgid "Node %(n)s"
 msgstr "Узел %(n)s"
 
@@ -8077,9 +8079,11 @@ msgstr "Обновляется каждые пару секунд, пока ок
 msgid "Live"
 msgstr "Живой"
 
+#, python-format
 msgid "Ping %(ms)s ms, download %(mb)s Mbit/s through WARP."
 msgstr "Пинг %(ms)s мс, загрузка %(mb)s Мбит/с через WARP."
 
+#, python-format
 msgid "Ping %(ms)s ms through WARP; the download rate could not be read."
 msgstr "Пинг %(ms)s мс через WARP; скорость загрузки прочитать не удалось."
 
@@ -8119,6 +8123,7 @@ msgstr "Добавить конфигурацию вручную"
 msgid "No active inbound to copy from. Build one on the Inbounds page first."
 msgstr "Нет активных входящих подключений для копирования. Сначала создайте одно на странице Inbounds."
 
+#, python-format
 msgid "%(n)s active inbounds of the Inbounds page."
 msgstr "%(n)s активных входящих подключений на странице Inbounds."
 
@@ -8139,3 +8144,604 @@ msgstr "Выберите тип из списка."
 
 msgid "No config type yet. Turn a proxy on in the panel, then come back here."
 msgstr "Типов конфигурации пока нет. Сначала включите прокси в панели, затем вернитесь сюда."
+
+msgid "Page layout"
+msgstr "Раскладка страницы"
+
+msgid "RTL layout"
+msgstr "Справа налево"
+
+msgid "LTR layout"
+msgstr "Слева направо"
+
+msgid "Check the AmneziaWG tunnel"
+msgstr "Проверить туннель AmneziaWG"
+
+msgid "Check the AmneziaWG tunnel now?"
+msgstr "Проверить туннель AmneziaWG сейчас?"
+
+msgid "Reads the unit, the interface, the listening port, the firewall rule and every peer's last handshake, then says where the packets stop."
+msgstr "Читает юнит, интерфейс, порт прослушивания, правило файрвола и последний handshake каждого peer, затем сообщает, где останавливаются пакеты."
+
+msgid "The real state of the AmneziaWG tunnel is being read. The table below fills in as soon as the file lands."
+msgstr "Считывается реальное состояние туннеля AmneziaWG. Таблица ниже заполнится, как только придёт файл."
+
+msgid "The real state of the tunnel is written to the log screen."
+msgstr "Реальное состояние туннеля записывается на экран журнала."
+
+msgid "Bring back the admins"
+msgstr "Вернуть администраторов"
+
+msgid "Admins with their keys and their share of the users."
+msgstr "Администраторы с их ключами и их долей пользователей."
+
+msgid "Convert Backup"
+msgstr "Конвертировать резервную копию"
+
+msgid "Turn this backup into the format of another panel, and back. It is not ready yet."
+msgstr "Преобразовать эту копию в формат другой панели и обратно. Пока не готово."
+
+msgid "system package"
+msgstr "системный пакет"
+
+msgid "running"
+msgstr "работает"
+
+msgid "starting"
+msgstr "запускается"
+
+msgid "down"
+msgstr "не работает"
+
+msgid "none"
+msgstr "нет"
+
+msgid "off on purpose"
+msgstr "выключено намеренно"
+
+msgid "This is not the version this panel was tested with."
+msgstr "Это не та версия, с которой тестировалась панель."
+
+msgid "Read a log file (form body)"
+msgstr "Чтение файла лога (тело формы)"
+
+msgid "The same file as the row above, read from a form body instead of the query string. Both methods answer the same html."
+msgstr "Тот же файл, что в строке выше, но из тела формы, а не из строки запроса. Оба способа возвращают один и тот же html."
+
+msgid "Clash (plain)"
+msgstr "Clash (обычный)"
+
+msgid "The yaml profile for plain Clash. clash/{type}.yml takes the same type names, and clash/meta/{type}.yml gives the Mihomo version."
+msgstr "yaml-профиль для обычного Clash. clash/{type}.yml принимает те же имена типов, а clash/meta/{type}.yml даёт версию для Mihomo."
+
+msgid "Mihomo by its own address"
+msgstr "Mihomo по своему адресу"
+
+msgid "The same yaml as clash/meta/all.yml, for clients that ask for a mihomo link directly."
+msgstr "Тот же yaml, что clash/meta/all.yml, для клиентов, которым нужна прямая ссылка mihomo."
+
+msgid "Tunnel configs"
+msgstr "Конфиги туннелей"
+
+msgid "The wireguard, amnezia and mieru tunnels of the account in one answer, for the page that installs them."
+msgstr "Туннели wireguard, amnezia и mieru аккаунта одним ответом, для страницы, которая их устанавливает."
+
+msgid "The offline page"
+msgstr "Страница офлайн"
+
+msgid "The page a customer is shown when this panel cannot reach the core or the network."
+msgstr "Страница, которую видит клиент, когда панель не может достучаться до ядра или сети."
+
+msgid "Customer API with the uuid in the address"
+msgstr "API клиента с uuid в адресе"
+
+msgid "The customer API also answers under the customer uuid instead of the Watashi-API-Key header. Same rows as the Customer API group, no header."
+msgstr "API клиента отвечает и по его uuid вместо заголовка Watashi-API-Key. Те же строки, что в группе «API клиента», без заголовка."
+
+msgid "Add or change an admin"
+msgstr "Добавить или изменить админа"
+
+msgid "One call for both. uuid is required, so the caller decides it. mode is super_admin, admin or agent."
+msgstr "Один вызов для обоих. uuid обязателен, его задаёт вызывающий. mode — super_admin, admin или agent."
+
+msgid "Remove an admin"
+msgstr "Удалить админа"
+
+msgid "The uuid goes in the query string."
+msgstr "uuid передаётся в строке запроса."
+
+msgid "The telegram webhook"
+msgstr "Вебхук телеграма"
+
+msgid "Telegram posts every update here when the bot of this panel runs on a webhook instead of polling. Only reachable under the owner uuid in the address; the token is checked by the panel."
+msgstr "Когда бот панели работает через вебхук, а не polling, телеграм присылает сюда каждое обновление. Доступно только под uuid владельца в адресе; токен проверяет сама панель."
+
+msgid "The screens behind the panel"
+msgstr "Экраны самой панели"
+
+msgid "The json the panel’s own screens read. Not a public contract: it may change with any release, so write against the groups above."
+msgstr "json, который читают собственные экраны панели. Это не публичный контракт: он может меняться с любым релизом, пишите код под группы выше."
+
+msgid "Devices seen"
+msgstr "Замеченные устройства"
+
+msgid "The devices and browsers the customers came in with, for the monitoring screen."
+msgstr "Устройства и браузеры, с которыми приходили клиенты, для экрана мониторинга."
+
+msgid "Who is online"
+msgstr "Кто онлайн"
+
+msgid "The customers connected at this moment, and how many of them."
+msgstr "Клиенты, подключённые прямо сейчас, и их число."
+
+msgid "The log of one customer"
+msgstr "Лог одного клиента"
+
+msgid "What this customer connected to, for the log panel of the monitoring screen."
+msgstr "К чему подключался этот клиент, для панели логов на экране мониторинга."
+
+msgid "Tunnel state"
+msgstr "Состояние туннеля"
+
+msgid "The tunnels of the panel and whether each one is up, for the tunnel screen."
+msgstr "Туннели панели и поднят ли каждый из них, для экрана туннелей."
+
+msgid "The spec file"
+msgstr "Файл спецификации"
+
+msgid "The machine-readable list the panel has always drawn, plus the old page that shows it."
+msgstr "Машиночитаемый список, который панель всегда отдаёт, плюс старая страница, которая его показывает."
+
+msgid "The OpenAPI file"
+msgstr "Файл OpenAPI"
+
+msgid "Every rest address with its fields, as json. A client generator or Postman can read it."
+msgstr "Все rest-адреса с их полями, в json. Генератор клиента или Postman может его прочитать."
+
+msgid "The raw OpenAPI page"
+msgstr "Сырая страница OpenAPI"
+
+msgid "The old page in the browser: the same file, drawn with a try-it form."
+msgstr "Старая страница в браузере: тот же файл с формой «попробовать»."
+
+msgid "Sends a message through the bot of the panel, then the usage text of that customer. id is a name, a uuid or a telegram id."
+msgstr "Отправляет сообщение через бота панели, затем текст расхода этого клиента. id — имя, uuid или id телеграма."
+
+msgid "Personalization"
+msgstr "Персонализация"
+
+msgid "Saved automatically"
+msgstr "Сохраняется автоматически"
+
+msgid "Reset to defaults"
+msgstr "Сбросить к значениям по умолчанию"
+
+msgid "Make the panel yours"
+msgstr "Настройте панель под себя"
+
+msgid "Every change shows at once and is kept on your account, so every browser you sign in with opens the same way. Nobody else's panel changes."
+msgstr "Каждое изменение видно сразу и сохраняется в вашем аккаунте, поэтому панель в любом браузере, где вы входите, выглядит одинаково. У других ничего не меняется."
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid "The light or dark of the whole panel. The switch in the header changes it too."
+msgstr "Светлая или тёмная тема всей панели. Переключатель в шапке делает то же самое."
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Easy on the eyes at night"
+msgstr "Мягче для глаз ночью"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Bright and clear in daylight"
+msgstr "Ярко и чётко днём"
+
+msgid "Follow the device"
+msgstr "Как на устройстве"
+
+msgid "Changes with the setting of your system"
+msgstr "Меняется вместе с настройкой системы"
+
+msgid "Colour palette"
+msgstr "Палитра цветов"
+
+msgid "The colours of the buttons, links, charts and highlights. Light and dark both follow it."
+msgstr "Цвета кнопок, ссылок, графиков и выделений. Работает и в светлой, и в тёмной теме."
+
+msgid "Watashi Violet"
+msgstr "Фиолетовый Watashi"
+
+msgid "The colours the panel always had"
+msgstr "Цвета, которые были у панели всегда"
+
+msgid "Neon Nights"
+msgstr "Неоновая ночь"
+
+msgid "Fuchsia and cyan on a deep night"
+msgstr "Фуксия и циан на глубокой ночи"
+
+msgid "Neon Mint"
+msgstr "Неоновая мята"
+
+msgid "Teal and lime, fresh and calm"
+msgstr "Бирюза и лайм, свежо и спокойно"
+
+msgid "Aqua"
+msgstr "Аква"
+
+msgid "Clear cyan with a touch of violet"
+msgstr "Чистый циан с оттенком фиолетового"
+
+msgid "Rose Quartz"
+msgstr "Розовый кварц"
+
+msgid "Soft pink with lavender"
+msgstr "Мягкий розовый с лавандой"
+
+msgid "Sunset"
+msgstr "Закат"
+
+msgid "Warm orange fading into pink"
+msgstr "Тёплый оранжевый, переходящий в розовый"
+
+msgid "Royal Gold"
+msgstr "Королевское золото"
+
+msgid "Amber and gold, rich and warm"
+msgstr "Янтарь и золото, насыщенно и тепло"
+
+msgid "Graphite"
+msgstr "Графит"
+
+msgid "Quiet greys, no colour at all"
+msgstr "Спокойные серые, без цвета"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgid "The side the menu stands on and the way the pages read."
+msgstr "С какой стороны меню и в каком направлении читаются страницы."
+
+msgid "By language"
+msgstr "По языку"
+
+msgid "Persian from the right, English from the left"
+msgstr "Персидский справа, английский слева"
+
+msgid "Right to left"
+msgstr "Справа налево"
+
+msgid "The menu on the right, in every language"
+msgstr "Меню справа на любом языке"
+
+msgid "Left to right"
+msgstr "Слева направо"
+
+msgid "The menu on the left, in every language"
+msgstr "Меню слева на любом языке"
+
+msgid "Mouse pointer"
+msgstr "Курсор мыши"
+
+msgid "Hover a tile to try it. The pointer is drawn by your system, so it never lags; touch screens keep their own."
+msgstr "Наведите на плитку, чтобы попробовать. Курсор рисует система, поэтому он не тормозит; на сенсорных экранах остаётся свой."
+
+msgid "System"
+msgstr "Системный"
+
+msgid "The pointer of your computer"
+msgstr "Курсор вашего компьютера"
+
+msgid "Neon"
+msgstr "Неон"
+
+msgid "A glowing violet arrow"
+msgstr "Светящаяся фиолетовая стрелка"
+
+msgid "Orbit"
+msgstr "Орбита"
+
+msgid "A dot with a ring that follows it"
+msgstr "Точка с кольцом, которое её догоняет"
+
+msgid "Dot"
+msgstr "Точка"
+
+msgid "A small soft dot"
+msgstr "Маленькая мягкая точка"
+
+msgid "Reticle"
+msgstr "Прицел"
+
+msgid "A precise crosshair"
+msgstr "Точное перекрестие"
+
+msgid "Stardust"
+msgstr "Звёздная пыль"
+
+msgid "The neon arrow with a trail of sparks"
+msgstr "Неоновая стрелка со шлейфом искр"
+
+msgid "Scrollbars"
+msgstr "Полосы прокрутки"
+
+msgid "The browser's own scrollbars, in the colours of the panel."
+msgstr "Собственные полосы прокрутки браузера в цветах панели."
+
+msgid "Shows up when needed"
+msgstr "Появляется при необходимости"
+
+msgid "Hidden until you scroll or reach the edge"
+msgstr "Скрыта, пока вы не прокрутите или не дойдёте до края"
+
+msgid "Always visible"
+msgstr "Всегда видна"
+
+msgid "Thin bars that are always there"
+msgstr "Тонкие полосы, которые всегда на месте"
+
+msgid "Wide"
+msgstr "Широкая"
+
+msgid "Full width bars, the easiest to grab"
+msgstr "Полной ширины, удобнее всего захватить"
+
+msgid "Motion"
+msgstr "Анимация"
+
+msgid "How much moves on screen. Calm is the lightest for a slow computer."
+msgstr "Сколько движется на экране. «Спокойно» — самый лёгкий режим для медленного компьютера."
+
+msgid "Calm when your system asks for less motion"
+msgstr "Спокойно, если система просит меньше движения"
+
+msgid "Full"
+msgstr "Полная"
+
+msgid "Every animation and every blur"
+msgstr "Все анимации и все размытия"
+
+msgid "Calm"
+msgstr "Спокойно"
+
+msgid "Changes at once, without blur"
+msgstr "Меняется сразу, без размытия"
+
+msgid "The page of your users"
+msgstr "Страница ваших пользователей"
+
+msgid "Its name, logo, colours and words have a page of their own."
+msgstr "У её имени, логотипа, цветов и текстов есть своя страница."
+
+msgid "Design the user page"
+msgstr "Оформить страницу пользователя"
+
+msgid "Saved"
+msgstr "Сохранено"
+
+msgid "The change is shown, but it could not be saved."
+msgstr "Изменение показано, но сохранить его не удалось."
+
+msgid "A Telegram username (@name), a t.me link, a web address or an email address."
+msgstr "Имя в Telegram (@name), ссылка t.me, адрес сайта или адрес почты."
+
+msgid "A short line at the very bottom."
+msgstr "Короткая строка в самом низу."
+
+msgid "A sketch of the page with your words and colours. The real page also shows the links and the apps of each user."
+msgstr "Набросок страницы с вашими словами и цветами. На настоящей странице ещё видны ссылки и приложения каждого пользователя."
+
+msgid "A square picture looks best. It is made small in your browser before it is saved."
+msgstr "Лучше всего смотрится квадратная картинка. Перед сохранением она уменьшается в вашем браузере."
+
+msgid "Address and user name"
+msgstr "Адрес и имя пользователя"
+
+msgid "Also the title of the browser tab. The last word wears the accent colour."
+msgstr "А также заголовок вкладки браузера. Последнее слово окрашено акцентным цветом."
+
+msgid "Changes show here at once"
+msgstr "Изменения видны здесь сразу"
+
+msgid "Choose a picture"
+msgstr "Выбрать картинку"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Empty follows @NAME@"
+msgstr "Пусто — как у @NAME@"
+
+msgid "Empty greets by the time of day."
+msgstr "Пусто — приветствие по времени суток."
+
+msgid "Follow the admin above"
+msgstr "Как у админа выше"
+
+msgid "Footer line"
+msgstr "Строка внизу"
+
+msgid "Greeting"
+msgstr "Приветствие"
+
+msgid "How the page opens; every user can still switch it."
+msgstr "Как открывается страница; каждый пользователь может переключить."
+
+msgid "Left"
+msgstr "Осталось"
+
+msgid "Light or dark"
+msgstr "Светлая или тёмная"
+
+msgid "Line under the greeting"
+msgstr "Строка под приветствием"
+
+msgid "Logo"
+msgstr "Логотип"
+
+msgid "Look"
+msgstr "Вид"
+
+msgid "Name and logo"
+msgstr "Название и логотип"
+
+msgid "Name and user name"
+msgstr "Название и имя пользователя"
+
+msgid "Name in the apps"
+msgstr "Название в приложениях"
+
+msgid "Name on the page"
+msgstr "Название на странице"
+
+msgid "Notice box"
+msgstr "Блок объявления"
+
+msgid "Notice title"
+msgstr "Заголовок объявления"
+
+msgid "Open a user page"
+msgstr "Открыть страницу пользователя"
+
+msgid "Open the page of one of your users"
+msgstr "Открыть страницу одного из ваших пользователей"
+
+msgid "Page language"
+msgstr "Язык страницы"
+
+msgid "Parts of the page"
+msgstr "Части страницы"
+
+msgid "Powered by line"
+msgstr "Строка «работает на»"
+
+msgid "Short link"
+msgstr "Короткая ссылка"
+
+msgid "Shown in the notice box on top of the page. Plain text; line breaks are kept."
+msgstr "Показывается в блоке объявления вверху страницы. Обычный текст; переносы строк сохраняются."
+
+msgid "Subscription links"
+msgstr "Ссылки подписки"
+
+msgid "Support link"
+msgstr "Ссылка поддержки"
+
+msgid "Support text"
+msgstr "Текст поддержки"
+
+msgid "Switch off what your users do not need."
+msgstr "Отключите то, что вашим пользователям не нужно."
+
+msgid "The accent colours of the page. The admin panel keeps its own palette."
+msgstr "Акцентные цвета страницы. Панель админа сохраняет свою палитру."
+
+msgid "The bot your users talk to, as @name or a t.me link."
+msgstr "Бот, с которым общаются ваши пользователи: @name или ссылка t.me."
+
+msgid "The changes are not saved yet."
+msgstr "Изменения ещё не сохранены."
+
+msgid "The colours, light or dark, and the language the page opens in."
+msgstr "Цвета, светлая или тёмная тема и язык, с которым открывается страница."
+
+msgid "The greeting and the last line of the page."
+msgstr "Приветствие и последняя строка страницы."
+
+msgid "The heading of the notice box."
+msgstr "Заголовок блока объявления."
+
+msgid "The language the page opens in, until a user picks another one."
+msgstr "Язык, с которым открывается страница, пока пользователь не выберет другой."
+
+msgid "The profile name a VPN app shows for this subscription."
+msgstr "Имя профиля, которое VPN-приложение показывает для этой подписки."
+
+msgid "The rhythm of the package"
+msgstr "Ритм пакета"
+
+msgid "This is the page your users open from their link. What you pick here is the starting point of every admin under you; whatever they leave empty comes from here. The name, the support link and the support text are the branding settings of the Settings page."
+msgstr "Это страница, которую ваши пользователи открывают по своей ссылке. Всё, что вы выберете здесь, — отправная точка для каждого админа под вами; что они оставят пустым, придёт отсюда. Название, ссылка поддержки и текст поддержки — это настройки брендинга на странице настроек."
+
+msgid "This is the page your users open from their link. Whatever you leave empty is taken from @NAME@, the admin above you, so you only change what you want."
+msgstr "Это страница, которую ваши пользователи открывают по своей ссылке. Всё, что вы оставите пустым, берётся у @NAME@, админа выше вас, так что вы меняете только то, что хотите."
+
+msgid "This one cannot be used."
+msgstr "Этот нельзя использовать."
+
+msgid "This picture could not be used."
+msgstr "Эту картинку не удалось использовать."
+
+msgid "Unlimited"
+msgstr "Безлимит"
+
+msgid "Usage and days"
+msgstr "Трафик и дни"
+
+msgid "User page"
+msgstr "Страница пользователя"
+
+msgid "What your users see on top of the page."
+msgstr "То, что ваши пользователи видят вверху страницы."
+
+msgid "Where your users find you."
+msgstr "Где ваши пользователи вас находят."
+
+msgid "Words"
+msgstr "Тексты"
+
+msgid "the owner"
+msgstr "владельца"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Links"
+msgstr "Ссылки"
+
+msgid "Guide"
+msgstr "Руководство"
+
+
+msgid "Apps"
+msgstr "Приложения"
+
+msgid "Recommended apps"
+msgstr "Рекомендуемые приложения"
+
+msgid "Install the app"
+msgstr "Установите приложение"
+
+msgid "Copy your config link"
+msgstr "Скопируйте ссылку конфигурации"
+
+msgid "Paste it and connect"
+msgstr "Вставьте и подключитесь"
+
+msgid "Install one of these apps, then paste your config link."
+msgstr "Установите одно из этих приложений и вставьте ссылку конфигурации."
+
+msgid "Pick one for your device below."
+msgstr "Выберите подходящую программу для своего устройства."
+
+msgid "Copy the subscription link from the Configs page."
+msgstr "Скопируйте ссылку подписки со страницы конфигураций."
+
+msgid "Add it in the app, or use Auto Connect on the Account page."
+msgstr "Добавьте её в приложении или включите автоподключение на странице аккаунта."
+
+msgid "One-tap import"
+msgstr "Подключение в один тап"
+
+msgid "Download and add by hand"
+msgstr "Скачать и добавить вручную"
+
+msgid "Fold"
+msgstr "Свернуть"
+
+msgid "Pick your device, download the app and import with one tap."
+msgstr "Выберите устройство, скачайте приложение и подключитесь в один тап."

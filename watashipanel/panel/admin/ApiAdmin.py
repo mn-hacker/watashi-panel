@@ -10,7 +10,7 @@ and their own key already filled in.
 The page only reads. Nothing here can change anything, so the worst a broken
 form could do is show the wrong sentence.
 """
-from flask import render_template
+from flask import jsonify, render_template
 from flask_classful import FlaskView, route
 
 from watashipanel.auth import login_required
@@ -24,3 +24,21 @@ class ApiAdmin(FlaskView):
     @route('/')
     def index(self):
         return render_template('api_guide.html', **ws_api_book.page_data())
+
+    @route('/facts/')
+    def facts(self):
+        # the spa page is drawn once and shipped static, so the address and the
+        # key of whoever is reading it come from here at open time.
+        facts = ws_api_book.api_facts()
+        groups = ws_api_book.raw_book()
+        return jsonify({
+            'root': facts['root'],
+            'admin_base': facts['admin_base'],
+            'user_base': facts['user_base'],
+            'key': facts['key'],
+            'mode': facts['mode'],
+            'mode_word': facts['mode_word'],
+            'total': sum(len(one['rows']) for one in groups),
+            'mine': [row['key'] for one in groups for row in one['rows']
+                     if ws_api_book.can_call(row, facts['mode'])],
+        })

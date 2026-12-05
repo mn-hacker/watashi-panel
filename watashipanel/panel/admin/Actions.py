@@ -40,6 +40,13 @@ class Actions(FlaskView):
         # the result page asks this over and over to learn when the panel is back on its feet
         return app.response_class(json.dumps({'ok': True}), mimetype='application/json')
 
+    @route('log_key')
+    @login_required(roles={Role.super_admin, Role.custom})
+    def log_key(self):
+        # the page in the SPA is static, so it asks for the log api key at run
+        # time instead of carrying one in a file
+        return app.response_class(json.dumps({'api_key': ac_key()}), mimetype='application/json')
+
     @route('refresh_status')
     @login_required(roles={Role.super_admin, Role.custom})
     def refresh_status(self):
