@@ -57,6 +57,9 @@
         .stat-card .stat-value { font-size: 28px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
         .stat-card .stat-value .stat-sub { font-size: 14px; font-weight: 400; color: var(--text-muted); }
         .stat-card .stat-value { position: relative; z-index: 1; max-width: calc(100% - 86px); }
+        /* the ring is absolutely placed at the inline end, so every text line of
+           the card keeps its box clear of it */
+        .stat-card .stat-label, .stat-card .stat-footer { max-width: calc(100% - 86px); }
         .stat-card .stat-footer { margin-top: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
 
         /* Ring chart for online users */
