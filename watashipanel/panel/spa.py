@@ -8,12 +8,55 @@ permission gate, exactly like the old pages.
 """
 import os
 
-from flask import abort, send_from_directory
+from flask import abort, g, jsonify, send_from_directory
 
 from watashipanel.auth import login_required
 
 SPA_DIR_ENV = 'WATASHI_SPA_DIR'
 SPA_BUILD_REL = os.path.join('dashboard-spa', 'dist')
+
+# watashi v12.3.5xdev: the page the SPA asks for each address, and the capability
+# that opens it in the menu. The SPA asks the panel for these at run time, so a
+# page is always the real page of this server and never a copy saved at build time.
+SPA_PAGES = {
+    'dashboard': 'admin.Dashboard:fragment',
+    'monitoring': 'admin.MonitoringAdmin:index',
+    'usage': 'admin.UsageAdmin:index',
+    'users': 'flask.user.index_view',
+    'admins': 'flask.adminuser.index_view',
+    'account': 'admin.AccountAdmin:index',
+    'domains': 'flask.domain.index_view',
+    'proxies': 'admin.ProxyAdmin:index',
+    'health': 'admin.ConfigHealthAdmin:index',
+    'tunnel': 'admin.TunnelAdmin:index',
+    'nodes': 'admin.NodesAdmin:index',
+    'settings': 'admin.SettingAdmin:index',
+    'actions': 'admin.Actions:index',
+    'backup': 'admin.Backup:index',
+    'cores': 'admin.CoreAdmin:index',
+    'api': 'admin.ApiAdmin:index',
+    'personalize': 'admin.PersonalizeAdmin:index',
+    'userpage': 'admin.UserPageAdmin:index',
+}
+
+SPA_CAPS = {
+    'dashboard': 'dashboard',
+    'monitoring': 'monitoring',
+    'usage': 'usage',
+    'users': 'users',
+    'admins': 'admins',
+    'account': 'account',
+    'domains': 'domains',
+    'proxies': 'proxies',
+    'health': 'proxies',
+    'tunnel': 'tunnel',
+    'nodes': 'settings',
+    'settings': 'settings',
+    'actions': 'actions',
+    'backup': 'backup',
+    'cores': 'settings',
+    'api': 'account',
+}
 
 
 def spa_dir():
@@ -60,3 +103,37 @@ def init_app(app):
 
     app.add_url_rule('/<proxy_path>/admin/assets/<path:path>', 'spa_asset', spa_asset)
     app.add_url_rule('/<proxy_path>/admin/panel/<path:path>', 'spa_fragment', spa_fragment)
+
+    @login_required()
+    def spa_routes():
+        """Where each SPA page lives on this panel (proxy path and child panels included)."""
+        from watashipanel.hutils.flask import hurl_for
+        from watashipanel.models.admin_perms import ws_can
+
+        pages = {}
+        caps = {}
+        for key, endpoint in SPA_PAGES.items():
+            try:
+                pages[key] = hurl_for(endpoint)
+            except BaseException:
+                continue
+            cap = SPA_CAPS.get(key)
+            caps[key] = True if cap is None else bool(ws_can(cap))
+        return jsonify({'pages': pages, 'caps': caps})
+
+    @login_required()
+    def spa_shell():
+        """The signed in admin and the menu doors, for the SPA's own chrome."""
+        from watashipanel.panel.common import ws_avatar_index, ws_avatar_letter, ws_avatar_url
+
+        account = getattr(g, 'account', None)
+        return jsonify({
+            'name': getattr(account, 'name', '') or '',
+            'username': getattr(account, 'username', '') or '',
+            'photo': ws_avatar_url(),
+            'letter': ws_avatar_letter(),
+            'avatar': ws_avatar_index(),
+        })
+
+    app.add_url_rule('/<proxy_path>/admin/spa/routes.json', 'spa_routes', spa_routes)
+    app.add_url_rule('/<proxy_path>/admin/spa/shell.json', 'spa_shell', spa_shell)

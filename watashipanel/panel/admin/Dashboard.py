@@ -81,6 +81,33 @@ class Dashboard(FlaskView):
         stats = {'system': hutils.system.system_stats(), 'top5': hutils.system.top_processes()}
         return render_template('index.html', stats=stats, usage_history=DailyUsage.get_daily_usage_stats(admin_id, child_id), childs=childs)
 
+    def _context(self):
+        childs = None
+        admin_id = request.args.get("admin_id") or g.account.id
+        if admin_id not in g.account.recursive_sub_admins_ids():
+            abort(403, _("Access Denied!"))
+        child_id = request.args.get("child_id") or None
+        if hutils.node.is_parent():
+            childs = Child.query.filter(Child.id != 0).all()
+            for c in childs:
+                c.is_active = False
+                for d in c.domains:
+                    d.is_active = hutils.node.parent.is_child_domain_active(c, d)
+                    if d.is_active:
+                        c.is_active = True
+        return dict(
+            stats={'system': hutils.system.system_stats(), 'top5': hutils.system.top_processes()},
+            usage_history=DailyUsage.get_daily_usage_stats(admin_id, child_id),
+            childs=childs,
+        )
+
+    @login_required(roles={Role.super_admin, Role.admin, Role.agent, Role.custom})
+    @route('fragment', methods=['GET'])
+    def fragment(self):
+        # watashi v12.3.5xdev: the SPA asks for the dashboard body alone (?ws_spa=1);
+        # this is the same page with the real stats of this server
+        return render_template('index.html', **self._context())
+
     @ login_required(roles={Role.super_admin, Role.custom})
     @ route('remove_child', methods=['POST'])
     def remove_child(self):

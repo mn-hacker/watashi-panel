@@ -4,7 +4,23 @@
 {% set _ui = ws_ui_prefs() %}
 {# watashi v12.3.44dev: the direction (Persian opens from the right unless the admin picked otherwise) and the colour palette #}
 {% set _lang = get_locale() if get_locale is defined else 'en' %}
+{# watashi v12.3.5xdev: the SPA asks a page for its body only (?ws_spa=1). The page then
+   arrives with the real rows of this server and the SPA puts it inside its own frame,
+   instead of showing a copy that was rendered once while the build was made. #}
 {% set _dir = ws_ui_dir(_ui) %}
+{% if request is defined and request.args.get('ws_spa') %}
+<!DOCTYPE html>
+<html lang="{{ _lang }}" dir="{{ _dir }}" data-lang-dir="{{ ws_lang_dir() }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ self.title() }}</title>
+    <style id="watashi-theme-boot">html { background-color: {{ ws_palette_bg(_ui.palette) }}; color-scheme: dark; }</style>
+</head>
+<body class="ws-spa-body">
+{{ self.body() }}
+</body>
+</html>
+{% else %}
 <html lang="{{ _lang }}" dir="{{ _dir }}" data-lang-dir="{{ ws_lang_dir() }}" data-ws-dir="{{ _ui.direction }}" data-palette="{{ _ui.palette }}" data-ws-mode="{{ _ui.mode }}" data-cursor="{{ _ui.cursor }}" data-sb="{{ _ui.scrollbar }}" data-motion="{{ _ui.motion }}">
 <head>
     <meta charset="UTF-8">
@@ -428,3 +444,4 @@
     {% endwith %}
 </body>
 </html>
+{% endif %}
