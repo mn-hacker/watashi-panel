@@ -142,6 +142,11 @@ def init_app(app):
         path = request.path
         if path.endswith('/'):
             path = path[:-1]
+        # the shell itself lives at /<proxy>/admin/ and is answered by
+        # Dashboard.index; a redirect there would come back to this same URL (a
+        # hash never reaches the server) and loop
+        if path.endswith('/admin'):
+            return None
         key = _page_paths().get(path)
         if not key:
             return None
@@ -188,6 +193,7 @@ def init_app(app):
     @login_required()
     def spa_shell():
         """The signed in admin and the menu doors, for the SPA's own chrome."""
+        from watashipanel.models import ConfigEnum, hconfig
         from watashipanel.panel.common import ws_avatar_index, ws_avatar_letter, ws_avatar_url
 
         account = getattr(g, 'account', None)
@@ -197,6 +203,10 @@ def init_app(app):
             'photo': ws_avatar_url(),
             'letter': ws_avatar_letter(),
             'avatar': ws_avatar_index(),
+            # the first setup was never finished: the SPA opens the wizard
+            # instead of the dashboard, which is what Dashboard.index used to
+            # redirect to (and looped on)
+            'setup': bool(hconfig(ConfigEnum.first_setup)),
         })
 
     app.add_url_rule('/<proxy_path>/admin/spa/routes.json', 'spa_routes', spa_routes)
