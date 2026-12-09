@@ -122,6 +122,10 @@ html[dir="rtl"] .qs-ico { transform: scaleX(-1); }
     .qs-ctl { width: 100%; }
     .qs-sel { min-width: 0; }
     .qs-badge { display: none; }
+    /* the admin link is a long address with no break points; on a phone the
+       ellipsis cut it after a few characters, so let it wrap instead */
+    .qs-link { align-items: flex-start; }
+    .qs-link code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
     .qs-step.now::after { animation: none; }

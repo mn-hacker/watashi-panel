@@ -2067,7 +2067,8 @@ def init_db():
 
 
 def _ws_init_db():
-    if _ws_schema_present():
+    schema_present = _ws_schema_present()
+    if schema_present:
         ws_repair_schema()
         ws_add_domain_enable()
         ws_add_domain_order()
@@ -2112,8 +2113,11 @@ def _ws_init_db():
         add_new_enum_values()
         return
     # watashi v12.2.130: from here on the tables are rewritten, so this is where a
-    # copy of the settings is taken.
-    ws_settings_snapshot(f'before-{db_version}-to-{latest_db_version()}')
+    # copy of the settings is taken. On a clean install there is no settings table
+    # yet, nothing to copy, and the read of it only produced a warning that looked
+    # like a failed upgrade, so the copy is skipped when the schema is still absent.
+    if schema_present:
+        ws_settings_snapshot(f'before-{db_version}-to-{latest_db_version()}')
     
     db.create_all()
     

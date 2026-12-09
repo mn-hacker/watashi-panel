@@ -19,6 +19,7 @@ from typing import List, Union, Literal
 
 from watashipanel.models import *
 from watashipanel.cache import cache
+from loguru import logger
 
 
 def get_domain_ip_old(domain: str, retry: int = 3, version: Literal[4, 6] | None = None) -> Union[ipaddress.IPv4Address, ipaddress.IPv6Address, None]:
@@ -218,11 +219,15 @@ def get_random_user_agent():
     if uas:
         return random.sample(uas,1)[0]
     return 
-def get_random_domains(count: int = 1, retry: int = 3) -> List[str]:
+def get_random_domains(count: int = 1, retry: int = 1) -> List[str]:
+    # The domain list is a nicety: when OONI cannot be reached the fixed list
+    # below is used and nothing breaks. Four 10 second attempts per call, with
+    # the install steps calling this once each, meant minutes of waiting for
+    # nothing on a filtered network, so the wait is short and there is one retry.
     try:
         irurl = f"https://api.ooni.io/api/v1/measurements?probe_cc=IR&test_name=web_connectivity&anomaly=false&confirmed=false&failure=false&limit=100&offset={(3-retry)*100}"
         # cnurl="https://api.ooni.io/api/v1/measurements?probe_cc=CN&test_name=web_connectivity&anomaly=false&confirmed=false&failure=false&order_by=test_start_time&limit=1000"
-        data_ir = requests.get(irurl, timeout=10).json()
+        data_ir = requests.get(irurl, timeout=4).json()
         # data_cn=requests.get(url).json()
 
         domains = [urlparse(d['input']).netloc.lower() for d in data_ir.get('results',{}) if d.get('scores',{}).get('blocking_country') == 0.0]
@@ -230,10 +235,10 @@ def get_random_domains(count: int = 1, retry: int = 3) -> List[str]:
 
         return random.sample(domains, count)
     except BaseException as e:
-        print('Error, getting random domains... ', e, 'retrying...', retry)
+        logger.debug(f'Error, getting random domains... {e} retrying... {retry}')
         if retry <= 0:
             defdomains = ["www.google.com", "www.bing.com", "www.yahoo.com", "www.microsoft.com", "www.apple.com", "www.amazon.com", "cloud.google.com", "www.cloudflare.com", "captive.apple.com"]
-            print('Error, using default domains')
+            logger.debug('Error, using default domains')
             return random.sample(defdomains, min(count, len(defdomains)))
         return get_random_domains(count, retry - 1)
 
@@ -266,7 +271,9 @@ def is_domain_support_h2_tls13(sni: str, server: str = '') -> bool:
                         return True
                 return False
     except Exception as e:
-        print(f'{sni} {e}')
+        # A domain that cannot be tested is a normal answer here, not a fault:
+        # say it in the debug log instead of printing it into the install log.
+        logger.debug(f'{sni} {e}')
         return False
 
 
