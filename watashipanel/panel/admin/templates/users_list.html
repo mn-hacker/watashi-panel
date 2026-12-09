@@ -1334,7 +1334,7 @@
        load as well. */
     (function wsKeepListPlace() {
         function fill(root) {
-            var here = window.location.search || '';
+            var here = window.__wsPageSearch || window.location.search || '';
             var boxes = (root || document).querySelectorAll('input.ws-return');
             Array.prototype.forEach.call(boxes, function (box) { box.value = here; });
         }

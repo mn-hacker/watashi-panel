@@ -8,7 +8,7 @@ permission gate, exactly like the old pages.
 """
 import os
 
-from flask import abort, g, jsonify, send_from_directory
+from flask import abort, g, jsonify, redirect, request, send_from_directory
 
 from watashipanel.auth import login_required
 
@@ -83,7 +83,66 @@ def spa_index_response():
     return response
 
 
+def _page_paths():
+    """Every panel page the SPA has, as a path -> key map, for this request."""
+    from watashipanel.hutils.flask import hurl_for
+
+    found = {}
+    for key, endpoint in SPA_PAGES.items():
+        try:
+            url = hurl_for(endpoint) or ''
+        except BaseException:
+            continue
+        path = url.split('?')[0].split('#')[0]
+        if path.endswith('/'):
+            path = path[:-1]
+        if path:
+            found[path] = key
+    return found
+
+
+def _wants_the_page():
+    """True for a top level browser navigation, not for a page's own fetch."""
+    if request.method != 'GET':
+        return False
+    if request.args.get('ws_spa'):
+        return False
+    mode = request.headers.get('Sec-Fetch-Mode', '')
+    if mode:
+        return mode == 'navigate'
+    if request.headers.get('X-Requested-With'):
+        return False
+    return 'text/html' in (request.headers.get('Accept') or '')
+
+
+def _spa_address(path, key, query):
+    """The SPA's own address for a page: /<proxy>/admin/#<key>?<query>."""
+    at = path.find('/admin/')
+    base = path[:at] + '/admin/' if at >= 0 else '/admin/'
+    target = base + '#' + key
+    if query:
+        target += '?' + query
+    return target
+
+
 def init_app(app):
+    @app.before_request
+    def spa_keep_the_design():
+        # watashi v12.3.4xdev: a plain link or a form that posts on its own would
+        # load the old template of a page the SPA already has, and the admin would
+        # land back on the old design. Every such navigation is sent to the SPA
+        # address of that page instead; a page the SPA does not have is left alone.
+        if not _wants_the_page() or not spa_dir():
+            return None
+        path = request.path
+        if path.endswith('/'):
+            path = path[:-1]
+        key = _page_paths().get(path)
+        if not key:
+            return None
+        query = request.query_string.decode('latin-1')
+        return redirect(_spa_address(request.path, key, query), code=302)
+
     @login_required()
     def spa_asset(path):
         folder = spa_dir()
