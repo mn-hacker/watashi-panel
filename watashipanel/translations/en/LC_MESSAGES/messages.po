@@ -11019,3 +11019,68 @@ msgstr "From the panel settings"
 
 msgid "Enter the database settings manually"
 msgstr "Enter the database settings manually"
+
+msgid "config.telegram_admin_id.label"
+msgstr "Admin Telegram ID"
+
+msgid "config.telegram_admin_id.description"
+msgstr "Enter the main admin's numeric Telegram ID so they can open the admin bot with a plain /start, no UUID link needed"
+
+msgid "config.Invalid_telegram_admin_id"
+msgstr "Invalid Telegram ID"
+
+msgid "Online users"
+msgstr "Online users"
+
+msgid "Apply changes"
+msgstr "Apply changes"
+
+
+
+msgid "Creating backup..."
+msgstr "Creating backup..."
+
+msgid "Backup failed"
+msgstr "Backup failed"
+
+msgid "CPU cores"
+msgstr "CPU cores"
+
+msgid "CPU usage"
+msgstr "CPU usage"
+
+msgid "Total memory"
+msgstr "Total memory"
+
+msgid "Used memory"
+msgstr "Used memory"
+
+msgid "Free memory"
+msgstr "Free memory"
+
+msgid "Download traffic"
+msgstr "Download traffic"
+
+msgid "Upload traffic"
+msgstr "Upload traffic"
+
+msgid "Total traffic"
+msgstr "Total traffic"
+
+msgid "Disabled/expired"
+msgstr "Disabled/expired"
+
+msgid "Upload speed"
+msgstr "Upload speed"
+
+msgid "Download speed"
+msgstr "Download speed"
+
+msgid "config.notify_admin_status_enable.label"
+msgstr "Notify admins on user status change"
+
+msgid "config.notify_admin_status_enable.description"
+msgstr "Notify linked admins in the bot when a user becomes limited, expired, disabled or active again."
+
+msgid "Belongs to:"
+msgstr "Belongs to:"

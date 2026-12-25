@@ -76,6 +76,10 @@ def ws_panel_domain():
         name = str(row.domain or '')
         if not name or ws_is_bare_ip(name):
             continue
+        # Telegram cannot resolve wildcard names, so a *.domain seat can never
+        # receive updates; skip it and let a real name answer instead.
+        if "*" in name:
+            continue
         # a real name first, a free sslip.io name only if nothing else is there
         seats.append((WS_HOOK_ORDER.index(mode), 1 if 'sslip.io' in name else 0, row.id, name))
     if seats:
@@ -210,6 +214,23 @@ def ws_ensure_webhook():
 
 
 def init_app(app):
+    # The same resources are mounted on both api blueprints, so Werkzeug treats
+    # one mount as an alias and 302-redirects webhook posts to a canonical URL
+    # Telegram will not follow. Serving the matched alias directly fixes it.
+    app.url_map.redirect_defaults = False
+
+    # Direct webhook route: the blueprint-mounted resource is also reachable
+    # through an alias rule, and Werkzeug answers alias hits with a 302 to a
+    # canonical URL Telegram will not follow. This endpoint has no alias.
+    def _tgbot_webhook_direct():
+        return TGBotResource().post()
+
+    app.add_url_rule(
+        "/<proxy_path>/<uuid:secret_uuid>/api/v1/tgbot/",
+        endpoint="tgbot_webhook_direct",
+        view_func=_tgbot_webhook_direct,
+        methods=["POST"],
+    )
     with app.app_context():
         global bot
         token = hconfig(ConfigEnum.telegram_bot_token)
